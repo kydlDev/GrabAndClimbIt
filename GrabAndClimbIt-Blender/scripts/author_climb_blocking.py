@@ -28,14 +28,15 @@ BODY = {
     5: ((0.0, -0.05, 1.33), 0.0, -10.0),
     9: ((0.0, -0.06, 1.24), -5.0, -15.0),
     20: ((0.0, -0.10, 1.62), 10.0, -5.0),
-    28: ((0.0, -0.18, 1.85), 35.0, 10.0),
-    36: ((0.0, -0.28, 1.95), 35.0, 10.0),  # shoulders stay within arm's reach (0.61 m) of the gripping hands
-    40: ((0.0, -0.38, 2.25), 30.0, 5.0),
-    44: ((0.0, -0.45, 2.60), 15.0, 5.0),
+    28: ((0.0, -0.02, 1.88), 30.0, 5.0),
+    34: ((0.0, 0.05, 2.00), 32.0, 10.0),  # straight-arm push: shoulders over the hands, hips reach ledge height
+    38: ((0.0, 0.03, 2.02), 35.0, 10.0),  # right knee is on the top now; hips still outside the face
+    42: ((0.0, -0.30, 2.30), 30.0, 5.0),
+    46: ((0.0, -0.45, 2.62), 15.0, 5.0),
     52: ((0.0, -0.55, LEDGE_TOP_M + 0.958), 0.0, 0.0),
 }
 HAND_ON_LEDGE = (0.22, LEDGE_FACE_Y + 0.03, LEDGE_TOP_M + 0.04)
-GRIP_FIRST, GRIP_LAST = 5, 36  # frames the palms hold the ledge
+GRIP_FIRST, GRIP_LAST = 5, 38  # frames the palms hold the ledge
 # frame -> left wrist (x, y, z) and "on ledge" flag (palm down, forward); right wrist mirrors x
 HANDS = {
     0: ((0.24, -0.24, 1.96), False),
@@ -43,8 +44,9 @@ HANDS = {
     9: (HAND_ON_LEDGE, True),
     20: (HAND_ON_LEDGE, True),
     28: (HAND_ON_LEDGE, True),
-    36: (HAND_ON_LEDGE, True),
-    46: ((0.36, -0.50, 2.80), False),
+    34: (HAND_ON_LEDGE, True),
+    38: (HAND_ON_LEDGE, True),
+    44: ((0.36, -0.50, 2.80), False),
     52: ((0.30, -0.55, 2.91), False),
 }
 # frame -> (left ankle, right ankle)
@@ -52,14 +54,19 @@ FEET = {
     0: ((0.11, 0.12, 0.48), (-0.11, 0.12, 0.48)),
     9: ((0.11, 0.10, 0.40), (-0.11, 0.10, 0.40)),
     20: ((0.11, 0.12, 0.90), (-0.11, 0.10, 0.85)),
-    28: ((0.11, 0.05, 1.30), (-0.11, 0.02, 1.40)),
-    32: ((0.11, 0.03, 1.42), (-0.11, -0.20, LEDGE_TOP_M + 0.25)),  # right foot lifts clear of the edge first
-    36: ((0.11, 0.00, 1.55), (-0.11, -0.45, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
-    40: ((0.11, -0.10, LEDGE_TOP_M + 0.30), (-0.11, -0.45, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),  # left foot clears the edge
-    44: ((0.11, -0.50, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M), (-0.11, -0.55, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
+    28: ((0.11, 0.12, 1.20), (-0.11, 0.10, 1.25)),
+    34: ((0.11, 0.15, 1.35), (-0.11, 0.08, 1.70)),
+    36: ((0.11, 0.15, 1.40), (-0.11, -0.15, LEDGE_TOP_M + 0.30)),  # right foot lifts clear of the edge
+    38: ((0.11, 0.15, 1.45), (-0.11, -0.42, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
+    42: ((0.11, -0.05, LEDGE_TOP_M + 0.35), (-0.11, -0.50, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),  # left foot clears the edge
+    46: ((0.11, -0.50, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M), (-0.11, -0.55, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
     52: ((0.11, -0.48, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M), (-0.11, -0.48, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
 }
 LAST_FRAME = max(BODY)
+# frame -> finger curl per segment (deg); thumb uses THUMB_SHARE of it. Fingers wrap the ledge edge while gripping.
+FINGER_CURL = {0: 10.0, 4: 15.0, 6: 35.0, 38: 35.0, 42: 15.0, 52: 12.0}
+FINGERS = ("Index", "Middle", "Ring", "Pinky")
+THUMB_SHARE = 0.4
 
 
 def get_rig():
@@ -196,6 +203,35 @@ def key_target(obj, frame, pos, rot=None):
         obj.keyframe_insert("rotation_quaternion", frame=frame)
 
 
+def finger_curl_quaternion(rig, bone_name, palm, angle_deg):
+    """Local rotation curling a finger segment toward the palm: the same armature-space rotation per segment,
+    so a 3-segment finger curls 3x at the tip. Axis = finger direction x palm normal, sign picked so the tip moves palm-ward."""
+    bone = rig.data.bones[bone_name]
+    rest = bone.matrix_local.to_3x3()
+    direction = (bone.tail_local - bone.head_local).normalized()
+    axis = direction.cross(palm).normalized()
+    rot = Matrix.Rotation(math.radians(angle_deg), 3, axis)
+    if (rot @ direction).dot(palm) < direction.dot(palm):
+        rot = Matrix.Rotation(math.radians(-angle_deg), 3, axis)
+    return (rest.inverted() @ rot @ rest).to_quaternion()
+
+
+def key_fingers(rig):
+    for side, sign in (("Left", 1.0), ("Right", -1.0)):
+        palm = Vector((-sign, 0.0, 0.0))  # A-pose rest: palms face the body
+        for frame, curl in FINGER_CURL.items():
+            for finger in FINGERS + ("Thumb",):
+                share = THUMB_SHARE if finger == "Thumb" else 1.0
+                for seg in (1, 2, 3):
+                    name = f"{side}Hand{finger}{seg}"
+                    pb = rig.pose.bones.get(name)
+                    if pb is None:
+                        continue
+                    pb.rotation_mode = "QUATERNION"
+                    pb.rotation_quaternion = finger_curl_quaternion(rig, name, palm, curl * share)
+                    pb.keyframe_insert("rotation_quaternion", frame=frame)
+
+
 def mirror(p):
     return (-p[0], p[1], p[2])
 
@@ -233,8 +269,10 @@ def main():
         key_target(pole_el, frame, (0.8, hy + 0.2, hz + 0.5))  # elbows out and a little back
         key_target(pole_er, frame, (-0.8, hy + 0.2, hz + 0.5))
         # knees point forward-down while hanging and forward-UP once that leg folds onto the ledge (right first)
-        key_target(pole_kl, frame, (0.25, hy - 0.8, hz - 0.4 if frame < 40 else hz + 0.4))
-        key_target(pole_kr, frame, (-0.25, hy - 0.8, hz - 0.4 if frame < 28 else hz + 0.4))
+        splay = 0.6 if 20 <= frame <= 40 else 0.25
+        key_target(pole_kl, frame, (splay, hy - 0.8, hz - 0.4 if frame < 42 else hz + 0.4))
+        key_target(pole_kr, frame, (-splay, hy - 0.8, hz - 0.4 if frame < 34 else hz + 0.4))
+    key_fingers(rig)
     rot_l, rot_r = palm_down_rotation(rig, "Left"), palm_down_rotation(rig, "Right")
     for frame, (pos, on_ledge) in HANDS.items():
         key_target(hand_l, frame, pos, rot_l)
