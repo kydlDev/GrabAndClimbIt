@@ -60,11 +60,12 @@ FEET = {
     34: ((0.11, 0.15, 1.35), (-0.11, 0.08, 1.70)),
     36: ((0.11, 0.15, 1.40), (-0.11, -0.15, LEDGE_TOP_M + 0.30)),  # right foot lifts clear of the edge
     38: ((0.11, 0.15, 1.45), (-0.11, -0.42, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
-    # trailing left leg: the knee slides up the face with the shin pointing back and a little DOWN (foot just below the knee), then the foot steps over the corner
-    # (TestLab climb4: the foot rose to hip height 0.25 m behind the hips = a backward kick at 1.40 s)
-    41: ((0.13, 0.24, 1.70), (-0.11, -0.45, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
-    44: ((0.15, 0.10, 1.95), (-0.11, -0.50, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
-    47: ((0.13, -0.32, LEDGE_TOP_M + 0.22), (-0.11, -0.52, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),  # left foot clears the edge corner
+    # trailing left leg: hangs under the knee, the knee comes up onto the edge with the foot dangling down the face, then the foot flicks over the corner
+    # (TestLab climb4: the foot rose to hip height 0.25 m behind the hips = a backward kick; shin1: a horizontal shin still read as a half-kick)
+    41: ((0.13, 0.02, 1.50), (-0.11, -0.45, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
+    44: ((0.15, -0.14, 1.80), (-0.11, -0.50, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
+    46: ((0.14, -0.22, 2.04), (-0.11, -0.51, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
+    48: ((0.12, -0.34, LEDGE_TOP_M + 0.20), (-0.11, -0.53, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),  # left foot clears the edge corner
     50: ((0.11, -0.50, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M), (-0.11, -0.55, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
     59: ((0.11, -0.48, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M), (-0.11, -0.48, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
 }
@@ -277,7 +278,8 @@ def main():
         # knees point forward-down while hanging and forward-UP once that leg folds onto the ledge (right first)
         splay = 0.6 if 20 <= frame <= 40 else 0.25
         splay_l = 0.9 if 41 <= frame <= 47 else splay  # trailing knee turns out while it passes the face
-        key_target(pole_kl, frame, (splay_l, hy - 0.8, hz - 0.4 if frame < 41 else hz + 0.4))
+        reach_l = 0.2 if 41 <= frame <= 47 else 0.8  # the trailing knee points out to the side (not into the face) while it passes the edge
+        key_target(pole_kl, frame, (splay_l, hy - reach_l, hz - 0.4 if frame < 41 else hz + 0.4))
         key_target(pole_kr, frame, (-splay, hy - 0.8, hz - 0.4 if frame < 34 else hz + 0.4))
     key_fingers(rig)
     rot_l, rot_r = palm_down_rotation(rig, "Left"), palm_down_rotation(rig, "Right")
