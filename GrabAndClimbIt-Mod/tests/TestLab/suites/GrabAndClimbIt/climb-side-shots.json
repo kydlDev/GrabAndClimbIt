@@ -81,24 +81,6 @@
       "do": "hook",
       "name": "GrabAndClimbIt.climbFreeze",
       "args": {
-        "time": 0.17
-      },
-      "contains": "frozen at",
-      "label": "hold the climb at t=0.17s"
-    },
-    {
-      "do": "wait",
-      "seconds": 1.5
-    },
-    {
-      "do": "invoke",
-      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
-      "label": "side picture at t=0.17s"
-    },
-    {
-      "do": "hook",
-      "name": "GrabAndClimbIt.climbFreeze",
-      "args": {
         "time": 0.3
       },
       "contains": "frozen at",
@@ -112,24 +94,6 @@
       "do": "invoke",
       "method": "Kydl.GameProbe.ProbeApi.Screenshot",
       "label": "side picture at t=0.30s"
-    },
-    {
-      "do": "hook",
-      "name": "GrabAndClimbIt.climbFreeze",
-      "args": {
-        "time": 0.67
-      },
-      "contains": "frozen at",
-      "label": "hold the climb at t=0.67s"
-    },
-    {
-      "do": "wait",
-      "seconds": 1.5
-    },
-    {
-      "do": "invoke",
-      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
-      "label": "side picture at t=0.67s"
     },
     {
       "do": "hook",
@@ -189,10 +153,10 @@
       "do": "hook",
       "name": "GrabAndClimbIt.climbFreeze",
       "args": {
-        "time": 1.45
+        "time": 1.4
       },
       "contains": "frozen at",
-      "label": "hold the climb at t=1.45s"
+      "label": "hold the climb at t=1.40s"
     },
     {
       "do": "wait",
@@ -201,7 +165,25 @@
     {
       "do": "invoke",
       "method": "Kydl.GameProbe.ProbeApi.Screenshot",
-      "label": "side picture at t=1.45s"
+      "label": "side picture at t=1.40s"
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.climbFreeze",
+      "args": {
+        "time": 1.55
+      },
+      "contains": "frozen at",
+      "label": "hold the climb at t=1.55s"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "side picture at t=1.55s"
     },
     {
       "do": "hook",
@@ -220,6 +202,24 @@
       "do": "invoke",
       "method": "Kydl.GameProbe.ProbeApi.Screenshot",
       "label": "side picture at t=1.70s"
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.climbFreeze",
+      "args": {
+        "time": 1.9
+      },
+      "contains": "frozen at",
+      "label": "hold the climb at t=1.90s"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "side picture at t=1.90s"
     },
     {
       "do": "hook",

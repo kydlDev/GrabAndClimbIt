@@ -27,7 +27,8 @@ namespace GrabAndClimbIt.EditorTools
         private const string PathJsonPath = OutputFolder + "/GrabClimbPath.json";
         private const string BundleName = "grabandclimbit";
         private const string ClipName = "GrabClimb";
-        private const int LastFrame = 52;
+        // the clip's last frame comes from the FBX take (Blender LAST_FRAME): a fixed 52 cut the re-timed 59-frame clip (2026-12-06)
+        private static int s_lastFrame;
         // palms on the ledge: GRIP_FIRST / GRIP_LAST in GrabAndClimbIt-Blender/scripts/author_climb_blocking.py (and GripWindow.GrabClimb in the mod)
         private const int GripFirstFrame = 5;
         private const int GripLastFrame = 38;
@@ -70,12 +71,14 @@ namespace GrabAndClimbIt.EditorTools
             importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
             importer.importAnimation = true;
             importer.materialImportMode = ModelImporterMaterialImportMode.None;
+            s_lastFrame = importer.defaultClipAnimations.Length > 0 ? Mathf.RoundToInt(importer.defaultClipAnimations[0].lastFrame) : 0;
+            Debug.Log($"{Log}: take {(importer.defaultClipAnimations.Length > 0 ? importer.defaultClipAnimations[0].takeName : "<none>")} frames 0..{s_lastFrame}");
             var clip = new ModelImporterClipAnimation
             {
                 name = ClipName,
                 takeName = importer.defaultClipAnimations.Length > 0 ? importer.defaultClipAnimations[0].takeName : ClipName,
                 firstFrame = 0,
-                lastFrame = LastFrame,
+                lastFrame = s_lastFrame,
                 loopTime = false,
                 lockRootRotation = true,
                 keepOriginalOrientation = true,
@@ -172,13 +175,13 @@ namespace GrabAndClimbIt.EditorTools
                 var facts = new ClipFacts { GripStart = GripFirstFrame / source.frameRate, GripEnd = GripLastFrame / source.frameRate };
                 float ledgeSum = 0f, wallSum = 0f;
                 int gripSamples = 0;
-                for (int frame = 0; frame <= LastFrame; frame++)
+                for (int frame = 0; frame <= s_lastFrame; frame++)
                 {
                     graph.Evaluate(frame == 0 ? 0f : 1f / source.frameRate);
                     float t = frame / source.frameRate;
                     float lift = Mathf.Min(root.InverseTransformPoint(leftFoot.position).y, root.InverseTransformPoint(rightFoot.position).y) - restAnkle;
                     if (frame == 0) facts.FootLiftStart = lift;
-                    if (frame == LastFrame) facts.FootLiftEnd = lift;
+                    if (frame == s_lastFrame) facts.FootLiftEnd = lift;
                     if (frame < GripFirstFrame || frame > GripLastFrame) continue;
                     float pathUp = ((py != null ? py.Evaluate(t) : 0f) - y0) * humanScale;
                     float pathForward = ((pz != null ? pz.Evaluate(t) : 0f) - z0) * humanScale;
