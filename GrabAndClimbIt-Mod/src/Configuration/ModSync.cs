@@ -1,7 +1,7 @@
 using BepInEx.Configuration;
+using GrabAndClimbIt.Bootstrap;
 using KydlCore.Common;
 using KydlCore.ServerSync;
-using GrabAndClimbIt.Bootstrap;
 
 namespace GrabAndClimbIt.Configuration;
 
@@ -10,11 +10,12 @@ namespace GrabAndClimbIt.Configuration;
 /// MIGRATION_PLAN part 0). EveryoneMustHave: every player on a server needs this mod in exactly this version (the old EveryoneMustHaveMod + Patch);
 /// a client-only mod uses KyNetworkLevel.ClientOnly (a player with it still joins servers without it; equal versions when both have it).
 /// A shared setting is locked for players who are not server admins; the server's value is used.
+/// GrabAndClimbIt is ClientOnly (D-010): the climb runs on the climber's PC only, so a player with the mod joins any server.
 /// </summary>
 internal static class ModSync
 {
     /// <summary>The mod's ServerSync instance (made by KydlCore on first use, which is in ModSettings.Bind / Plugin.Awake).</summary>
-    public static readonly ConfigSync Sync = KyNetwork.Register(Plugin.ModGuid, Plugin.ModName, Plugin.ModVersion, KyNetworkLevel.EveryoneMustHave);
+    public static readonly ConfigSync Sync = KyNetwork.Register(Plugin.ModGuid, Plugin.ModName, Plugin.ModVersion, KyNetworkLevel.ClientOnly);
 
     /// <summary>Starts the version check (the first use of this class does it). Called once in Plugin.Awake.</summary>
     public static void Start()

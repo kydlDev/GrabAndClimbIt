@@ -1,6 +1,6 @@
 using BepInEx.Configuration;
-using KydlCore.Common;
 using GrabAndClimbIt.Core;
+using KydlCore.Common;
 
 namespace GrabAndClimbIt.Configuration
 {
@@ -33,26 +33,42 @@ namespace GrabAndClimbIt.Configuration
         public static readonly Tunable<float> ExampleSpeed = new Tunable<float>("Example", "ExampleSpeed", 1f, 0f, 10f,
             "Example dev-only value (0-10, with a range as PROJECT_RULES 11 asks): replace or remove. Read it with ModSettings.ExampleSpeed.Value.");
 
-    /// The value the player had in an entry that moved (still in the file as an orphan before DropRemoved deletes it): the first of the
-    /// given (section, key, section, key, ...) pairs that holds a bool; true when there is none.
-    private static bool Old(ConfigFile c, params string[] sectionAndKey)
-    {
-        if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Old(c={RuleLog.Shown(c)})");
-        // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same way)
-        System.Reflection.PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
-        var dict = orphans != null ? orphans.GetValue(c, null) as System.Collections.IDictionary : null;
-        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += 2)
-        {
-            var def = new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]);
-            bool b;
-            if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out b))
-            {
-                { var returnedAt50 = b; if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Old: returns {RuleLog.Shown(returnedAt50)} (line 50)"); return returnedAt50; }
-            }
-        }
+        // [LedgeClimb] limits of a climbable ledge (D-005, D-006) and the climb motion; read at every jump press, so a change applies at once
+        public static readonly Tunable<float> MinLedgeHeight = new Tunable<float>("LedgeClimb", "MinLedgeHeight", 1.0f, 0.5f, 2.0f,
+            "Lowest ledge top that starts a climb, in m above the feet (0.5-2.0). Lower tops are left to the vanilla jump.");
+        public static readonly Tunable<float> MaxLedgeHeight = new Tunable<float>("LedgeClimb", "MaxLedgeHeight", 2.2f, 1.5f, 3.0f,
+            "Highest ledge top the palms can grab, in m above the feet (1.5-3.0; D-005: arm's reach in a jump, ~2.2 m).");
+        public static readonly Tunable<float> MaxWallDistance = new Tunable<float>("LedgeClimb", "MaxWallDistance", 0.8f, 0.3f, 1.5f,
+            "Farthest wall the player can grab from, in m (0.3-1.5).");
+        public static readonly Tunable<float> MinTopNormalY = new Tunable<float>("LedgeClimb", "MinTopNormalY", 0.7f, 0.3f, 1.0f,
+            "Flattest allowed ledge top: up part of its surface normal (0.3-1.0; 0.7 = about 45 degrees).");
+        public static readonly Tunable<float> MinForwardInput = new Tunable<float>("LedgeClimb", "MinForwardInput", 0.5f, 0.0f, 1.0f,
+            "Share of the movement input that must point forward for walk + jump to climb (0-1).");
+        public static readonly Tunable<float> StandBeyondEdge = new Tunable<float>("LedgeClimb", "StandBeyondEdge", 0.35f, 0.1f, 0.8f,
+            "Where the player stands after the climb: m past the ledge edge (0.1-0.8).");
+        public static readonly Tunable<float> BlendSeconds = new Tunable<float>("LedgeClimb", "BlendSeconds", 0.15f, 0.0f, 0.5f,
+            "Fade between the game's animation and the climb clip at the start and the end, in s (0-0.5).");
 
-        { if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Old: no orphaned entry holds a bool for the {sectionAndKey.Length / 2} given section/key pairs (orphans {(dict != null ? dict.Count : 0)}) - returns the default true"); return true; }
-    }
+        /// The value the player had in an entry that moved (still in the file as an orphan before DropRemoved deletes it): the first of the
+        /// given (section, key, section, key, ...) pairs that holds a bool; true when there is none.
+        private static bool Old(ConfigFile c, params string[] sectionAndKey)
+        {
+            if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Old(c={RuleLog.Shown(c)})");
+            // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same way)
+            System.Reflection.PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+            var dict = orphans != null ? orphans.GetValue(c, null) as System.Collections.IDictionary : null;
+            for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += 2)
+            {
+                var def = new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]);
+                bool b;
+                if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out b))
+                {
+                    { var returnedAt50 = b; if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Old: returns {RuleLog.Shown(returnedAt50)} (line 50)"); return returnedAt50; }
+                }
+            }
+
+            { if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Old: no orphaned entry holds a bool for the {sectionAndKey.Length / 2} given section/key pairs (orphans {(dict != null ? dict.Count : 0)}) - returns the default true"); return true; }
+        }
 
         /// Expected outcome: every player entry is bound (returns that check).
         public static bool Bind(ConfigFile c)

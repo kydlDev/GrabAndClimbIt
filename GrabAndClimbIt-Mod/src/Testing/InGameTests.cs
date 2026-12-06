@@ -1,6 +1,6 @@
-using KydlCore.Common;
 using GrabAndClimbIt.Bootstrap;
 using GrabAndClimbIt.Configuration;
+using KydlCore.Common;
 
 namespace GrabAndClimbIt.Testing
 {
@@ -37,6 +37,16 @@ namespace GrabAndClimbIt.Testing
             bool loaded = BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey(KydlCore.Bootstrap.Plugin.ModGuid);
             ModLog.Verbose("InGameTests: Startup_CoreLoaded " + loaded);
             return loaded ? "PASS: " + KydlCore.Bootstrap.Plugin.ModGuid + " is loaded" : "FAIL: " + KydlCore.Bootstrap.Plugin.ModGuid + " is not loaded (this mod requires it)";
+        }
+
+        /// The ledge climb feature started and found its clip + path in the bundle (D-004, D-013). Detail names what is missing.
+        static string Startup_LedgeClimbAssetsLoaded()
+        {
+            var f = GrabAndClimbIt.Features.LedgeClimb.Infrastructure.LedgeClimbFeature.Instance;
+            if (f == null) return "FAIL: LedgeClimbFeature was not installed";
+            if (!ModSettings.On) return "SKIP: EnableMod is off in the config";
+            ModLog.Verbose("InGameTests: Startup_LedgeClimbAssetsLoaded running=" + f.Running);
+            return f.Running ? "PASS: ledge climb running (GrabClimb clip + path loaded from the bundle)" : "FAIL: ledge climb not running - see the 'ledge climb feature' state line in the log";
         }
 
         /// The local player exists once a world is loaded (example of a World_ test; replace with the mod's own checks).
