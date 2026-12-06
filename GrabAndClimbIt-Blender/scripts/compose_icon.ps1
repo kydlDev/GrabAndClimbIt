@@ -1,0 +1,43 @@
+﻿# Composes GrabAndClimbIt-Mod/icon.png (256x256) from the two render passes of GrabAndClimbIt-Blender/scripts/render_icon.py,
+# in the KydlCore UI palette (_agent/ICON_STYLE.md): panel #130F0B, plate #201912, border #73542B, subject gold #DAA520 / ledge #73542B.
+param([Parameter(Mandatory)][string]$Body, [Parameter(Mandatory)][string]$Ledge, [Parameter(Mandatory)][string]$Out, [string]$Name = 'GrabAndClimbIt',
+      [string]$Font = 'E:\Projects\Valheim\KydlCore\KydlCore-Unity\Assets\KydlCore_UI\Preview\PreviewFonts\NotoSansSC-Regular.otf')
+Add-Type -AssemblyName System.Drawing
+$size = 256
+$bmp = New-Object System.Drawing.Bitmap $size, $size
+$g = [System.Drawing.Graphics]::FromImage($bmp)
+$g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBicubic'; $g.PixelOffsetMode = 'HighQuality'
+$col = { param($h) [System.Drawing.ColorTranslator]::FromHtml($h) }
+$g.Clear((& $col '#130F0B'))
+function RoundRect([float]$x, [float]$y, [float]$w, [float]$h, [float]$r) {
+    $p = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $p.AddArc($x, $y, 2 * $r, 2 * $r, 180, 90); $p.AddArc($x + $w - 2 * $r, $y, 2 * $r, 2 * $r, 270, 90)
+    $p.AddArc($x + $w - 2 * $r, $y + $h - 2 * $r, 2 * $r, 2 * $r, 0, 90); $p.AddArc($x, $y + $h - 2 * $r, 2 * $r, 2 * $r, 90, 90)
+    $p.CloseFigure(); return $p
+}
+$plate = RoundRect 10 10 236 236 22
+$g.FillPath((New-Object System.Drawing.SolidBrush (& $col '#201912')), $plate)
+$g.SetClip($plate)
+$l = [System.Drawing.Image]::FromFile($Ledge); $b = [System.Drawing.Image]::FromFile($Body)
+$g.DrawImage($l, 10, 10, 236, 236); $g.DrawImage($b, 10, 10, 236, 236)
+# the mod name on a band along the bottom (user 2026-12-06: the icon carries the mod name), KydlCore font, name colour, gold rule above it
+$band = 52
+$g.FillRectangle((New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(235, (& $col '#130F0B')))), 10, 246 - $band, 236, $band)
+$g.DrawLine((New-Object System.Drawing.Pen ((& $col '#DAA520'), 2)), 22, 246 - $band, 234, 246 - $band)
+$fonts = New-Object System.Drawing.Text.PrivateFontCollection
+$fonts.AddFontFile($Font)
+$family = $fonts.Families[0]
+$g.TextRenderingHint = 'AntiAliasGridFit'
+$fmt = New-Object System.Drawing.StringFormat; $fmt.Alignment = 'Center'; $fmt.LineAlignment = 'Center'
+$em = 40
+do { $em -= 1; $nameFont = New-Object System.Drawing.Font($family, $em, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel); $w = $g.MeasureString($Name, $nameFont).Width } while ($w -gt 218 -and $em -gt 10)
+$rect = New-Object System.Drawing.RectangleF(10, (246 - $band + 2), 236, ($band - 4))
+$g.DrawString($Name, $nameFont, (New-Object System.Drawing.SolidBrush (& $col '#080605')), (New-Object System.Drawing.RectangleF(11, (246 - $band + 4), 236, ($band - 4))), $fmt)
+$g.DrawString($Name, $nameFont, (New-Object System.Drawing.SolidBrush (& $col '#FCF5ED')), $rect, $fmt)
+$g.ResetClip()
+$g.DrawPath((New-Object System.Drawing.Pen ((& $col '#73542B'), 6)), $plate)
+$g.DrawPath((New-Object System.Drawing.Pen ((& $col '#DAA520'), 1.5)), (RoundRect 14 14 228 228 19))
+$l.Dispose(); $b.Dispose()
+$bmp.Save($Out, [System.Drawing.Imaging.ImageFormat]::Png)
+"icon written: $Out ($size x $size), name '$Name' at $em px in $($family.Name)"
+
