@@ -7,6 +7,9 @@
 //      Assets/GrabAndClimbIt/Animations/GrabClimb.anim       humanoid muscle curves only, no skeleton data
 //      Assets/GrabAndClimbIt/Animations/GrabClimbPath.json   root travel per frame in metres (character space:
 //                                                            x right, y up, z forward); the mod moves the player along it
+//  * The JSON also carries clip facts measured on the clip played IN PLACE (PlayableGraph on the source avatar, as the game plays it, D-015):
+//    footLiftStart / footLiftEnd (how far the in-place pose holds the feet above the root at the first / last frame), ledgeHeight and
+//    wallDistance (where the gripping wrists put the ledge top and face, relative to the root at the first frame), gripStart / gripEnd (s).
 //  * Menu "Valheim/GrabAndClimbIt/Extract GrabClimb clip". Batch: -executeMethod GrabAndClimbIt.EditorTools.GrabClimbClipExtractor.Extract
 using System.Globalization;
 using System.IO;
@@ -25,6 +28,12 @@ namespace GrabAndClimbIt.EditorTools
         private const string BundleName = "grabandclimbit";
         private const string ClipName = "GrabClimb";
         private const int LastFrame = 52;
+        // palms on the ledge: GRIP_FIRST / GRIP_LAST in GrabAndClimbIt-Blender/scripts/author_climb_blocking.py (and GripWindow.GrabClimb in the mod)
+        private const int GripFirstFrame = 5;
+        private const int GripLastFrame = 38;
+        // where the wrist sits on a gripping hand (Blender HAND_ON_LEDGE): above the ledge top and out from the face (m)
+        private const float WristAboveTop = 0.04f;
+        private const float WristOutFromFace = 0.03f;
         private const string Log = "GrabClimbClipExtractor";
 
         [MenuItem("Valheim/GrabAndClimbIt/Extract GrabClimb clip")]
@@ -47,11 +56,12 @@ namespace GrabAndClimbIt.EditorTools
             Directory.CreateDirectory(OutputFolder);
             int curves = WriteClip(source);
             float humanScale = MeasureHumanScale(avatar);
-            Vector3 travel = WritePath(source, humanScale);
+            ClipFacts facts = MeasureInPlace(source, avatar, humanScale);
+            Vector3 travel = WritePath(source, humanScale, facts);
             AssignBundle(ClipPath);
             AssignBundle(PathJsonPath);
             AssetDatabase.SaveAssets();
-            Debug.Log($"{Log}: extracted - clip={ClipPath}, curves={curves}, length={source.length:F3}s, fps={source.frameRate}, human={source.humanMotion}, humanScale={humanScale:F3}, travel=({travel.x:F2}, {travel.y:F2}, {travel.z:F2})m");
+            Debug.Log($"{Log}: extracted - clip={ClipPath}, curves={curves}, length={source.length:F3}s, fps={source.frameRate}, human={source.humanMotion}, humanScale={humanScale:F3}, travel=({travel.x:F2}, {travel.y:F2}, {travel.z:F2})m, {facts}");
         }
 
         private static void ConfigureImporter(ModelImporter importer)
@@ -119,7 +129,8 @@ namespace GrabAndClimbIt.EditorTools
             GameObject instance = Object.Instantiate(model);
             try
             {
-                Animator animator = instance.GetComponent<Animator>() ?? instance.AddComponent<Animator>();
+                Animator animator = instance.GetComponent<Animator>();
+                if (animator == null) animator = instance.AddComponent<Animator>(); // Unity's == null, not ??
                 animator.avatar = avatar;
                 return animator.humanScale;
             }
@@ -129,7 +140,66 @@ namespace GrabAndClimbIt.EditorTools
             }
         }
 
-        private static Vector3 WritePath(AnimationClip source, float humanScale)
+        /// <summary>Plays the clip through a PlayableGraph on the source avatar (in place, as in game) and reads the clip facts the mod needs.</summary>
+        private static ClipFacts MeasureInPlace(AnimationClip source, Avatar avatar, float humanScale)
+        {
+            AnimationCurve py = Curve(source, "RootT.y");
+            AnimationCurve pz = Curve(source, "RootT.z");
+            float y0 = py != null ? py.Evaluate(0f) : 0f;
+            float z0 = pz != null ? pz.Evaluate(0f) : 0f;
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(SourcePath);
+            GameObject instance = Object.Instantiate(model);
+            var graph = UnityEngine.Playables.PlayableGraph.Create("GrabClimbClipExtractor.measure");
+            try
+            {
+                Animator animator = instance.GetComponent<Animator>();
+                if (animator == null) animator = instance.AddComponent<Animator>(); // Unity's == null, not ??
+                animator.avatar = avatar;
+                animator.applyRootMotion = false;
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate; // no camera in the editor: a culled Animator would leave the rest pose
+                Transform root = instance.transform;
+                Transform leftFoot = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
+                Transform rightFoot = animator.GetBoneTransform(HumanBodyBones.RightFoot);
+                Transform leftHand = animator.GetBoneTransform(HumanBodyBones.LeftHand);
+                Transform rightHand = animator.GetBoneTransform(HumanBodyBones.RightHand);
+                float restAnkle = Mathf.Min(root.InverseTransformPoint(leftFoot.position).y, root.InverseTransformPoint(rightFoot.position).y);
+                graph.SetTimeUpdateMode(UnityEngine.Playables.DirectorUpdateMode.Manual);
+                var clip = UnityEngine.Animations.AnimationClipPlayable.Create(graph, source);
+                clip.SetApplyFootIK(false);
+                var output = UnityEngine.Animations.AnimationPlayableOutput.Create(graph, "measure", animator);
+                UnityEngine.Playables.PlayableOutputExtensions.SetSourcePlayable(output, clip);
+                graph.Play();
+                var facts = new ClipFacts { GripStart = GripFirstFrame / source.frameRate, GripEnd = GripLastFrame / source.frameRate };
+                float ledgeSum = 0f, wallSum = 0f;
+                int gripSamples = 0;
+                for (int frame = 0; frame <= LastFrame; frame++)
+                {
+                    graph.Evaluate(frame == 0 ? 0f : 1f / source.frameRate);
+                    float t = frame / source.frameRate;
+                    float lift = Mathf.Min(root.InverseTransformPoint(leftFoot.position).y, root.InverseTransformPoint(rightFoot.position).y) - restAnkle;
+                    if (frame == 0) facts.FootLiftStart = lift;
+                    if (frame == LastFrame) facts.FootLiftEnd = lift;
+                    if (frame < GripFirstFrame || frame > GripLastFrame) continue;
+                    float pathUp = ((py != null ? py.Evaluate(t) : 0f) - y0) * humanScale;
+                    float pathForward = ((pz != null ? pz.Evaluate(t) : 0f) - z0) * humanScale;
+                    Vector3 l = root.InverseTransformPoint(leftHand.position);
+                    Vector3 r = root.InverseTransformPoint(rightHand.position);
+                    ledgeSum += ((l.y + r.y) * 0.5f) + pathUp - WristAboveTop;
+                    wallSum += ((l.z + r.z) * 0.5f) + pathForward + WristOutFromFace;
+                    gripSamples++;
+                }
+                facts.LedgeHeight = ledgeSum / gripSamples;
+                facts.WallDistance = wallSum / gripSamples;
+                return facts;
+            }
+            finally
+            {
+                graph.Destroy();
+                Object.DestroyImmediate(instance);
+            }
+        }
+
+        private static Vector3 WritePath(AnimationClip source, float humanScale, ClipFacts facts)
         {
             AnimationCurve x = Curve(source, "RootT.x");
             AnimationCurve y = Curve(source, "RootT.y");
@@ -137,7 +207,9 @@ namespace GrabAndClimbIt.EditorTools
             int frames = Mathf.RoundToInt(source.length * source.frameRate);
             Vector3 start = Sample(x, y, z, 0f) * humanScale;
             var json = new StringBuilder();
-            json.Append($"{{\"clip\":\"{ClipName}\",\"fps\":{F(source.frameRate)},\"length\":{F(source.length)},\"humanScale\":{F(humanScale)},\"samples\":[");
+            json.Append($"{{\"clip\":\"{ClipName}\",\"fps\":{F(source.frameRate)},\"length\":{F(source.length)},\"humanScale\":{F(humanScale)},");
+            json.Append($"\"footLiftStart\":{F(facts.FootLiftStart)},\"footLiftEnd\":{F(facts.FootLiftEnd)},\"ledgeHeight\":{F(facts.LedgeHeight)},");
+            json.Append($"\"wallDistance\":{F(facts.WallDistance)},\"gripStart\":{F(facts.GripStart)},\"gripEnd\":{F(facts.GripEnd)},\"samples\":[");
             Vector3 offset = Vector3.zero;
             for (int i = 0; i <= frames; i++)
             {
@@ -150,6 +222,15 @@ namespace GrabAndClimbIt.EditorTools
             File.WriteAllText(PathJsonPath, json.ToString());
             AssetDatabase.ImportAsset(PathJsonPath);
             return offset;
+        }
+
+        /// <summary>Facts of the clip played in place (m, s). See the file header.</summary>
+        private struct ClipFacts
+        {
+            public float FootLiftStart, FootLiftEnd, LedgeHeight, WallDistance, GripStart, GripEnd;
+
+            public override string ToString() =>
+                $"footLift={FootLiftStart:F3}/{FootLiftEnd:F3}m, ledge={LedgeHeight:F3}m, wall={WallDistance:F3}m, grip={GripStart:F3}..{GripEnd:F3}s";
         }
 
         private static AnimationCurve Curve(AnimationClip clip, string property)

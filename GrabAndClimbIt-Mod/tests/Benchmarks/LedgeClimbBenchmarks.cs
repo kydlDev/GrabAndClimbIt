@@ -18,7 +18,8 @@ public class LedgeClimbBenchmarks
     private ClimbPath _path;
     private float _time;
     private float _rise;
-    private float _distance;
+    private float _wallDistance;
+    private float _standDistance;
     private LedgeShape _shape;
     private ClimberState _climber;
     private LedgeLimits _limits;
@@ -38,18 +39,19 @@ public class LedgeClimbBenchmarks
             json.Append(i == 0 ? string.Empty : ",");
             json.Append(string.Format(CultureInfo.InvariantCulture, "[{0},0,{1},{2}]", t, 1.63f * k * k, 0.52f * k));
         }
-        json.Append("]}");
+        json.Append("],\"footLiftStart\":0.36,\"footLiftEnd\":0.38,\"ledgeHeight\":2.0,\"wallDistance\":0.3,\"gripStart\":0.1667,\"gripEnd\":1.2667}");
         _path = ClimbPath.Parse(json.ToString(), out _);
         _time = _path.Length * Progress;
         _rise = 1.8f;
-        _distance = 0.75f;
+        _wallDistance = 0.4f;
+        _standDistance = 0.75f;
         _shape = new LedgeShape(true, 0.4f, 1.8f, 1f, true);
         _climber = new ClimberState(true, false, false, 1f);
         _limits = new LedgeLimits(1.0f, 2.2f, 0.8f, 0.7f, 0.5f);
     }
 
     [Benchmark]
-    public float OffsetAt() => _path.OffsetAt(_time, _rise, _distance).Up;
+    public float OffsetAt() => _path.OffsetAt(_time, _rise, _wallDistance, _standDistance, 1f).Up;
 
     [Benchmark]
     public OperationResponse<float> Decide() => LedgeRules.Decide(_shape, _climber, _limits);
