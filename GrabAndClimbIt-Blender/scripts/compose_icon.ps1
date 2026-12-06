@@ -1,8 +1,10 @@
 # Composes GrabAndClimbIt-Mod/icon.png (256x256) from the two render passes of GrabAndClimbIt-Blender/scripts/render_icon.py,
 # in the KydlCore UI palette (_agent/ICON_STYLE.md): panel #130F0B, plate #201912, border #73542B, subject gold #DAA520 / ledge #73542B.
 param([Parameter(Mandatory)][string]$Body, [Parameter(Mandatory)][string]$Ledge, [Parameter(Mandatory)][string]$Out, [string]$Name = 'GrabAndClimbIt',
-      [string]$Font = 'E:\Projects\Valheim\KydlCore\KydlCore-Unity\Assets\KydlCore_UI\Preview\PreviewFonts\NotoSansSC-Regular.otf')
+      [string]$Font = '')
 Add-Type -AssemblyName System.Drawing
+# the KydlCore font (ICON_STYLE.md), found from this script: <workspace>\KydlCore next to <workspace>\GrabAndClimbIt
+if (-not $Font) { $Font = Join-Path $PSScriptRoot '..\..\..\KydlCore\KydlCore-Unity\Assets\KydlCore_UI\Preview\PreviewFonts\NotoSansSC-Regular.otf' }
 $size = 256
 $bmp = New-Object System.Drawing.Bitmap $size, $size
 $g = [System.Drawing.Graphics]::FromImage($bmp)
