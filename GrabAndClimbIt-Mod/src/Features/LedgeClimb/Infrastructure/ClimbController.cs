@@ -16,8 +16,9 @@ namespace GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
 internal sealed class ClimbController : MonoBehaviour
 {
     private const float InPlaceCheckAt = 0.6f;
-    private const float HipsMinAboveRoot = 0.2f;
+    private const float HipsMinAboveRoot = 0.9f;   // Unity measured 1.19..1.31 m in place; a travelling body would read 2 m and more
     private const float HipsMaxAboveRoot = 1.6f;
+    private const float PalmResidualMax = 0.05f;
 
     private static readonly Action<Humanoid, bool, bool> ShowHandItems =
         AccessTools.MethodDelegate<Action<Humanoid, bool, bool>>(AccessTools.Method(typeof(Humanoid), "ShowHandItems", new[] { typeof(bool), typeof(bool) }));
@@ -29,11 +30,15 @@ internal sealed class ClimbController : MonoBehaviour
     private ClimbPath _path;
     private Vector3 _start;
     private Vector3 _inward;
+    private PalmIk _palms;
     private float _rise;
-    private float _distance;
+    private float _wallDistance;
+    private float _standDistance;
     private float _blend;
+    private float _clipWeight;
     private bool _hidItems;
     private bool _inPlaceChecked;
+    private bool _palmsChecked;
 
     /// <summary>The character that is climbing (null when none). The per-frame Harmony patches compare against it: one reference compare.</summary>
     internal static Character Active { get; private set; }
@@ -53,10 +58,13 @@ internal sealed class ClimbController : MonoBehaviour
         _blend = blendSeconds;
         _start = player.transform.position;
         _inward = -ledge.WallNormal;
-        Vector3 stand = ledge.WallPoint + (_inward * standBeyondEdge);
         _rise = ledge.TopPoint.y - _start.y;
-        _distance = Vector3.Dot(stand - _start, _inward);
+        _wallDistance = Vector3.Dot(ledge.WallPoint - _start, _inward);
+        _standDistance = _wallDistance + standBeyondEdge;
+        _clipWeight = 0f;
         _inPlaceChecked = false;
+        _palmsChecked = false;
+        _palms = PalmIk.Create(_animator, ledge);
 
         player.transform.rotation = Quaternion.LookRotation(_inward);
         player.SetLookDir(_inward);
@@ -69,7 +77,7 @@ internal sealed class ClimbController : MonoBehaviour
         // PROJECT_RULES 28: the mod drives the player during a climb, so the flight recorder keeps its story (dumped on a failure)
         FlightRecorder.Track(player, "GrabAndClimbIt climber", ClimbFacts);
         ModLog.State("ledge climb", "idle", "climbing",
-            $"ledge [{ledge}], rise={_rise:0.00}m, distance={_distance:0.00}m, clip={clip.name} {clip.length:0.00}s, items hidden={_hidItems}");
+            $"ledge [{ledge}], rise={_rise:0.00}m, wall={_wallDistance:0.00}m, stand={_standDistance:0.00}m, palm IK={(_palms != null ? "on" : "<off>")}, clip={clip.name} {clip.length:0.00}s, items hidden={_hidItems}");
         { var returnedAt69 = Active == player && _anim.IsValid; if (RuleLog.IsOn()) ModLog.Every("ClimbController.Begin:69", 2d, $"ClimbController.Begin: returns {returnedAt69} (line 69)"); return returnedAt69; }
     }
 
@@ -83,7 +91,7 @@ internal sealed class ClimbController : MonoBehaviour
         enabled = false;
         if (_player != null)
         {
-            if (completed) Place(_path.OffsetAt(_path.Length, _rise, _distance));
+            if (completed) Place(_path.OffsetAt(_path.Length, _rise, _wallDistance, _standDistance, 0f));
             _body.isKinematic = false;
             _body.linearVelocity = Vector3.zero;
             if (_hidItems) ShowHandItems(_player, false, true);
@@ -107,17 +115,44 @@ internal sealed class ClimbController : MonoBehaviour
             Finish(true, $"clip ended at t={t:0.00}s");
             { if (RuleLog.IsOn()) ModLog.Verbose($"ClimbController.Update: returns after the clip ended - t={t:0.00}s, active={(Active != null ? Active.name : "<none>")}"); return; }
         }
-        ClimbOffset offset = _path.OffsetAt(t, _rise, _distance);
-        Place(offset);
         float fadeIn = _blend > 0f ? t / _blend : 1f;
         float fadeOut = _blend > 0f ? (_path.Length - t) / _blend : 1f;
-        _anim.SetWeight(Mathf.Min(fadeIn, fadeOut));
+        _clipWeight = Mathf.Clamp01(Mathf.Min(fadeIn, fadeOut));
+        ClimbOffset offset = _path.OffsetAt(t, _rise, _wallDistance, _standDistance, _clipWeight);
+        Place(offset);
+        _anim.SetWeight(_clipWeight);
         CheckInPlaceOnce(t);
         if (RuleLog.IsOn()) ModLog.Every("LedgeClimb.Update", 0.25d, $"LedgeClimb: climbing - t={t:0.00}s/{_path.Length:0.00}s, {offset}, pos={_player.transform.position:F2}");
     }
 
+    /// <summary>After the Animator and Valheim's foot IK: the palms onto the edge while the clip grips it (D-014).</summary>
+    private void LateUpdate()
+    {
+        if (_palms == null || _anim == null || !ReferenceEquals(Active, _player))
+        {
+            if (RuleLog.IsOn()) ModLog.Every("ClimbController.LateUpdate:skip", 2d, $"ClimbController.LateUpdate: no palm IK - palms={(_palms != null ? "ready" : "<none>")}, climbing={ReferenceEquals(Active, _player)}");
+            return;
+        }
+        float t = _anim.Time;
+        float residual = _palms.Apply(GripWindow.GrabClimb.Weight(t) * _clipWeight);
+        CheckPalmsOnce(t, residual);
+    }
+
+    /// <summary>In the middle of the grip the palms should be on the edge: a residual above 5 cm means the edge was out of the arms' reach.</summary>
+    private void CheckPalmsOnce(float t, float residual)
+    {
+        GripWindow grip = GripWindow.GrabClimb;
+        bool due = !_palmsChecked && t >= (grip.Start + grip.End) * 0.5f;
+        if (due)
+        {
+            _palmsChecked = true;
+            ModLog.CheckRange("LedgeClimb: wrist to edge target after palm IK, mid-grip", residual, 0d, PalmResidualMax, "m");
+        }
+        if (RuleLog.IsOn()) ModLog.Every("ClimbController.CheckPalmsOnce", 2d, $"ClimbController.CheckPalmsOnce: t={t:0.00}s, residual={residual * 100f:0.0}cm, checked={_palmsChecked}, due now={due}");
+    }
+
     private string ClimbFacts() => ReferenceEquals(Active, _player)
-        ? $"climbing t={(_anim != null ? _anim.Time : 0f):0.00}s, rise={_rise:0.00}m, distance={_distance:0.00}m, kinematic={(_body != null && _body.isKinematic)}"
+        ? $"climbing t={(_anim != null ? _anim.Time : 0f):0.00}s, rise={_rise:0.00}m, wall={_wallDistance:0.00}m, weight={_clipWeight:0.00}, kinematic={(_body != null && _body.isKinematic)}"
         : "not climbing";
 
     private void Place(ClimbOffset offset)
