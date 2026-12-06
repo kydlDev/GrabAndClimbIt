@@ -50,6 +50,18 @@ internal sealed class ClimbPath
     internal int SampleCount => _time.Length;
 
     /// <summary>
+    /// When the climb ends (s) for a clip of <paramref name="clipLength"/> s: the shorter of the path and the clip. The playable's time stops at the
+    /// clip's duration, and the path's last time is written rounded (1.967 for a 1.9667 s clip), so waiting for the path length alone never ended
+    /// the 59-frame climb (TestLab climb3). Expected outcome: min(Length, clipLength), or Length when the clip length is not positive.
+    /// </summary>
+    internal float EndTime(float clipLength)
+    {
+        float end = clipLength > 0f && clipLength < Length ? clipLength : Length;
+        if (RuleLog.IsOn()) RuleLog.Verbose($"ClimbPath.EndTime: returns {end:0.0000}s - path={Length:0.0000}s, clip={clipLength:0.0000}s");
+        return end;
+    }
+
+    /// <summary>
     /// Reads GrabClimbPath.json (<c>"samples":[[t,x,y,z],...]</c>, character space: y up, z forward, plus the fact numbers). Expected outcome:
     /// a path with at least two samples, rising times and a rise and forward travel above 1 cm; null otherwise, with the reason in <paramref name="error"/>.
     /// </summary>

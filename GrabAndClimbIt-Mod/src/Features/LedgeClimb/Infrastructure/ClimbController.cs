@@ -36,6 +36,7 @@ internal sealed class ClimbController : MonoBehaviour
     private float _wallDistance;
     private float _standDistance;
     private float _blend;
+    private float _end;
     private float _clipWeight;
     private bool _hidItems;
     private bool _inPlaceChecked;
@@ -60,6 +61,7 @@ internal sealed class ClimbController : MonoBehaviour
             return false;
         }
         _path = path;
+        _end = path.EndTime(clip.length);
         _blend = blendSeconds;
         _start = player.transform.position;
         _inward = -ledge.WallNormal;
@@ -91,8 +93,8 @@ internal sealed class ClimbController : MonoBehaviour
     internal string FreezeAt(float time)
     {
         bool climbing = ReferenceEquals(Active, _player) && _anim != null;
-        if (climbing) _anim.Freeze(Mathf.Clamp(time, 0f, _path.Length - 0.01f));
-        string result = climbing ? $"frozen at t={_anim.Time:0.00}s of {_path.Length:0.00}s" : "not climbing";
+        if (climbing) _anim.Freeze(Mathf.Clamp(time, 0f, _end - 0.01f));
+        string result = climbing ? $"frozen at t={_anim.Time:0.00}s of {_end:0.00}s" : "not climbing";
         ModLog.Info($"LedgeClimb: test freeze - {result}");
         return result;
     }
@@ -139,19 +141,19 @@ internal sealed class ClimbController : MonoBehaviour
             { if (RuleLog.IsOn()) ModLog.Verbose($"ClimbController.Update: returns after abort - active={(Active != null ? Active.name : "<none>")}"); return; }
         }
         float t = _anim.Time;
-        if (t >= _path.Length)
+        if (t >= _end)
         {
             Finish(true, $"clip ended at t={t:0.00}s");
             { if (RuleLog.IsOn()) ModLog.Verbose($"ClimbController.Update: returns after the clip ended - t={t:0.00}s, active={(Active != null ? Active.name : "<none>")}"); return; }
         }
         float fadeIn = _blend > 0f ? t / _blend : 1f;
-        float fadeOut = _blend > 0f ? (_path.Length - t) / _blend : 1f;
+        float fadeOut = _blend > 0f ? (_end - t) / _blend : 1f;
         _clipWeight = Mathf.Clamp01(Mathf.Min(fadeIn, fadeOut));
         ClimbOffset offset = _path.OffsetAt(t, _rise, _wallDistance, _standDistance, _clipWeight);
         Place(offset);
         _anim.SetWeight(_clipWeight);
         CheckInPlaceOnce(t);
-        if (RuleLog.IsOn()) ModLog.Every("LedgeClimb.Update", 0.25d, $"LedgeClimb: climbing - t={t:0.00}s/{_path.Length:0.00}s, {offset}, pos={_player.transform.position:F2}");
+        if (RuleLog.IsOn()) ModLog.Every("LedgeClimb.Update", 0.25d, $"LedgeClimb: climbing - t={t:0.00}s/{_end:0.00}s, {offset}, pos={_player.transform.position:F2}");
     }
 
     /// <summary>After the Animator and Valheim's foot IK: the palms onto the edge while the clip grips it (D-014).</summary>
