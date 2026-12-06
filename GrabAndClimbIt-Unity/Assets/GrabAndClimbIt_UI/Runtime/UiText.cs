@@ -12,11 +12,8 @@ namespace GrabAndClimbIt.Ui
         {
             { "grabandclimbit_menu_title", "GrabAndClimbIt" },
             { "grabandclimbit_menu_footer", "Esc to close" },
-            { "grabandclimbit_tab_example", "Example" },
             { "grabandclimbit_tab_settings", "Settings" },
-            { "grabandclimbit_tab_example_section", "Example" },
-            { "grabandclimbit_tab_example_note", "This is the starting tab of the mod in the KY hub (F6). Replace its content in ExampleTabView." },
-            { "grabandclimbit_tab_example_slider", "Example value" },
+            { "grabandclimbit_preview_note", "GrabAndClimbIt has no page of its own yet: its F6 tab is Settings (Enable Mod and the debug log)." },
         };
 
 

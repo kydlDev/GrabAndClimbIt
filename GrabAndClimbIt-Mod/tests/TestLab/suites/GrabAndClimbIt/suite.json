@@ -1,20 +1,40 @@
 {
   "name": "GrabAndClimbIt",
-  "description": "GrabAndClimbIt: loads with its exact KydlCore, registers its KY hub page, every feature switches live, its commands reach the real handlers (MIGRATION_PLAN C14-C21)",
+  "description": "GrabAndClimbIt: loads with its exact KydlCore, keeps its settings tab in the KY hub (also while switched off), the ledge climb feature switches live (MIGRATION_PLAN C14-C21)",
   "requireMods": [
-    { "guid": "com.kydldev.GrabAndClimbIt", "minVersion": "1.0.0" },
-    { "guid": "com.kydldev.KydlCore", "minVersion": "1.2.0" }
+    {
+      "guid": "com.kydldev.GrabAndClimbIt",
+      "minVersion": "1.0.0"
+    },
+    {
+      "guid": "com.kydldev.KydlCore",
+      "minVersion": "1.2.0"
+    }
   ],
   "configOverrides": [
-    { "guid": "com.kydldev.GrabAndClimbIt", "section": "General", "key": "Enable Mod", "value": "true" },
-    { "guid": "com.kydldev.GrabAndClimbIt", "section": "DebugLog", "key": "Enable", "value": "true" }
+    {
+      "guid": "com.kydldev.GrabAndClimbIt",
+      "section": "General",
+      "key": "Enable Mod",
+      "value": "true"
+    },
+    {
+      "guid": "com.kydldev.GrabAndClimbIt",
+      "section": "DebugLog",
+      "key": "Enable",
+      "value": "true"
+    }
   ],
-  "setup": { "timeOfDay": 0.5, "freezeTime": 1, "god": 1, "hideUnlockPopups": 1 },
+  "setup": {
+    "timeOfDay": 0.5,
+    "freezeTime": 1,
+    "god": 1,
+    "hideUnlockPopups": 1
+  },
   "resetBetweenTests": true,
   "tests": [
     "startup-clean",
     "hub-page",
-    "feature-toggle",
-    "example-command"
+    "feature-toggle"
   ]
 }

@@ -10,11 +10,11 @@ namespace GrabAndClimbIt.Ui
     /// </summary>
     internal sealed class ViewerOrbit
     {
-    /// <summary>True when two view values differ by more than rounding noise (a NaN always differs).</summary>
-    private static bool Differs(float a, float b)
-    {
-        return !(Math.Abs(a - b) <= 1e-6f);
-    }
+        /// <summary>True when two view values differ by more than rounding noise (a NaN always differs).</summary>
+        private static bool Differs(float a, float b)
+        {
+            return !(Math.Abs(a - b) <= 1e-6f);
+        }
 
         readonly ViewerSettings _settings;
         const float Tiny = 1e-6f;                                       // a pan smaller than this (view heights) is rounding, not a move

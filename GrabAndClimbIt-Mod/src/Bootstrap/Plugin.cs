@@ -2,11 +2,11 @@ using System.IO;
 using System.Reflection;
 using BepInEx;
 using BepInEx.Configuration;
+using GrabAndClimbIt.Configuration;
+using GrabAndClimbIt.Core;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
-using GrabAndClimbIt.Configuration;
-using GrabAndClimbIt.Core;
 
 namespace GrabAndClimbIt.Bootstrap
 {

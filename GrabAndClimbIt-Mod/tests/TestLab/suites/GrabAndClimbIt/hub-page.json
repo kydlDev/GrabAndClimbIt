@@ -1,6 +1,6 @@
 {
   "name": "hub-page",
-  "description": "KydlCore acceptance (spec 4): the mod is in the F6 hub with its tabs, the page renders through the shared UI, the hub opens and closes cleanly",
+  "description": "KydlCore acceptance (spec 4): the mod is in the F6 hub with its settings tab, the page renders through the shared UI, the hub opens and closes cleanly",
   "timeout": 60,
   "steps": [
     {
@@ -37,23 +37,14 @@
       "args": {
         "mod": "com.kydldev.GrabAndClimbIt"
       },
-      "contains": "example",
-      "label": "example tab"
-    },
-    {
-      "do": "hook",
-      "name": "kc.hubTabs",
-      "args": {
-        "mod": "com.kydldev.GrabAndClimbIt"
-      },
       "contains": "settings",
       "label": "settings tab"
     },
     {
       "do": "check",
       "check": "uiVisible",
-      "text": "Example",
-      "label": "the example page is drawn"
+      "text": "Enable Mod",
+      "label": "the settings page is drawn (Enable Mod)"
     },
     {
       "do": "hook",
@@ -68,10 +59,16 @@
       },
       "timeout": 5
     },
-    { "do": "cleanArena" }
+    {
+      "do": "cleanArena"
+    }
   ],
   "asserts": [
-    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
     {
       "check": "noErrors",
       "source": "GrabAndClimbIt"
