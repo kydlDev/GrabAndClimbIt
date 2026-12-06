@@ -25,15 +25,18 @@
     },
     {
       "do": "hook",
-      "name": "GrabAndClimbIt.standJump",
-      "expect": false,
-      "label": "standing jump does not climb"
+      "name": "GrabAndClimbIt.probe",
+      "args": {
+        "walking": false
+      },
+      "contains": "not moving forward",
+      "label": "standing still in front of the wall: the probe names the reason"
     },
     {
       "do": "hook",
-      "name": "GrabAndClimbIt.probe",
-      "contains": "not moving forward",
-      "label": "the probe names the reason"
+      "name": "GrabAndClimbIt.standJump",
+      "expect": false,
+      "label": "standing jump does not climb"
     },
     {
       "do": "hook",

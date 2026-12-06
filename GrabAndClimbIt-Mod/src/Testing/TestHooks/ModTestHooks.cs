@@ -32,12 +32,16 @@ namespace GrabAndClimbIt.Testing.TestHooks
         static readonly AccessTools.FieldRef<Character, Vector3> MoveDir = AccessTools.FieldRefAccess<Character, Vector3>("m_moveDir");
 
         /// What a jump press would decide right now, with every input (the same builder as the Jump patch): "climb: ..." or "vanilla jump (reason): ...".
+        /// walking = true evaluates with the forward movement walkJump sets (a standing player is "not moving forward" by design); the input is restored.
         [TestHook("GrabAndClimbIt.probe")]
-        static string Probe()
+        static string Probe(bool walking = true)
         {
             var p = Player.m_localPlayer;
             if (p == null) return "no player";
+            Vector3 before = MoveDir(p);
+            MoveDir(p) = walking ? Vector3.ProjectOnPlane(p.GetLookDir(), Vector3.up).normalized : Vector3.zero;
             var decision = LedgeClimbFeature.Evaluate(p, out _, out string facts);
+            MoveDir(p) = before;
             return (decision.IsSuccess ? "climb" : "vanilla jump (" + decision.Reason + ")") + ": " + facts;
         }
 
@@ -69,10 +73,28 @@ namespace GrabAndClimbIt.Testing.TestHooks
             Vector3 ahead = Vector3.ProjectOnPlane(p.GetLookDir(), Vector3.up).normalized;
             Vector3 pos = p.transform.position + (ahead * ((float)distance + 0.5f));      // + half the 1 m thickness, if the pivot is centred
             s_wall = Object.Instantiate(prefab, pos, Quaternion.LookRotation(ahead));
-            var bounds = s_wall.GetComponentInChildren<Collider>() != null ? s_wall.GetComponentInChildren<Collider>().bounds : new Bounds(pos, Vector3.zero);
-            string where = "wall at " + pos.ToString("F2") + ", collider bounds min " + bounds.min.ToString("F2") + " max " + bounds.max.ToString("F2") + ", player " + p.transform.position.ToString("F2");
+            // stone_wall_4x2 has its pivot in its middle (run climb1: half of it was in the ground): stand it on the ground at the player's feet
+            Bounds bounds = SolidBounds(s_wall, pos);
+            s_wall.transform.position += Vector3.up * (p.transform.position.y - bounds.min.y);
+            Physics.SyncTransforms();
+            bounds = SolidBounds(s_wall, s_wall.transform.position);
+            string where = "wall at " + s_wall.transform.position.ToString("F2") + ", solid bounds min " + bounds.min.ToString("F2") + " max " + bounds.max.ToString("F2")
+                + ", top " + (bounds.max.y - p.transform.position.y).ToString("F2") + " m above the feet, player " + p.transform.position.ToString("F2");
             ModLog.Info("ModTestHooks: " + where);
             return where;
+        }
+
+        static Bounds SolidBounds(GameObject go, Vector3 fallback)
+        {
+            var bounds = new Bounds(fallback, Vector3.zero);
+            bool any = false;
+            foreach (var c in go.GetComponentsInChildren<Collider>())
+            {
+                if (c.isTrigger || !c.enabled) continue;
+                if (any) bounds.Encapsulate(c.bounds); else bounds = c.bounds;
+                any = true;
+            }
+            return bounds;
         }
 
         /// Removes the wall placed by wallAhead. Returns "removed" or "no wall".
