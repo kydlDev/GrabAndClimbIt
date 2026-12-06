@@ -26,15 +26,21 @@ public class GripWindowTests
     {
         var hard = new GripWindow(1f, 2f, 0f);
 
-        Assert.That(hard.Weight(0.999f), Is.EqualTo(0f));
-        Assert.That(hard.Weight(1f), Is.EqualTo(1f));
-        Assert.That(hard.Weight(2.001f), Is.EqualTo(0f));
+        Assert.Multiple(() =>
+        {
+            Assert.That(hard.Weight(0.999f), Is.EqualTo(0f));
+            Assert.That(hard.Weight(1f), Is.EqualTo(1f));
+            Assert.That(hard.Weight(2.001f), Is.EqualTo(0f));
+        });
     }
 
     [Test]
     public void GrabClimb_MatchesTheBlenderGripFrames()
     {
-        Assert.That(GripWindow.GrabClimb.Start, Is.EqualTo(5f / 30f).Within(1e-5f), "GRIP_FIRST = 5 in author_climb_blocking.py");
-        Assert.That(GripWindow.GrabClimb.End, Is.EqualTo(38f / 30f).Within(1e-5f), "GRIP_LAST = 38 in author_climb_blocking.py");
+        Assert.Multiple(() =>
+        {
+            Assert.That(GripWindow.GrabClimb.Start, Is.EqualTo(5f / 30f).Within(1e-5f), "GRIP_FIRST = 5 in author_climb_blocking.py");
+            Assert.That(GripWindow.GrabClimb.End, Is.EqualTo(38f / 30f).Within(1e-5f), "GRIP_LAST = 38 in author_climb_blocking.py");
+        });
     }
 }

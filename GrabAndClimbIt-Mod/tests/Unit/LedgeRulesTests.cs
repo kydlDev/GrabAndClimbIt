@@ -15,9 +15,12 @@ public class LedgeRulesTests
     {
         OperationResponse<float> r = LedgeRules.Decide(GoodLedge, Ready, Limits);
 
-        Assert.That(r.Status, Is.EqualTo(ResponseStatus.Success));
-        Assert.That(r.Value, Is.EqualTo(1.8f));
-        Assert.That(r.Reason, Is.EqualTo(LedgeRules.Accepted));
+        Assert.Multiple(() =>
+        {
+            Assert.That(r.Status, Is.EqualTo(ResponseStatus.Success));
+            Assert.That(r.Value, Is.EqualTo(1.8f));
+            Assert.That(r.Reason, Is.EqualTo(LedgeRules.Accepted));
+        });
     }
 
     [TestCase(1.0f, Description = "lowest top in range")]

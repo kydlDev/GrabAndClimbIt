@@ -16,16 +16,19 @@ public class ClimbPathTests
     {
         ClimbPath path = ClimbPath.Parse(Simple, out string error);
 
-        Assert.That(error, Is.Null);
-        Assert.That(path.SampleCount, Is.EqualTo(5));
-        Assert.That(path.Length, Is.EqualTo(2f));
-        Assert.That(path.ClipRise, Is.EqualTo(2f));
-        Assert.That(path.ClipForward, Is.EqualTo(1f));
-        Assert.That(path.Facts.FootLiftStart, Is.EqualTo(0.3f));
-        Assert.That(path.Facts.LedgeHeight, Is.EqualTo(2.2f));
-        Assert.That(path.Facts.WallDistance, Is.EqualTo(0.4f));
-        Assert.That(path.Facts.GripStart, Is.EqualTo(0.5f));
-        Assert.That(path.Facts.GripEnd, Is.EqualTo(1.5f));
+        Assert.Multiple(() =>
+        {
+            Assert.That(error, Is.Null);
+            Assert.That(path.SampleCount, Is.EqualTo(5));
+            Assert.That(path.Length, Is.EqualTo(2f));
+            Assert.That(path.ClipRise, Is.EqualTo(2f));
+            Assert.That(path.ClipForward, Is.EqualTo(1f));
+            Assert.That(path.Facts.FootLiftStart, Is.EqualTo(0.3f));
+            Assert.That(path.Facts.LedgeHeight, Is.EqualTo(2.2f));
+            Assert.That(path.Facts.WallDistance, Is.EqualTo(0.4f));
+            Assert.That(path.Facts.GripStart, Is.EqualTo(0.5f));
+            Assert.That(path.Facts.GripEnd, Is.EqualTo(1.5f));
+        });
     }
 
     [Test]
@@ -33,8 +36,11 @@ public class ClimbPathTests
     {
         ClimbOffset o = Fitted().OffsetAt(0f, rise: 1.5f, wallDistance: 0.6f, standDistance: 0.9f, clipWeight: 0f);
 
-        Assert.That(o.Up, Is.EqualTo(0f).Within(1e-5f));
-        Assert.That(o.Forward, Is.EqualTo(0f).Within(1e-5f));
+        Assert.Multiple(() =>
+        {
+            Assert.That(o.Up, Is.EqualTo(0f).Within(1e-5f));
+            Assert.That(o.Forward, Is.EqualTo(0f).Within(1e-5f));
+        });
     }
 
     [Test]
@@ -52,8 +58,11 @@ public class ClimbPathTests
     {
         ClimbOffset o = Fitted().OffsetAt(1f, rise, wallDistance: 0.7f, standDistance: 1f, clipWeight: 1f);
 
-        Assert.That(o.Up, Is.EqualTo(0.6f + (rise - 2.2f)).Within(1e-5f), "clip root up at 1 s + (ledge - clip ledge)");
-        Assert.That(o.Forward, Is.EqualTo(0.1f + (0.7f - 0.4f)).Within(1e-5f), "clip root forward at 1 s + (wall - clip wall)");
+        Assert.Multiple(() =>
+        {
+            Assert.That(o.Up, Is.EqualTo(0.6f + (rise - 2.2f)).Within(1e-5f), "clip root up at 1 s + (ledge - clip ledge)");
+            Assert.That(o.Forward, Is.EqualTo(0.1f + (0.7f - 0.4f)).Within(1e-5f), "clip root forward at 1 s + (wall - clip wall)");
+        });
     }
 
     [Test]
@@ -72,8 +81,11 @@ public class ClimbPathTests
     {
         ClimbOffset o = Fitted().OffsetAt(2f, rise, wallDistance: 0.5f, standDistance: stand, clipWeight: 0f);
 
-        Assert.That(o.Up, Is.EqualTo(rise).Within(1e-5f));
-        Assert.That(o.Forward, Is.EqualTo(stand).Within(1e-5f));
+        Assert.Multiple(() =>
+        {
+            Assert.That(o.Up, Is.EqualTo(rise).Within(1e-5f));
+            Assert.That(o.Forward, Is.EqualTo(stand).Within(1e-5f));
+        });
     }
 
     [Test]
@@ -102,8 +114,26 @@ public class ClimbPathTests
     {
         ClimbPath path = ClimbPath.Parse(json, out string error);
 
-        Assert.That(path, Is.Null);
-        Assert.That(error, Is.EqualTo(expected));
+        Assert.Multiple(() =>
+        {
+            Assert.That(path, Is.Null);
+            Assert.That(error, Is.EqualTo(expected));
+        });
+    }
+
+    [TestCase(0.9f, 0.3f, Description = "first half: the start lift")]
+    [TestCase(1.0f, 0.5f, Description = "from half the clip on: the end lift")]
+    [TestCase(1.1f, 0.5f, Description = "second half: the end lift")]
+    public void OffsetAt_FadedOutInsideTheGrip_RaisesTheRootByTheLiftOfThatHalf(float time, float expectedLift)
+    {
+        // different lifts at the two ends, so the fade compensation shows which one is used (the climb fades in at the start, out at the end)
+        string json = Simple.Replace("\"footLiftEnd\":0.3", "\"footLiftEnd\":0.5");
+        ClimbPath path = ClimbPath.Parse(json, out _);
+
+        float faded = path.OffsetAt(time, 2.2f, 0.4f, 0.75f, 0f).Up;
+        float full = path.OffsetAt(time, 2.2f, 0.4f, 0.75f, 1f).Up;
+
+        Assert.That(faded - full, Is.EqualTo(expectedLift).Within(1e-5f));
     }
 
     [Test]
@@ -138,15 +168,18 @@ public class ClimbPathTests
 
         ClimbPath path = ClimbPath.Parse(File.ReadAllText(file), out string error);
 
-        Assert.That(error, Is.Null);
-        Assert.That(path.Length, Is.EqualTo(59f / 30f).Within(0.01f), "59 frames at 30 fps (stand-up stretched after TestLab climb2)");
-        Assert.That(path.ClipRise, Is.InRange(1.4f, 1.9f));
-        Assert.That(path.ClipForward, Is.InRange(0.3f, 0.8f));
-        Assert.That(path.Facts.LedgeHeight, Is.EqualTo(2.0f).Within(0.05f), "clip authored for a 2.0 m ledge (Blender LEDGE_TOP_M)");
-        Assert.That(path.Facts.WallDistance, Is.EqualTo(0.3f).Within(0.05f), "Blender LEDGE_FACE_Y = -0.30");
-        Assert.That(path.Facts.FootLiftStart, Is.InRange(0.2f, 0.5f), "the clip starts mid-jump");
-        Assert.That(path.Facts.GripStart, Is.EqualTo(GripWindow.GrabClimb.Start).Within(1e-4f), "same grip window as the palm IK");
-        Assert.That(path.Facts.GripEnd, Is.EqualTo(GripWindow.GrabClimb.End).Within(1e-4f));
+        Assert.Multiple(() =>
+        {
+            Assert.That(error, Is.Null);
+            Assert.That(path.Length, Is.EqualTo(59f / 30f).Within(0.01f), "59 frames at 30 fps (stand-up stretched after TestLab climb2)");
+            Assert.That(path.ClipRise, Is.InRange(1.4f, 1.9f));
+            Assert.That(path.ClipForward, Is.InRange(0.3f, 0.8f));
+            Assert.That(path.Facts.LedgeHeight, Is.EqualTo(2.0f).Within(0.05f), "clip authored for a 2.0 m ledge (Blender LEDGE_TOP_M)");
+            Assert.That(path.Facts.WallDistance, Is.EqualTo(0.3f).Within(0.05f), "Blender LEDGE_FACE_Y = -0.30");
+            Assert.That(path.Facts.FootLiftStart, Is.InRange(0.2f, 0.5f), "the clip starts mid-jump");
+            Assert.That(path.Facts.GripStart, Is.EqualTo(GripWindow.GrabClimb.Start).Within(1e-4f), "same grip window as the palm IK");
+            Assert.That(path.Facts.GripEnd, Is.EqualTo(GripWindow.GrabClimb.End).Within(1e-4f));
+        });
     }
 
     private static ClimbPath Fitted() => ClimbPath.Parse(Simple, out _);
