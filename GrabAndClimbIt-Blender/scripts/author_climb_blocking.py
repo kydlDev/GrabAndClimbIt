@@ -1,0 +1,306 @@
+"""Blocking pass of the grab + pull-up clip "GrabClimb" (T-004, D-004 / D-007).
+
+Runs INSIDE the open GrabAndClimbIt.blend (interactive Blender) on the library-overridden reference rig
+"PlayerReferenceRig" (D-011). It builds local authoring controls (collection "ClimbControls": ledge proxy,
+hand / foot IK targets, poles), keys hips + spine and the targets on the pose table below, then bakes the
+result with visual keying into the action "GrabClimb" and mutes the authoring constraints.
+
+Reference ledge: top at LEDGE_TOP_M, front face at LEDGE_FACE_Y (Blender -Y = the character's forward).
+Run from Blender's Python console:
+  exec(open(r"<repo>/GrabAndClimbIt-Blender/scripts/author_climb_blocking.py").read())
+"""
+import math
+
+import bpy
+from mathutils import Matrix, Vector
+
+RIG_NAME = "PlayerReferenceRig"
+ACTION_NAME = "GrabClimb"
+CONTROLS = "ClimbControls"
+FPS = 30
+LEDGE_TOP_M = 2.0
+LEDGE_FACE_Y = -0.30
+ANKLE_ABOVE_SOLE_M = 0.131
+
+# frame -> hips position (x, y, z), spine forward bend (deg, split over Spine/Spine1/Spine2), head bend (deg)
+BODY = {
+    0: ((0.0, -0.02, 1.30), 5.0, 0.0),
+    5: ((0.0, -0.05, 1.33), 0.0, -10.0),
+    9: ((0.0, -0.06, 1.24), -5.0, -15.0),
+    20: ((0.0, -0.10, 1.62), 10.0, -5.0),
+    28: ((0.0, -0.18, 1.85), 35.0, 10.0),
+    36: ((0.0, -0.28, 1.95), 35.0, 10.0),  # shoulders stay within arm's reach (0.61 m) of the gripping hands
+    40: ((0.0, -0.38, 2.25), 30.0, 5.0),
+    44: ((0.0, -0.45, 2.60), 15.0, 5.0),
+    52: ((0.0, -0.55, LEDGE_TOP_M + 0.958), 0.0, 0.0),
+}
+HAND_ON_LEDGE = (0.22, LEDGE_FACE_Y + 0.03, LEDGE_TOP_M + 0.04)
+GRIP_FIRST, GRIP_LAST = 5, 36  # frames the palms hold the ledge
+# frame -> left wrist (x, y, z) and "on ledge" flag (palm down, forward); right wrist mirrors x
+HANDS = {
+    0: ((0.24, -0.24, 1.96), False),
+    5: (HAND_ON_LEDGE, True),
+    9: (HAND_ON_LEDGE, True),
+    20: (HAND_ON_LEDGE, True),
+    28: (HAND_ON_LEDGE, True),
+    36: (HAND_ON_LEDGE, True),
+    46: ((0.36, -0.50, 2.80), False),
+    52: ((0.30, -0.55, 2.91), False),
+}
+# frame -> (left ankle, right ankle)
+FEET = {
+    0: ((0.11, 0.12, 0.48), (-0.11, 0.12, 0.48)),
+    9: ((0.11, 0.10, 0.40), (-0.11, 0.10, 0.40)),
+    20: ((0.11, 0.12, 0.90), (-0.11, 0.10, 0.85)),
+    28: ((0.11, 0.05, 1.30), (-0.11, 0.02, 1.40)),
+    32: ((0.11, 0.03, 1.42), (-0.11, -0.20, LEDGE_TOP_M + 0.25)),  # right foot lifts clear of the edge first
+    36: ((0.11, 0.00, 1.55), (-0.11, -0.45, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
+    40: ((0.11, -0.10, LEDGE_TOP_M + 0.30), (-0.11, -0.45, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),  # left foot clears the edge
+    44: ((0.11, -0.50, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M), (-0.11, -0.55, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
+    52: ((0.11, -0.48, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M), (-0.11, -0.48, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
+}
+LAST_FRAME = max(BODY)
+
+
+def get_rig():
+    rigs = [o for o in bpy.data.objects if o.name == RIG_NAME and o.override_library]
+    if not rigs:
+        raise RuntimeError("override of PlayerReferenceRig not found: run make_player_reference.py and link it first")
+    return rigs[0]
+
+
+def controls_collection():
+    coll = bpy.data.collections.get(CONTROLS)
+    if coll is None:
+        coll = bpy.data.collections.new(CONTROLS)
+        bpy.context.scene.collection.children.link(coll)
+    return coll
+
+
+def empty(coll, name, size=0.06, shape="SPHERE"):
+    obj = bpy.data.objects.get(name)
+    if obj is None:
+        obj = bpy.data.objects.new(name, None)
+        coll.objects.link(obj)
+    obj.empty_display_type = shape
+    obj.empty_display_size = size
+    obj.animation_data_clear()
+    return obj
+
+
+def ledge_proxy(coll):
+    name = "LedgeProxy"
+    obj = bpy.data.objects.get(name)
+    if obj is not None:
+        bpy.data.objects.remove(obj, do_unlink=True)
+    for me in [m for m in bpy.data.meshes if m.name.startswith(name) and m.users == 0]:
+        bpy.data.meshes.remove(me)
+    y0, y1, w = LEDGE_FACE_Y, LEDGE_FACE_Y - 1.2, 1.0
+    verts = [(-w, y0, 0), (w, y0, 0), (w, y1, 0), (-w, y1, 0),
+             (-w, y0, LEDGE_TOP_M), (w, y0, LEDGE_TOP_M), (w, y1, LEDGE_TOP_M), (-w, y1, LEDGE_TOP_M)]
+    faces = [(0, 1, 2, 3), (4, 7, 6, 5), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)]
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    obj = bpy.data.objects.new(name, me)
+    obj.display_type = "WIRE"
+    obj.hide_render = True
+    coll.objects.link(obj)
+
+
+def frame_matrix(direction, normal):
+    y = direction.normalized()
+    z = normal - y * normal.dot(y)
+    z.normalize()
+    x = y.cross(z)
+    return Matrix((x, y, z)).transposed()
+
+
+def palm_down_rotation(rig, side):
+    """World rotation for the hand bone: pointing forward + slightly down, palm facing the ledge top."""
+    bone = rig.data.bones[f"{side}Hand"]
+    rest = bone.matrix_local.to_3x3()
+    rest_dir = (bone.tail_local - bone.head_local).normalized()
+    sign = 1.0 if side == "Left" else -1.0
+    rest_palm = Vector((-sign, 0.0, 0.0))  # A-pose: palms face the body
+    new_dir = Vector((0.0, -1.0, -0.25))
+    new_palm = Vector((0.0, 0.0, -1.0))
+    q = frame_matrix(new_dir, new_palm) @ frame_matrix(rest_dir, rest_palm).transposed()
+    return (q @ rest).to_4x4()
+
+
+def add_ik(rig, bone_name, target, pole, probe_frames):
+    """IK on a 2-bone chain. The pole angle depends on the bone roll, so it is measured, not guessed:
+    the angle (15 deg steps) whose middle joint points most toward the pole target at the probe frames."""
+    pb = rig.pose.bones[bone_name]
+    con = pb.constraints.get("ClimbIK") or pb.constraints.new("IK")
+    con.name = "ClimbIK"
+    con.target = target
+    con.pole_target = pole
+    con.chain_count = 2
+    con.mute = False
+    best_angle, best_score = 0, -9.0
+    for step in range(24):
+        con.pole_angle = math.radians(step * 15)
+        score = 0.0
+        for frame in probe_frames:
+            bpy.context.scene.frame_set(frame)
+            bpy.context.view_layer.update()
+            root = rig.matrix_world @ pb.parent.head
+            joint = rig.matrix_world @ pb.head
+            tip = target.matrix_world.to_translation()
+            mid = (root + tip) * 0.5
+            score += (joint - mid).normalized().dot((pole.matrix_world.to_translation() - mid).normalized())
+        score /= len(probe_frames)
+        if score > best_score:
+            best_angle, best_score = step * 15, score
+    con.pole_angle = math.radians(best_angle)
+    print(f"GRABCLIMB pole {bone_name}: {best_angle} deg (alignment {best_score:.2f})")
+
+
+def add_copy_rot(rig, bone_name, target):
+    pb = rig.pose.bones[bone_name]
+    con = pb.constraints.get("ClimbRot") or pb.constraints.new("COPY_ROTATION")
+    con.name = "ClimbRot"
+    con.target = target
+    con.mute = False
+    return con
+
+
+def key_body(rig, frame, hips_pos, bend_deg, head_deg):
+    pb = rig.pose.bones
+    for b in pb:
+        b.rotation_mode = "QUATERNION"
+    hips = pb["Hips"]
+    rest = rig.data.bones["Hips"].matrix_local
+    hips.matrix = Matrix.Translation(Vector(hips_pos) - rest.to_translation()) @ rest
+    bpy.context.view_layer.update()
+    hips.keyframe_insert("location", frame=frame)
+    hips.keyframe_insert("rotation_quaternion", frame=frame)
+    for name, angle in (("Spine", bend_deg * 0.3), ("Spine1", bend_deg * 0.35), ("Spine2", bend_deg * 0.35), ("Head", head_deg)):
+        b = pb[name]
+        b.rotation_quaternion = (1, 0, 0, 0)
+        bpy.context.view_layer.update()
+        head = b.matrix.to_translation()
+        rot = Matrix.Translation(head) @ Matrix.Rotation(math.radians(angle), 4, "X") @ Matrix.Translation(-head)
+        b.matrix = rot @ b.matrix
+        bpy.context.view_layer.update()
+        b.keyframe_insert("rotation_quaternion", frame=frame)
+
+
+def key_target(obj, frame, pos, rot=None):
+    obj.location = pos
+    obj.keyframe_insert("location", frame=frame)
+    if rot is not None:
+        obj.rotation_mode = "QUATERNION"
+        obj.rotation_quaternion = rot.to_quaternion()
+        obj.keyframe_insert("rotation_quaternion", frame=frame)
+
+
+def mirror(p):
+    return (-p[0], p[1], p[2])
+
+
+def main():
+    scene = bpy.context.scene
+    scene.render.fps = FPS
+    scene.frame_start, scene.frame_end = 0, LAST_FRAME
+    rig = get_rig()
+    coll = controls_collection()
+    ledge_proxy(coll)
+    hand_l, hand_r = empty(coll, "IK_Hand_L"), empty(coll, "IK_Hand_R")
+    foot_l, foot_r = empty(coll, "IK_Foot_L"), empty(coll, "IK_Foot_R")
+    pole_el, pole_er = empty(coll, "Pole_Elbow_L", 0.04, "CUBE"), empty(coll, "Pole_Elbow_R", 0.04, "CUBE")
+    pole_kl, pole_kr = empty(coll, "Pole_Knee_L", 0.04, "CUBE"), empty(coll, "Pole_Knee_R", 0.04, "CUBE")
+
+    rig.animation_data_clear()
+    for pb in rig.pose.bones:
+        pb.rotation_mode = "QUATERNION"
+        pb.location, pb.rotation_quaternion, pb.scale = (0, 0, 0), (1, 0, 0, 0), (1, 1, 1)
+        for con in list(pb.constraints):
+            if con.name in ("ClimbIK", "ClimbRot"):
+                pb.constraints.remove(con)
+    for old_action in list(bpy.data.actions):
+        orphan_control = old_action.name.startswith(("IK_", "Pole_")) and old_action.users == 0
+        if old_action.name.startswith(ACTION_NAME + "_Blocking") or orphan_control:
+            bpy.data.actions.remove(old_action)
+    rig.animation_data_create()
+    rig.animation_data.action = bpy.data.actions.new(ACTION_NAME + "_Blocking")
+
+    for frame, (hips_pos, bend, head) in BODY.items():
+        key_body(rig, frame, hips_pos, bend, head)
+        hz = hips_pos[2]
+        hy = hips_pos[1]
+        key_target(pole_el, frame, (0.8, hy + 0.2, hz + 0.5))  # elbows out and a little back
+        key_target(pole_er, frame, (-0.8, hy + 0.2, hz + 0.5))
+        # knees point forward-down while hanging and forward-UP once that leg folds onto the ledge (right first)
+        key_target(pole_kl, frame, (0.25, hy - 0.8, hz - 0.4 if frame < 40 else hz + 0.4))
+        key_target(pole_kr, frame, (-0.25, hy - 0.8, hz - 0.4 if frame < 28 else hz + 0.4))
+    rot_l, rot_r = palm_down_rotation(rig, "Left"), palm_down_rotation(rig, "Right")
+    for frame, (pos, on_ledge) in HANDS.items():
+        key_target(hand_l, frame, pos, rot_l)
+        key_target(hand_r, frame, mirror(pos), rot_r)
+    rot_cons = []
+    for frame, (left, right) in FEET.items():
+        key_target(foot_l, frame, left)
+        key_target(foot_r, frame, right)
+
+    arm_probes, leg_probes = (5, 9, 20), (9, 20, 28)
+    add_ik(rig, "LeftForeArm", hand_l, pole_el, arm_probes)
+    add_ik(rig, "RightForeArm", hand_r, pole_er, arm_probes)
+    add_ik(rig, "LeftLeg", foot_l, pole_kl, leg_probes)
+    add_ik(rig, "RightLeg", foot_r, pole_kr, leg_probes)
+    for side, target in (("Left", hand_l), ("Right", hand_r)):
+        con = add_copy_rot(rig, f"{side}Hand", target)
+        rot_cons.append(con)
+        # palms rotate onto the ledge only while gripping: influence keyed from the HANDS table
+        for frame, (_, on_ledge) in HANDS.items():
+            con.influence = 1.0 if on_ledge else 0.0
+            con.keyframe_insert("influence", frame=frame)
+
+    # bake to a clean FK action
+    bpy.context.view_layer.objects.active = rig
+    for o in bpy.context.selected_objects:
+        o.select_set(False)
+    rig.select_set(True)
+    bpy.ops.object.mode_set(mode="POSE")
+    bpy.ops.pose.select_all(action="SELECT")
+    bpy.ops.nla.bake(frame_start=0, frame_end=LAST_FRAME, only_selected=True, visual_keying=True,
+                     clear_constraints=False, use_current_action=False, bake_types={"POSE"})
+    bpy.ops.object.mode_set(mode="OBJECT")
+    baked = rig.animation_data.action
+    old = bpy.data.actions.get(ACTION_NAME)
+    if old is not None and old is not baked:
+        bpy.data.actions.remove(old)
+    baked.name = ACTION_NAME
+    baked.use_fake_user = True
+    for pb in rig.pose.bones:
+        for con in pb.constraints:
+            if con.name in ("ClimbIK", "ClimbRot"):
+                con.mute = True
+    # wall check: no knee / foot / hand bone of the baked clip may sit inside the ledge proxy before the top is reached
+    worst = []
+    for frame in range(0, LAST_FRAME + 1):
+        scene.frame_set(frame)
+        for name in ("LeftLeg", "RightLeg", "LeftFoot", "RightFoot", "LeftForeArm", "RightForeArm"):
+            p = rig.matrix_world @ rig.pose.bones[name].head
+            depth = LEDGE_FACE_Y - p.y  # > 0 = in front of the face (inside the block)
+            below_top = LEDGE_TOP_M - p.z
+            if depth > 0.02 and below_top > 0.02:
+                worst.append((round(min(depth, below_top), 3), frame, name))
+    worst.sort(reverse=True)
+    # grip check: while gripping, the baked wrist must stay on its ledge point (IK out of reach shows as slip)
+    grip_frames = list(range(GRIP_FIRST, GRIP_LAST + 1))
+    slip = 0.0
+    for frame in grip_frames:
+        scene.frame_set(frame)
+        for side, sign in (("Left", 1.0), ("Right", -1.0)):
+            wrist = rig.matrix_world @ rig.pose.bones[f"{side}Hand"].head
+            goal = Vector((HAND_ON_LEDGE[0] * sign, HAND_ON_LEDGE[1], HAND_ON_LEDGE[2]))
+            slip = max(slip, (wrist - goal).length)
+    print(f"GRABCLIMB max hand slip while gripping (frames {GRIP_FIRST}-{GRIP_LAST}): {slip * 100:.1f} cm")
+    print(f"GRABCLIMB wall penetrations (cm, frame, joint): {[(round(d * 100), f, n) for d, f, n in worst[:6]]} total={len(worst)}")
+    scene.frame_set(0)
+    print(f"GRABCLIMB baked action={baked.name} frames=0..{LAST_FRAME} fcurves={len(baked.fcurves) if hasattr(baked, 'fcurves') else 'layered'}")
+
+
+main()
