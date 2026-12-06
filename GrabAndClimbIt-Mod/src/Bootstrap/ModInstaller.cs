@@ -1,6 +1,5 @@
 using BepInEx.Configuration;
 using GrabAndClimbIt.Core;
-using GrabAndClimbIt.Features.Example.Infrastructure;
 using GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
 using GrabAndClimbIt.Presentation.Hub.Registration;
 using KydlCore.Common;
@@ -35,7 +34,6 @@ namespace GrabAndClimbIt.Bootstrap
         {
             Current = this;
             bool page = HubTabs.RegisterModPage(_config);
-            Add(new ExampleFeature(Deps));
             Add(new LedgeClimbFeature());
             bool started = Refresh();
             ModLog.Verbose("ModInstaller: installed " + Features.Count + " feature(s), hub page " + page + ", started " + started);

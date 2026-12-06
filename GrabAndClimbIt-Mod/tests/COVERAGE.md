@@ -11,7 +11,11 @@ Update this file with every feature and every new test.
 | Feature switches live (Enable Mod / Enable), no stale tabs | KydlCore.Core FeatureRegistry | - | feature-toggle | - | Automated |
 | Player config layout (Enable Mod, DebugLog, ranges) | - | SettingsTests | (configOverrides) | - | Automated |
 | Harmony patch targets still exist in the game | - | PatchTargetsTests | - | - | Automated |
-| EXAMPLE value: clamp + owner gate | ExampleRulesTests | ExampleCommandFlowTests | example-command | - | Automated (replace) |
+| Settings tab stays in F6 while Enable Mod is off (switch back on) | - | - | feature-toggle (settingsTab) | - | Gap (suite not run yet) |
+| Ledge rules: walk + jump, height 1.0-2.2 m, wall distance, top slope, headroom, encumbered, busy (D-004/005/006/008) | LedgeRulesTests | - | - | - | Unit green; game Gap |
+| Climb path: parse GrabClimbPath.json, scale to the ledge, clamp | ClimbPathTests | - | - | - | Unit green; game Gap |
+| Climb in game: probe real geometry, clip plays in place, player ends on the top, weapons away + back, no vanilla jump | - | - | (to write) | TESTLOG T-004-1 | Gap |
+| Palm IK on the edge (D-014, T-005) | | | | | Gap |
 | Persistence (relog) | | | | | Gap |
 | Multiplayer (virtual player `peerJoin`) | | | | real 2-player smoke test | Gap |
 | KY-Items contributions | | | | | Gap |

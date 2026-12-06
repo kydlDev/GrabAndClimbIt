@@ -1,6 +1,6 @@
 {
   "name": "feature-toggle",
-  "description": "Enable Mod off stops every feature and removes its hub tab (no stale UI registration); on starts them again (PROJECT_RULES 11, spec 4)",
+  "description": "Enable Mod off stops the ledge climb feature and leaves no stale registration; the settings tab stays so the mod can be switched back on from F6; on starts the feature again (PROJECT_RULES 11, spec 4)",
   "timeout": 60,
   "steps": [
     {
@@ -13,16 +13,16 @@
       "do": "hook",
       "name": "GrabAndClimbIt.featureRunning",
       "args": {
-        "id": "example"
+        "id": "ledgeclimb"
       },
       "expect": true,
       "label": "running at start"
     },
     {
       "do": "hook",
-      "name": "GrabAndClimbIt.exampleTab",
+      "name": "GrabAndClimbIt.settingsTab",
       "expect": true,
-      "label": "tab registered"
+      "label": "settings tab at start"
     },
     {
       "do": "setConfig",
@@ -36,7 +36,7 @@
         "check": "hook",
         "name": "GrabAndClimbIt.featureRunning",
         "args": {
-          "id": "example"
+          "id": "ledgeclimb"
         },
         "expect": false
       },
@@ -44,9 +44,9 @@
     },
     {
       "do": "hook",
-      "name": "GrabAndClimbIt.exampleTab",
-      "expect": false,
-      "label": "tab removed while off"
+      "name": "GrabAndClimbIt.settingsTab",
+      "expect": true,
+      "label": "settings tab stays while off (Enable Mod can be switched back on)"
     },
     {
       "do": "hook",
@@ -54,8 +54,8 @@
       "args": {
         "mod": "com.kydldev.GrabAndClimbIt"
       },
-      "notContains": "example",
-      "label": "hub lists no example tab"
+      "contains": "settings",
+      "label": "hub still lists the settings tab while off"
     },
     {
       "do": "setConfig",
@@ -69,7 +69,7 @@
         "check": "hook",
         "name": "GrabAndClimbIt.featureRunning",
         "args": {
-          "id": "example"
+          "id": "ledgeclimb"
         },
         "expect": true
       },
@@ -77,14 +77,20 @@
     },
     {
       "do": "hook",
-      "name": "GrabAndClimbIt.exampleTab",
+      "name": "GrabAndClimbIt.settingsTab",
       "expect": true,
-      "label": "tab back"
+      "label": "settings tab after switching on"
     },
-    { "do": "cleanArena" }
+    {
+      "do": "cleanArena"
+    }
   ],
   "asserts": [
-    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
     {
       "check": "noErrors",
       "source": "GrabAndClimbIt"

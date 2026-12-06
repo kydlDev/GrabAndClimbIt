@@ -1,9 +1,9 @@
 using System;
+using GrabAndClimbIt.Core;
+using GrabAndClimbIt.Ui;
 using KydlCore.Common;
 using KydlCore.Ui;
 using UnityEngine;
-using GrabAndClimbIt.Ui;
-using GrabAndClimbIt.Core;
 
 namespace GrabAndClimbIt.Integrations.Unity
 {

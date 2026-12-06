@@ -1,7 +1,7 @@
 using System;
+using GrabAndClimbIt.Integrations.Valheim;
 using KydlCore.Common;
 using KydlCore.Core;
-using GrabAndClimbIt.Integrations.Valheim;
 
 namespace GrabAndClimbIt.Bootstrap
 {

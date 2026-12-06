@@ -1,8 +1,6 @@
-using KydlCore.Common;
 using GrabAndClimbIt.Bootstrap;
-using GrabAndClimbIt.Features.Example.Infrastructure;
-using GrabAndClimbIt.Presentation.Hub.Commands;
 using GrabAndClimbIt.Presentation.Hub.Registration;
+using KydlCore.Common;
 
 namespace GrabAndClimbIt.Testing.TestHooks
 {
@@ -27,20 +25,8 @@ namespace GrabAndClimbIt.Testing.TestHooks
         [TestHook("GrabAndClimbIt.featureRunning")]
         static bool FeatureRunning(string id) { return ModInstaller.Current != null && ModInstaller.Current.Features.IsRunning(id); }
 
-        /// Is the example tab registered in the KY hub right now (no stale tab after the feature stops)?
-        [TestHook("GrabAndClimbIt.exampleTab")]
-        static bool ExampleTab() { return global::KydlCore.Features.Hub.Contracts.KyHub.HasTab(Plugin.ModGuid, HubTabs.ExampleId); }
-
-        /// EXAMPLE: the same path as the hub slider (dispatcher -> handler -> rules -> executor). Returns the response, e.g. "Success: clamped into range".
-        [TestHook("GrabAndClimbIt.example.set")]
-        static string ExampleSet(double value)
-        {
-            if (ModInstaller.Current == null) return "Failed: mod not installed";
-            return ExampleCommands.SetValue(ModInstaller.Current.Deps.Commands, (float)value).ToString();
-        }
-
-        /// EXAMPLE: the current value.
-        [TestHook("GrabAndClimbIt.example.value")]
-        static double ExampleValue() { return ExampleFeature.Instance != null ? ExampleFeature.Instance.Value : double.NaN; }
+        /// Is the settings tab registered in the KY hub right now? It must stay while Enable Mod is off, or the player cannot switch the mod back on.
+        [TestHook("GrabAndClimbIt.settingsTab")]
+        static bool SettingsTab() { return global::KydlCore.Features.Hub.Contracts.KyHub.HasTab(Plugin.ModGuid, HubTabs.SettingsId); }
     }
 }

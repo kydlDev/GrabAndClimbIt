@@ -30,9 +30,6 @@ namespace GrabAndClimbIt.Configuration
         public static bool FeatureOn(ConfigEntry<bool> ownEnable) { return On && (ownEnable == null || ownEnable.Value); }
 
         // --- dev-only fixed values (Tunables): not in the config file, KydlTools changes them for testing -----------------------------------
-        public static readonly Tunable<float> ExampleSpeed = new Tunable<float>("Example", "ExampleSpeed", 1f, 0f, 10f,
-            "Example dev-only value (0-10, with a range as PROJECT_RULES 11 asks): replace or remove. Read it with ModSettings.ExampleSpeed.Value.");
-
         // [LedgeClimb] limits of a climbable ledge (D-005, D-006) and the climb motion; read at every jump press, so a change applies at once
         public static readonly Tunable<float> MinLedgeHeight = new Tunable<float>("LedgeClimb", "MinLedgeHeight", 1.0f, 0.5f, 2.0f,
             "Lowest ledge top that starts a climb, in m above the feet (0.5-2.0). Lower tops are left to the vanilla jump.");
