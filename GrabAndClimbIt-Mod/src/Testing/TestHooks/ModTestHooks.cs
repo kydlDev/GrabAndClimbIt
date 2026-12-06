@@ -54,6 +54,66 @@ namespace GrabAndClimbIt.Testing.TestHooks
         [TestHook("GrabAndClimbIt.climbing")]
         static bool Climbing() { return ClimbController.Active != null; }
 
+        // the wall a test placed with wallAhead (pieces are not removed by killall: removeWall does it)
+        static GameObject s_wall;
+
+        /// Places a stone_wall_4x2 (rip: 4 x 2 x 1 m) with its face `distance` m in front of the player, facing them. Spawn steps are relative to the
+        /// test START, not to the player after the arena move, so the wall is placed here. Returns where it went.
+        [TestHook("GrabAndClimbIt.wallAhead")]
+        static string WallAhead(double distance)
+        {
+            var p = Player.m_localPlayer;
+            GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab("stone_wall_4x2") : null;
+            if (p == null || prefab == null) return "no wall: player=" + (p != null) + ", prefab=" + (prefab != null);
+            if (s_wall != null) RemoveWall();
+            Vector3 ahead = Vector3.ProjectOnPlane(p.GetLookDir(), Vector3.up).normalized;
+            Vector3 pos = p.transform.position + (ahead * ((float)distance + 0.5f));      // + half the 1 m thickness, if the pivot is centred
+            s_wall = Object.Instantiate(prefab, pos, Quaternion.LookRotation(ahead));
+            var bounds = s_wall.GetComponentInChildren<Collider>() != null ? s_wall.GetComponentInChildren<Collider>().bounds : new Bounds(pos, Vector3.zero);
+            string where = "wall at " + pos.ToString("F2") + ", collider bounds min " + bounds.min.ToString("F2") + " max " + bounds.max.ToString("F2") + ", player " + p.transform.position.ToString("F2");
+            ModLog.Info("ModTestHooks: " + where);
+            return where;
+        }
+
+        /// Removes the wall placed by wallAhead. Returns "removed" or "no wall".
+        [TestHook("GrabAndClimbIt.removeWall")]
+        static string RemoveWall()
+        {
+            if (s_wall == null) return "no wall";
+            var nview = s_wall.GetComponent<ZNetView>();
+            if (nview != null && nview.IsValid()) ZNetScene.instance.Destroy(s_wall); else Object.Destroy(s_wall);
+            s_wall = null;
+            ModLog.Info("ModTestHooks: test wall removed");
+            return "removed";
+        }
+
+        /// Turns the player's view `degrees` to the right (90 = looking along the wall): the third-person camera then sits beside the climber.
+        [TestHook("GrabAndClimbIt.lookSide")]
+        static string LookSide(double degrees)
+        {
+            var p = Player.m_localPlayer;
+            if (p == null) return "no player";
+            Vector3 dir = Quaternion.AngleAxis((float)degrees, Vector3.up) * p.transform.forward;
+            p.SetLookDir(dir);
+            return "look " + dir.ToString("F2") + " (body faces " + p.transform.forward.ToString("F2") + ")";
+        }
+
+        /// Holds the running climb at clip time `time` s (side screenshots). Returns "frozen at t=..." or "not climbing".
+        [TestHook("GrabAndClimbIt.climbFreeze")]
+        static string ClimbFreeze(double time)
+        {
+            var c = ClimbController.Active != null ? ClimbController.Active.GetComponent<ClimbController>() : null;
+            return c != null ? c.FreezeAt((float)time) : "not climbing";
+        }
+
+        /// Lets a frozen climb play on. Returns true when a climb was running.
+        [TestHook("GrabAndClimbIt.climbResume")]
+        static bool ClimbResume()
+        {
+            var c = ClimbController.Active != null ? ClimbController.Active.GetComponent<ClimbController>() : null;
+            return c != null && c.ResumeClimb();
+        }
+
         /// The outcome of the last climb: "done ontop=True palmsOk=True rise=... climbed=... palm=..." (ClimbController.LastResult).
         [TestHook("GrabAndClimbIt.lastClimb")]
         static string LastClimb() { return ClimbController.LastResult; }
