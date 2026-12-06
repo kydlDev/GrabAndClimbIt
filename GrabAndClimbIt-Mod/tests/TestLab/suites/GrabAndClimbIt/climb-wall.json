@@ -1,0 +1,72 @@
+{
+  "name": "climb-wall",
+  "description": "D-004/D-005/D-014: walk + jump in front of a 2 m stone wall (stone_wall_4x2, 4 x 2 x 1 m) climbs onto it: the probe accepts it, the climb starts instead of the jump, ends standing on the top, palms on the edge mid-grip (<= 5 cm)",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "spawn",
+      "prefab": "stone_wall_4x2",
+      "dz": 1.0,
+      "as": "wall"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.probe",
+      "contains": "climb:",
+      "label": "probe accepts the wall (on failure the answer lists every input)",
+      "stop": true
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.walkJump",
+      "expect": true,
+      "label": "walk + jump starts a climb",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "GrabAndClimbIt.climbing",
+        "expect": false
+      },
+      "timeout": 6
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.lastClimb",
+      "contains": "done ontop=True",
+      "label": "climb finished standing on the top"
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.lastClimb",
+      "contains": "palmsOk=True",
+      "label": "palms on the edge mid-grip"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "GrabAndClimbIt"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "name": "GrabAndClimbIt",
-  "description": "GrabAndClimbIt: loads with its exact KydlCore, keeps its settings tab in the KY hub (also while switched off), the ledge climb feature switches live (MIGRATION_PLAN C14-C21)",
+  "description": "GrabAndClimbIt: loads with its exact KydlCore, keeps its settings tab in the KY hub (also while switched off), the ledge climb feature switches live, walk + jump climbs a 2 m wall onto the top with the palms on the edge, a standing jump stays vanilla (MIGRATION_PLAN C14-C21)",
   "requireMods": [
     {
       "guid": "com.kydldev.GrabAndClimbIt",
@@ -35,6 +35,9 @@
   "tests": [
     "startup-clean",
     "hub-page",
-    "feature-toggle"
+    "feature-toggle",
+    "climb-wall",
+    "climb-standing",
+    "climb-negative"
   ]
 }

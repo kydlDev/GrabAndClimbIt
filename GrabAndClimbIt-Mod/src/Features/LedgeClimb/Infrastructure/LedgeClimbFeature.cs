@@ -55,6 +55,20 @@ internal sealed class LedgeClimbFeature : IFeature
     internal bool TryStartClimb(Player player)
     {
         if (!Running || ClimbController.Active != null) { if (RuleLog.IsOn()) ModLog.Every("LedgeClimbFeature.TryStartClimb:57", 2d, $"LedgeClimbFeature.TryStartClimb: returns false (line 57) - inputs (player={player})"); return false; }
+        OperationResponse<float> decision = Evaluate(player, out LedgeGeometry ledge, out string facts);
+        ModLog.Decision("ledge climb", decision.IsSuccess ? "climb" : $"vanilla jump ({decision.Reason})", facts);
+        if (!decision.IsSuccess) return false;
+        ClimbController controller = player.GetComponent<ClimbController>();
+        if (controller == null) controller = player.gameObject.AddComponent<ClimbController>(); // Unity's == null, not ??
+        { var returnedAt71 = controller.Begin(player, _path, _clip, ledge, ModSettings.StandBeyondEdge.Value, ModSettings.BlendSeconds.Value); if (RuleLog.IsOn()) ModLog.Every("LedgeClimbFeature.TryStartClimb:71", 2d, $"LedgeClimbFeature.TryStartClimb: returns {returnedAt71} (line 71)"); return returnedAt71; }
+    }
+
+    /// <summary>
+    /// Reads the game into the rule's inputs and asks <see cref="LedgeRules"/> (the one input builder: the Jump patch and the TestLab probe hook
+    /// both use it). Expected outcome: the decision; <paramref name="facts"/> names every input with units.
+    /// </summary>
+    internal static OperationResponse<float> Evaluate(Player player, out LedgeGeometry ledge, out string facts)
+    {
         var limits = new LedgeLimits(ModSettings.MinLedgeHeight.Value, ModSettings.MaxLedgeHeight.Value, ModSettings.MaxWallDistance.Value,
             ModSettings.MinTopNormalY.Value, ModSettings.MinForwardInput.Value);
         Vector3 move = player.GetMoveDir();
@@ -62,13 +76,11 @@ internal sealed class LedgeClimbFeature : IFeature
         Vector3 facing = Vector3.ProjectOnPlane(player.GetLookDir(), Vector3.up).normalized;
         Vector3 direction = move.sqrMagnitude > 0.01f ? move : facing;
         ClimberState climber = ReadClimber(player, move, facing);
-        LedgeShape shape = LedgeProbe.Read(player.transform.position, direction, limits, out LedgeGeometry ledge);
+        LedgeShape shape = LedgeProbe.Read(player.transform.position, direction, limits, out ledge);
         OperationResponse<float> decision = LedgeRules.Decide(shape, climber, limits);
-        ModLog.Decision("ledge climb", decision.IsSuccess ? "climb" : $"vanilla jump ({decision.Reason})", $"{shape}, {climber}, feet={player.transform.position:F2}");
-        if (!decision.IsSuccess) return false;
-        ClimbController controller = player.GetComponent<ClimbController>();
-        if (controller == null) controller = player.gameObject.AddComponent<ClimbController>(); // Unity's == null, not ??
-        { var returnedAt71 = controller.Begin(player, _path, _clip, ledge, ModSettings.StandBeyondEdge.Value, ModSettings.BlendSeconds.Value); if (RuleLog.IsOn()) ModLog.Every("LedgeClimbFeature.TryStartClimb:71", 2d, $"LedgeClimbFeature.TryStartClimb: returns {returnedAt71} (line 71)"); return returnedAt71; }
+        facts = $"{shape}, {climber}, feet={player.transform.position:F2}";
+        if (RuleLog.IsOn()) ModLog.Verbose($"LedgeClimbFeature.Evaluate: returns {decision} - {facts}, limits=[{limits}]");
+        return decision;
     }
 
     private static ClimberState ReadClimber(Player player, Vector3 move, Vector3 facing)

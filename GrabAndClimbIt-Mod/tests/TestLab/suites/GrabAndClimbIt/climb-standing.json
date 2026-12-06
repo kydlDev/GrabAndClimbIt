@@ -1,0 +1,55 @@
+{
+  "name": "climb-standing",
+  "description": "D-004: a jump without walking forward stays the vanilla jump, also right in front of a climbable wall",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "spawn",
+      "prefab": "stone_wall_4x2",
+      "dz": 1.0,
+      "as": "wall"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.standJump",
+      "expect": false,
+      "label": "standing jump does not climb"
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.probe",
+      "contains": "not moving forward",
+      "label": "the probe names the reason"
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.climbing",
+      "expect": false,
+      "label": "no climb running"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "GrabAndClimbIt"
+    }
+  ]
+}
