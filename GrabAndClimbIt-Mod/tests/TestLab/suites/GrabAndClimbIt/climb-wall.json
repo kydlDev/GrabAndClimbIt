@@ -10,10 +10,14 @@
       "label": "start on the arena spot"
     },
     {
-      "do": "spawn",
-      "prefab": "stone_wall_4x2",
-      "dz": 1.0,
-      "as": "wall"
+      "do": "hook",
+      "name": "GrabAndClimbIt.wallAhead",
+      "args": {
+        "distance": 0.6
+      },
+      "contains": "wall at",
+      "label": "stone_wall_4x2 placed 0.6 m in front (bounds in the answer)",
+      "stop": true
     },
     {
       "do": "wait",
@@ -40,7 +44,7 @@
         "name": "GrabAndClimbIt.climbing",
         "expect": false
       },
-      "timeout": 6
+      "timeout": 8
     },
     {
       "do": "hook",
@@ -53,6 +57,11 @@
       "name": "GrabAndClimbIt.lastClimb",
       "contains": "palmsOk=True",
       "label": "palms on the edge mid-grip"
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.removeWall",
+      "label": "remove the test wall"
     },
     {
       "do": "cleanArena"

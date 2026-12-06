@@ -87,6 +87,25 @@ internal sealed class ClimbController : MonoBehaviour
         { var returnedAt69 = Active == player && _anim.IsValid; if (RuleLog.IsOn()) ModLog.Every("ClimbController.Begin:69", 2d, $"ClimbController.Begin: returns {returnedAt69} (line 69)"); return returnedAt69; }
     }
 
+    /// <summary>TestLab only (side screenshots): holds the running climb at clip time <paramref name="time"/> s. Expected outcome: the held time, or "not climbing".</summary>
+    internal string FreezeAt(float time)
+    {
+        bool climbing = ReferenceEquals(Active, _player) && _anim != null;
+        if (climbing) _anim.Freeze(Mathf.Clamp(time, 0f, _path.Length - 0.01f));
+        string result = climbing ? $"frozen at t={_anim.Time:0.00}s of {_path.Length:0.00}s" : "not climbing";
+        ModLog.Info($"LedgeClimb: test freeze - {result}");
+        return result;
+    }
+
+    /// <summary>TestLab only: lets a frozen climb play on. Expected outcome: true when a climb was running.</summary>
+    internal bool ResumeClimb()
+    {
+        bool climbing = ReferenceEquals(Active, _player) && _anim != null;
+        if (climbing) _anim.Resume();
+        ModLog.Info($"LedgeClimb: test resume - climbing={climbing}, t={(climbing ? _anim.Time : 0f):0.00}s");
+        return climbing;
+    }
+
     /// <summary>Ends the climb. Completed: the player stands on the top; aborted: the player stays where it is. Expected outcome: Active is null.</summary>
     internal bool Finish(bool completed, string why)
     {

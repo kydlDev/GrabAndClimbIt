@@ -38,6 +38,7 @@
     "feature-toggle",
     "climb-wall",
     "climb-standing",
-    "climb-negative"
+    "climb-negative",
+    "climb-side-shots"
   ]
 }

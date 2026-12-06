@@ -44,6 +44,31 @@ internal sealed class ClimbAnimation : IDisposable
         { var returnedAt44 = anim; if (RuleLog.IsOn()) ModLog.Every("ClimbAnimation.Play:44", 2d, $"ClimbAnimation.Play: returns {returnedAt44} (line 44)"); return returnedAt44; }
     }
 
+    /// <summary>TestLab only (side screenshots): holds the clip at <paramref name="time"/> s; the climb path and palm IK follow the clip time.</summary>
+    internal void Freeze(float time)
+    {
+        if (!_graph.IsValid())
+        {
+            ModLog.Warn($"ClimbAnimation.Freeze: no graph - t={time:0.00}s not held");
+            return;
+        }
+        _clip.SetTime(time);
+        _clip.SetSpeed(0d);
+        if (RuleLog.IsOn()) ModLog.Verbose($"ClimbAnimation.Freeze: clip held at t={time:0.00}s");
+    }
+
+    /// <summary>TestLab only: lets a frozen clip play on at normal speed.</summary>
+    internal void Resume()
+    {
+        if (!_graph.IsValid())
+        {
+            ModLog.Warn($"ClimbAnimation.Resume: no graph - graphValid={_graph.IsValid()}");
+            return;
+        }
+        _clip.SetSpeed(1d);
+        if (RuleLog.IsOn()) ModLog.Verbose($"ClimbAnimation.Resume: clip plays on from t={Time:0.00}s");
+    }
+
     /// <summary>0 = the game's own animation, 1 = the climb clip.</summary>
     internal void SetWeight(float weight)
     {
