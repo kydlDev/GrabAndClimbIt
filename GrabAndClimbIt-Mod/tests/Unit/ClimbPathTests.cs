@@ -107,6 +107,29 @@ public class ClimbPathTests
     }
 
     [Test]
+    public void EndTime_ClipShorterThanRoundedPath_EndsWithTheClip()
+    {
+        // TestLab climb3: the path's last time is written rounded (1.967) and the playable stops at the clip's 1.9667 s, so the climb never ended
+        ClimbPath path = Fitted();
+
+        float end = path.EndTime(path.Length - 0.0003f);
+
+        Assert.That(end, Is.EqualTo(path.Length - 0.0003f).Within(1e-6f));
+    }
+
+    [TestCase(0f)]
+    [TestCase(-1f)]
+    [TestCase(99f)]
+    public void EndTime_ClipNotShorter_EndsWithThePath(float clipLength)
+    {
+        ClimbPath path = Fitted();
+
+        float end = path.EndTime(clipLength);
+
+        Assert.That(end, Is.EqualTo(path.Length).Within(1e-6f));
+    }
+
+    [Test]
     public void Parse_ShippedPath_HasTheClipsShapeAndFacts()
     {
         string file = System.IO.Path.Combine(TestContext.CurrentContext.TestDirectory, "..", "..", "..", "..", "..", "..",
