@@ -1,0 +1,148 @@
+using System;
+using GrabAndClimbIt.Core;
+using GrabAndClimbIt.Features.LedgeClimb.Domain;
+using HarmonyLib;
+using KydlCore.Common;
+using KydlCore.Features.Diagnostics.Contracts;
+using UnityEngine;
+
+namespace GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
+
+/// <summary>
+/// Runs one climb on the local player (D-004): the body is kinematic, the clip plays through <see cref="ClimbAnimation"/> (in place: Valheim's
+/// CharacterAnimEvent consumes the root motion) and the player is moved along <see cref="ClimbPath"/> scaled to the probed ledge. Hand items are
+/// put away at the start and the same ones drawn again at the end (D-008). Only the climber sees the clip (D-009).
+/// </summary>
+internal sealed class ClimbController : MonoBehaviour
+{
+    private const float InPlaceCheckAt = 0.6f;
+    private const float HipsMinAboveRoot = 0.2f;
+    private const float HipsMaxAboveRoot = 1.6f;
+
+    private static readonly Action<Humanoid, bool, bool> ShowHandItems =
+        AccessTools.MethodDelegate<Action<Humanoid, bool, bool>>(AccessTools.Method(typeof(Humanoid), "ShowHandItems", new[] { typeof(bool), typeof(bool) }));
+
+    private Player _player;
+    private Rigidbody _body;
+    private Animator _animator;
+    private ClimbAnimation _anim;
+    private ClimbPath _path;
+    private Vector3 _start;
+    private Vector3 _inward;
+    private float _rise;
+    private float _distance;
+    private float _blend;
+    private bool _hidItems;
+    private bool _inPlaceChecked;
+
+    /// <summary>The character that is climbing (null when none). The per-frame Harmony patches compare against it: one reference compare.</summary>
+    internal static Character Active { get; private set; }
+
+    /// <summary>Expected outcome: true when the climb started (body kinematic, clip playing, <see cref="Active"/> set).</summary>
+    internal bool Begin(Player player, ClimbPath path, AnimationClip clip, in LedgeGeometry ledge, float standBeyondEdge, float blendSeconds)
+    {
+        _player = player;
+        _body = player.GetComponent<Rigidbody>();
+        _animator = player.GetComponentInChildren<Animator>();
+        if (_body == null || _animator == null)
+        {
+            ModLog.Warn($"LedgeClimb: climb not started - body={(_body != null ? "found" : "<none>")}, animator={(_animator != null ? "found" : "<none>")}");
+            return false;
+        }
+        _path = path;
+        _blend = blendSeconds;
+        _start = player.transform.position;
+        _inward = -ledge.WallNormal;
+        Vector3 stand = ledge.WallPoint + (_inward * standBeyondEdge);
+        _rise = ledge.TopPoint.y - _start.y;
+        _distance = Vector3.Dot(stand - _start, _inward);
+        _inPlaceChecked = false;
+
+        player.transform.rotation = Quaternion.LookRotation(_inward);
+        player.SetLookDir(_inward);
+        _body.linearVelocity = Vector3.zero;
+        _body.isKinematic = true;
+        _hidItems = player.HideHandItems(false, true);
+        _anim = ClimbAnimation.Play(_animator, clip);
+        Active = player;
+        enabled = true;
+        // PROJECT_RULES 28: the mod drives the player during a climb, so the flight recorder keeps its story (dumped on a failure)
+        FlightRecorder.Track(player, "GrabAndClimbIt climber", ClimbFacts);
+        ModLog.State("ledge climb", "idle", "climbing",
+            $"ledge [{ledge}], rise={_rise:0.00}m, distance={_distance:0.00}m, clip={clip.name} {clip.length:0.00}s, items hidden={_hidItems}");
+        { var returnedAt69 = Active == player && _anim.IsValid; if (RuleLog.IsOn()) ModLog.Every("ClimbController.Begin:69", 2d, $"ClimbController.Begin: returns {returnedAt69} (line 69)"); return returnedAt69; }
+    }
+
+    /// <summary>Ends the climb. Completed: the player stands on the top; aborted: the player stays where it is. Expected outcome: Active is null.</summary>
+    internal bool Finish(bool completed, string why)
+    {
+        if (!ReferenceEquals(Active, _player)) { var returnedAt75 = Active == null; if (RuleLog.IsOn()) ModLog.Every("ClimbController.Finish:75", 2d, $"ClimbController.Finish: returns {returnedAt75} (line 75)"); return returnedAt75; }
+        _anim?.Dispose();
+        _anim = null;
+        Active = null;
+        enabled = false;
+        if (_player != null)
+        {
+            if (completed) Place(_path.OffsetAt(_path.Length, _rise, _distance));
+            _body.isKinematic = false;
+            _body.linearVelocity = Vector3.zero;
+            if (_hidItems) ShowHandItems(_player, false, true);
+        }
+        ModLog.State("ledge climb", "climbing", completed ? "done" : "aborted",
+            $"{why}, at {(_player != null ? _player.transform.position.ToString("F2") : "<no player>")}, items drawn again={_hidItems}");
+        { var returnedAt88 = Active == null; if (RuleLog.IsOn()) ModLog.Every("ClimbController.Finish:88", 2d, $"ClimbController.Finish: returns {returnedAt88} (line 88)"); return returnedAt88; }
+    }
+
+    private void Update()
+    {
+        if (Active == null || !ReferenceEquals(Active, _player)) { if (RuleLog.IsOn()) ModLog.Every("ClimbController.Update:93", 2d, $"ClimbController.Update: idle, disabling - active={(Active != null ? Active.name : "<none>")}"); enabled = false; return; }
+        if (_player.IsDead() || _player.IsTeleporting() || _anim == null || !_anim.IsValid)
+        {
+            Finish(false, $"dead={_player.IsDead()}, teleporting={_player.IsTeleporting()}, graph={(_anim != null && _anim.IsValid ? "valid" : "<none>")}");
+            { if (RuleLog.IsOn()) ModLog.Verbose($"ClimbController.Update: returns after abort - active={(Active != null ? Active.name : "<none>")}"); return; }
+        }
+        float t = _anim.Time;
+        if (t >= _path.Length)
+        {
+            Finish(true, $"clip ended at t={t:0.00}s");
+            { if (RuleLog.IsOn()) ModLog.Verbose($"ClimbController.Update: returns after the clip ended - t={t:0.00}s, active={(Active != null ? Active.name : "<none>")}"); return; }
+        }
+        ClimbOffset offset = _path.OffsetAt(t, _rise, _distance);
+        Place(offset);
+        float fadeIn = _blend > 0f ? t / _blend : 1f;
+        float fadeOut = _blend > 0f ? (_path.Length - t) / _blend : 1f;
+        _anim.SetWeight(Mathf.Min(fadeIn, fadeOut));
+        CheckInPlaceOnce(t);
+        if (RuleLog.IsOn()) ModLog.Every("LedgeClimb.Update", 0.25d, $"LedgeClimb: climbing - t={t:0.00}s/{_path.Length:0.00}s, {offset}, pos={_player.transform.position:F2}");
+    }
+
+    private string ClimbFacts() => ReferenceEquals(Active, _player)
+        ? $"climbing t={(_anim != null ? _anim.Time : 0f):0.00}s, rise={_rise:0.00}m, distance={_distance:0.00}m, kinematic={(_body != null && _body.isKinematic)}"
+        : "not climbing";
+
+    private void Place(ClimbOffset offset)
+    {
+        if (RuleLog.IsOn()) ModLog.Every("ClimbController.Place", 2d, $"ClimbController.Place(offset={offset})");
+        Vector3 position = _start + (Vector3.up * offset.Up) + (_inward * offset.Forward);
+        _body.position = position;
+        _player.transform.position = position;
+    }
+
+    /// <summary>The design relies on the clip playing in place (root motion consumed by Valheim). If the body travelled with the clip as well,
+    /// the hips would end up to 1.7 m above the player root: this check makes that visible in the first run.</summary>
+    private void CheckInPlaceOnce(float t)
+    {
+        if (_inPlaceChecked || t < _path.Length * InPlaceCheckAt) { if (RuleLog.IsOn()) ModLog.Every("ClimbController.CheckInPlaceOnce:126", 2d, $"ClimbController.CheckInPlaceOnce: returns (line 126) - inputs (t={t})"); return; }
+        _inPlaceChecked = true;
+        Transform hips = _animator.GetBoneTransform(HumanBodyBones.Hips);
+        if (hips == null) { if (RuleLog.IsOn()) ModLog.Every("ClimbController.CheckInPlaceOnce:129", 2d, $"ClimbController.CheckInPlaceOnce: returns (line 129) - inputs (t={t})"); return; }
+        float above = _player.transform.InverseTransformPoint(hips.position).y;
+        ModLog.CheckRange("LedgeClimb: hips above the player root at 60 % of the climb (in-place clip)", above, HipsMinAboveRoot, HipsMaxAboveRoot, "m");
+    }
+
+    private void OnDestroy()
+    {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ClimbController.OnDestroy: climbing={ReferenceEquals(Active, _player)}");
+        if (ReferenceEquals(Active, _player)) Finish(false, "controller destroyed");
+    }
+}

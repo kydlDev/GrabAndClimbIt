@@ -1,0 +1,97 @@
+using GrabAndClimbIt.Bootstrap;
+using GrabAndClimbIt.Configuration;
+using GrabAndClimbIt.Core;
+using GrabAndClimbIt.Features.LedgeClimb.Domain;
+using KydlCore.Common;
+using KydlCore.Core;
+using UnityEngine;
+
+namespace GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
+
+/// <summary>
+/// The ledge climb feature (D-004..D-010), the adapter: on Start it loads the clip and its path from the mod bundle; at a jump press
+/// (<see cref="TryStartClimb"/>, called by the Jump patch) it reads the game into <see cref="LedgeShape"/> + <see cref="ClimberState"/>,
+/// asks <see cref="LedgeRules"/>, and hands an accepted ledge to the player's <see cref="ClimbController"/>. Gate: Enable Mod.
+/// </summary>
+internal sealed class LedgeClimbFeature : IFeature
+{
+    internal const string FeatureId = "ledgeclimb";
+    private const string ClipAsset = "GrabClimb";
+    private const string PathAsset = "GrabClimbPath";
+
+    private AnimationClip _clip;
+    private ClimbPath _path;
+
+    /// <summary>The installed feature (the Harmony patches ask it). Null before install.</summary>
+    internal static LedgeClimbFeature Instance { get; private set; }
+
+    /// <summary>Started and its assets are loaded: only then does a jump press probe the world.</summary>
+    internal bool Running { get; private set; }
+
+    internal LedgeClimbFeature() => Instance = this;
+
+    public string Id => FeatureId;
+
+    public bool IsEnabled() => ModSettings.FeatureOn(null);
+
+    public bool Start()
+    {
+        Running = LoadAssets(out string problem);
+        ModLog.State("ledge climb feature", "stopped", Running ? "started" : "failed",
+            Running ? $"clip {_clip.name} {_clip.length:0.00}s, path {_path.SampleCount} samples, rise {_path.ClipRise:0.00}m" : problem);
+        { var returnedAt42 = Running; if (RuleLog.IsOn()) ModLog.Verbose($"LedgeClimbFeature.Start: returns {returnedAt42} (line 42)"); return returnedAt42; }
+    }
+
+    public bool Stop()
+    {
+        Running = false;
+        ClimbController controller = Player.m_localPlayer != null ? Player.m_localPlayer.GetComponent<ClimbController>() : null;
+        bool idle = controller == null || controller.Finish(false, "feature stopped");
+        ModLog.State("ledge climb feature", "started", "stopped", $"running climb ended={idle}");
+        return idle;
+    }
+
+    /// <summary>Expected outcome: true when the jump press started a climb (the Jump patch then skips the vanilla jump).</summary>
+    internal bool TryStartClimb(Player player)
+    {
+        if (!Running || ClimbController.Active != null) { if (RuleLog.IsOn()) ModLog.Every("LedgeClimbFeature.TryStartClimb:57", 2d, $"LedgeClimbFeature.TryStartClimb: returns false (line 57) - inputs (player={player})"); return false; }
+        var limits = new LedgeLimits(ModSettings.MinLedgeHeight.Value, ModSettings.MaxLedgeHeight.Value, ModSettings.MaxWallDistance.Value,
+            ModSettings.MinTopNormalY.Value, ModSettings.MinForwardInput.Value);
+        Vector3 move = player.GetMoveDir();
+        // "walk forward" is relative to where the player looks: the body itself turns toward the movement
+        Vector3 facing = Vector3.ProjectOnPlane(player.GetLookDir(), Vector3.up).normalized;
+        Vector3 direction = move.sqrMagnitude > 0.01f ? move : facing;
+        ClimberState climber = ReadClimber(player, move, facing);
+        LedgeShape shape = LedgeProbe.Read(player.transform.position, direction, limits, out LedgeGeometry ledge);
+        OperationResponse<float> decision = LedgeRules.Decide(shape, climber, limits);
+        ModLog.Decision("ledge climb", decision.IsSuccess ? "climb" : $"vanilla jump ({decision.Reason})", $"{shape}, {climber}, feet={player.transform.position:F2}");
+        if (!decision.IsSuccess) return false;
+        ClimbController controller = player.GetComponent<ClimbController>();
+        if (controller == null) controller = player.gameObject.AddComponent<ClimbController>(); // Unity's == null, not ??
+        { var returnedAt71 = controller.Begin(player, _path, _clip, ledge, ModSettings.StandBeyondEdge.Value, ModSettings.BlendSeconds.Value); if (RuleLog.IsOn()) ModLog.Every("LedgeClimbFeature.TryStartClimb:71", 2d, $"LedgeClimbFeature.TryStartClimb: returns {returnedAt71} (line 71)"); return returnedAt71; }
+    }
+
+    private static ClimberState ReadClimber(Player player, Vector3 move, Vector3 facing)
+    {
+        if (RuleLog.IsOn()) ModLog.Every("LedgeClimbFeature.ReadClimber", 2d, $"LedgeClimbFeature.ReadClimber(player={player}, move={move}, facing={facing})");
+        bool busy = player.IsDead() || player.InAttack() || player.InDodge() || player.IsSwimming() || player.IsAttached() || player.IsStaggering()
+            || player.IsKnockedBack() || player.IsSitting() || player.IsTeleporting() || player.IsDebugFlying() || player.InPlaceMode();
+        float forward = move.sqrMagnitude > 0.01f ? Mathf.Clamp01(Vector3.Dot(move.normalized, facing)) : 0f;
+        { var returnedAt80 = new ClimberState(player.IsOnGround(), player.IsEncumbered(), busy, forward); if (RuleLog.IsOn()) ModLog.Every("LedgeClimbFeature.ReadClimber:80", 2d, $"LedgeClimbFeature.ReadClimber: returns {returnedAt80} (line 80)"); return returnedAt80; }
+    }
+
+    private bool LoadAssets(out string problem)
+    {
+        if (RuleLog.IsOn()) ModLog.Verbose($"LedgeClimbFeature.LoadAssets: bundle={(Plugin.Bundle != null ? Plugin.Bundle.name : "<none>")}, clip={ClipAsset}, path={PathAsset}");
+        AssetBundle bundle = Plugin.Bundle;
+        _clip = bundle != null ? bundle.LoadAsset<AnimationClip>(ClipAsset) : null;
+        var pathText = bundle != null ? bundle.LoadAsset<TextAsset>(PathAsset) : null;
+        string parseError = null;
+        _path = pathText != null ? ClimbPath.Parse(pathText.text, out parseError) : null;
+        problem = bundle == null ? "no mod bundle loaded"
+            : _clip == null ? $"clip '{ClipAsset}' missing in the bundle"
+            : pathText == null ? $"path '{PathAsset}' missing in the bundle"
+            : _path == null ? $"path '{PathAsset}' unreadable: {parseError}" : null;
+        { var returnedAt95 = problem == null; if (RuleLog.IsOn()) ModLog.Verbose($"LedgeClimbFeature.LoadAssets: returns {returnedAt95} (line 95)"); return returnedAt95; }
+    }
+}
