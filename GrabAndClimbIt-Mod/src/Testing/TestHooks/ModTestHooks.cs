@@ -1,6 +1,9 @@
 using GrabAndClimbIt.Bootstrap;
+using GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
 using GrabAndClimbIt.Presentation.Hub.Registration;
+using HarmonyLib;
 using KydlCore.Common;
+using UnityEngine;
 
 namespace GrabAndClimbIt.Testing.TestHooks
 {
@@ -24,6 +27,48 @@ namespace GrabAndClimbIt.Testing.TestHooks
         /// Is the feature running (FeatureRegistry state after its Enable switches)?
         [TestHook("GrabAndClimbIt.featureRunning")]
         static bool FeatureRunning(string id) { return ModInstaller.Current != null && ModInstaller.Current.Features.IsRunning(id); }
+
+        // the player's movement input, written the way the game's own input code writes it (Player.SetControls -> m_moveDir)
+        static readonly AccessTools.FieldRef<Character, Vector3> MoveDir = AccessTools.FieldRefAccess<Character, Vector3>("m_moveDir");
+
+        /// What a jump press would decide right now, with every input (the same builder as the Jump patch): "climb: ..." or "vanilla jump (reason): ...".
+        [TestHook("GrabAndClimbIt.probe")]
+        static string Probe()
+        {
+            var p = Player.m_localPlayer;
+            if (p == null) return "no player";
+            var decision = LedgeClimbFeature.Evaluate(p, out _, out string facts);
+            return (decision.IsSuccess ? "climb" : "vanilla jump (" + decision.Reason + ")") + ": " + facts;
+        }
+
+        /// Walk + jump (D-004): forward movement where the player looks, then the game's own Jump (the Jump patch and LedgeRules decide).
+        /// Returns true when a climb started.
+        [TestHook("GrabAndClimbIt.walkJump")]
+        static bool WalkJump() { return PressJump(true); }
+
+        /// Jump while standing still: must stay a vanilla jump. Returns true when a climb started (expected false).
+        [TestHook("GrabAndClimbIt.standJump")]
+        static bool StandJump() { return PressJump(false); }
+
+        /// Is a climb running right now?
+        [TestHook("GrabAndClimbIt.climbing")]
+        static bool Climbing() { return ClimbController.Active != null; }
+
+        /// The outcome of the last climb: "done ontop=True palmsOk=True rise=... climbed=... palm=..." (ClimbController.LastResult).
+        [TestHook("GrabAndClimbIt.lastClimb")]
+        static string LastClimb() { return ClimbController.LastResult; }
+
+        static bool PressJump(bool walking)
+        {
+            var p = Player.m_localPlayer;
+            if (p == null) { ModLog.Warn("ModTestHooks: jump hook - no local player"); return false; }
+            Vector3 look = Vector3.ProjectOnPlane(p.GetLookDir(), Vector3.up).normalized;
+            MoveDir(p) = walking ? look : Vector3.zero;
+            p.Jump();
+            bool climbing = ReferenceEquals(ClimbController.Active, p);
+            ModLog.Info("ModTestHooks: " + (walking ? "walk + jump" : "standing jump") + " pressed - climbing=" + climbing + ", last decision in the 'ledge climb' line above");
+            return climbing;
+        }
 
         /// Is the settings tab registered in the KY hub right now? It must stay while Enable Mod is off, or the player cannot switch the mod back on.
         [TestHook("GrabAndClimbIt.settingsTab")]

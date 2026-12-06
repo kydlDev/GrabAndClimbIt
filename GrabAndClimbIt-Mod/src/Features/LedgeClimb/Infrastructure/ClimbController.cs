@@ -19,6 +19,7 @@ internal sealed class ClimbController : MonoBehaviour
     private const float HipsMinAboveRoot = 0.9f;   // Unity measured 1.19..1.31 m in place; a travelling body would read 2 m and more
     private const float HipsMaxAboveRoot = 1.6f;
     private const float PalmResidualMax = 0.05f;
+    private const float OnTopTolerance = 0.05f;
 
     private static readonly Action<Humanoid, bool, bool> ShowHandItems =
         AccessTools.MethodDelegate<Action<Humanoid, bool, bool>>(AccessTools.Method(typeof(Humanoid), "ShowHandItems", new[] { typeof(bool), typeof(bool) }));
@@ -39,9 +40,13 @@ internal sealed class ClimbController : MonoBehaviour
     private bool _hidItems;
     private bool _inPlaceChecked;
     private bool _palmsChecked;
+    private float _midGripResidual = -1f;
 
     /// <summary>The character that is climbing (null when none). The per-frame Harmony patches compare against it: one reference compare.</summary>
     internal static Character Active { get; private set; }
+
+    /// <summary>The outcome of the last climb, for TestLab: "done ontop=True palmsOk=True rise=2.00m climbed=2.00m palm=1.2cm" or "aborted ..."; "<none>" before the first.</summary>
+    internal static string LastResult { get; private set; } = "<none>";
 
     /// <summary>Expected outcome: true when the climb started (body kinematic, clip playing, <see cref="Active"/> set).</summary>
     internal bool Begin(Player player, ClimbPath path, AnimationClip clip, in LedgeGeometry ledge, float standBeyondEdge, float blendSeconds)
@@ -64,6 +69,7 @@ internal sealed class ClimbController : MonoBehaviour
         _clipWeight = 0f;
         _inPlaceChecked = false;
         _palmsChecked = false;
+        _midGripResidual = -1f;
         _palms = PalmIk.Create(_animator, ledge);
 
         player.transform.rotation = Quaternion.LookRotation(_inward);
@@ -96,8 +102,12 @@ internal sealed class ClimbController : MonoBehaviour
             _body.linearVelocity = Vector3.zero;
             if (_hidItems) ShowHandItems(_player, false, true);
         }
+        float climbed = _player != null ? _player.transform.position.y - _start.y : 0f;
+        bool onTop = completed && Mathf.Abs(climbed - _rise) <= OnTopTolerance;
+        bool palmsOk = _midGripResidual >= 0f && _midGripResidual <= PalmResidualMax;
+        LastResult = $"{(completed ? "done" : "aborted")} ontop={onTop} palmsOk={palmsOk} rise={_rise:0.00}m climbed={climbed:0.00}m palm={(_midGripResidual >= 0f ? (_midGripResidual * 100f).ToString("0.0") + "cm" : "<not measured>")}";
         ModLog.State("ledge climb", "climbing", completed ? "done" : "aborted",
-            $"{why}, at {(_player != null ? _player.transform.position.ToString("F2") : "<no player>")}, items drawn again={_hidItems}");
+            $"{why}, at {(_player != null ? _player.transform.position.ToString("F2") : "<no player>")}, items drawn again={_hidItems}, {LastResult}");
         { var returnedAt88 = Active == null; if (RuleLog.IsOn()) ModLog.Every("ClimbController.Finish:88", 2d, $"ClimbController.Finish: returns {returnedAt88} (line 88)"); return returnedAt88; }
     }
 
@@ -146,6 +156,7 @@ internal sealed class ClimbController : MonoBehaviour
         if (due)
         {
             _palmsChecked = true;
+            _midGripResidual = residual;
             ModLog.CheckRange("LedgeClimb: wrist to edge target after palm IK, mid-grip", residual, 0d, PalmResidualMax, "m");
         }
         if (RuleLog.IsOn()) ModLog.Every("ClimbController.CheckPalmsOnce", 2d, $"ClimbController.CheckPalmsOnce: t={t:0.00}s, residual={residual * 100f:0.0}cm, checked={_palmsChecked}, due now={due}");

@@ -14,8 +14,11 @@ Update this file with every feature and every new test.
 | Settings tab stays in F6 while Enable Mod is off (switch back on) | - | - | feature-toggle (settingsTab) | - | Gap (suite not run yet) |
 | Ledge rules: walk + jump, height 1.0-2.2 m, wall distance, top slope, headroom, encumbered, busy (D-004/005/006/008) | LedgeRulesTests | - | - | - | Unit green; game Gap |
 | Climb path: parse GrabClimbPath.json, scale to the ledge, clamp | ClimbPathTests | - | - | - | Unit green; game Gap |
-| Climb in game: probe real geometry, clip plays in place, player ends on the top, weapons away + back, no vanilla jump | - | - | (to write) | TESTLOG T-004-1 | Gap |
-| Palm IK on the edge (D-014, T-005) | | | | | Gap |
+| Climb in game: probe real geometry, player ends on the top, no vanilla jump (2 m stone wall) | LedgeRulesTests, ClimbPathTests | - | climb-wall | TESTLOG T-004-1 | Gap (suite written, not run) |
+| Standing jump stays vanilla in front of a wall | LedgeRulesTests | - | climb-standing | - | Gap (suite written, not run) |
+| Climb check catches a missing climb (negative) | - | - | climb-negative (expectFailure) | - | Gap (suite written, not run) |
+| Palm IK on the edge (D-014) | GripWindowTests | - | climb-wall (palmsOk) | TESTLOG T-004-1 | Gap (suite written, not run) |
+| Weapons put away and drawn again (D-008), animation looks right, camera | - | - | - | TESTLOG T-004-1 | Manual, Gap |
 | Persistence (relog) | | | | | Gap |
 | Multiplayer (virtual player `peerJoin`) | | | | real 2-player smoke test | Gap |
 | KY-Items contributions | | | | | Gap |

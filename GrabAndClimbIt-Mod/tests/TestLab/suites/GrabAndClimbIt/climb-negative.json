@@ -1,0 +1,38 @@
+{
+  "name": "climb-negative",
+  "description": "Negative test (expectFailure): demands a climb with NO wall in front; it passes only when the climb check fails, proving climb-wall's check catches a missing climb",
+  "timeout": 30,
+  "expectFailure": true,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.walkJump",
+      "expect": true,
+      "label": "walk + jump with no wall (must FAIL)"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "GrabAndClimbIt"
+    }
+  ]
+}
