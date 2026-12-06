@@ -9,12 +9,12 @@ namespace GrabAndClimbIt.Benchmarks;
 /// <summary>
 /// Coverage-suite benchmarks (skill microbenchmarking, use case 1) of the ledge climb's game-free hot paths: <see cref="ClimbPath.OffsetAt"/> runs
 /// every frame of a climb, <see cref="LedgeRules.Decide"/> at every jump press. Comparison axis: builds before / after (rule 38: no allocation,
-/// microseconds at most). The path has the shipped clip's shape (53 samples at 30 fps); inputs are fields set in GlobalSetup.
+/// microseconds at most). The path has the shipped clip's shape (60 samples at 30 fps, the 59-frame clip since 2026-12-06); inputs are fields set in GlobalSetup.
 /// </summary>
 [MemoryDiagnoser]
 public class LedgeClimbBenchmarks
 {
-    private const int Samples = 53;
+    private const int Samples = 60;
     private ClimbPath _path;
     private float _time;
     private float _rise;
