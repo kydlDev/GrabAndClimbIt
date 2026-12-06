@@ -11,7 +11,7 @@ using GrabAndClimbIt.Core;
 namespace GrabAndClimbIt.Bootstrap
 {
     /// <summary>
-    /// GrabAndClimbIt: TBD - ask the user and update this line.
+    /// GrabAndClimbIt: client-only ledge grab and climb (walk + jump at a ledge, palms grab, pull up; D-004..D-010).
     /// Entry point. Order in Awake matters: log first, then the config (player settings), then text, then everything that uses them.
     /// </summary>
     [BepInPlugin(ModGuid, ModName, ModVersion)]

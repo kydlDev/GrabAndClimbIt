@@ -99,3 +99,8 @@ CLAUDE.md
 # BenchmarkDotNet output (PROJECT_RULES 30): numbers that matter go to tests/_quality/benchmarks.md
 **/BenchmarkDotNet.Artifacts/
 **/Benchmarks/bench*.log
+
+# --- D-011: rip-derived animation reference (player mesh + skeleton), local only, never committed ---
+GrabAndClimbIt-Blender/reference/
+GrabAndClimbIt-Unity/Assets/_Reference/
+GrabAndClimbIt-Unity/Assets/_Reference.meta
