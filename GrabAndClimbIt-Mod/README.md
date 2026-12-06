@@ -1,6 +1,6 @@
 # GrabAndClimbIt
 
-TBD - ask the user and update this line.
+Ledge climbing: walk forward and jump at a ledge up to arm's reach, and your character grabs the edge with both palms and pulls up onto it. Weapons are put away for the climb and drawn again. Client-only.
 
 ## Features
 - (fill in)
