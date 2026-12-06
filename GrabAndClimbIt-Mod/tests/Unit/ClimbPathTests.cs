@@ -116,7 +116,7 @@ public class ClimbPathTests
         ClimbPath path = ClimbPath.Parse(File.ReadAllText(file), out string error);
 
         Assert.That(error, Is.Null);
-        Assert.That(path.Length, Is.EqualTo(52f / 30f).Within(0.01f), "52 frames at 30 fps");
+        Assert.That(path.Length, Is.EqualTo(59f / 30f).Within(0.01f), "59 frames at 30 fps (stand-up stretched after TestLab climb2)");
         Assert.That(path.ClipRise, Is.InRange(1.4f, 1.9f));
         Assert.That(path.ClipForward, Is.InRange(0.3f, 0.8f));
         Assert.That(path.Facts.LedgeHeight, Is.EqualTo(2.0f).Within(0.05f), "clip authored for a 2.0 m ledge (Blender LEDGE_TOP_M)");
