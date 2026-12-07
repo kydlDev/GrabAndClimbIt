@@ -108,8 +108,11 @@ internal static class LedgeRules
         {
             reason = Encumbered;
         }
+        else
+        {
+            // the climber can climb
+        }
 
-        // the climber can climb
         if (RuleLog.IsOn())
         {
             RuleLog.Every("LedgeRules.ClimberFailure", RuleLog.StatusSeconds,
@@ -134,8 +137,11 @@ internal static class LedgeRules
         {
             reason = WallTooFar;
         }
+        else
+        {
+            // a wall within reach
+        }
 
-        // a wall within reach
         if (RuleLog.IsOn())
         {
             RuleLog.Every("LedgeRules.WallFailure", RuleLog.StatusSeconds,
@@ -168,8 +174,11 @@ internal static class LedgeRules
         {
             reason = TooHigh;
         }
+        else
+        {
+            // the top is in the climb range
+        }
 
-        // the top is in the climb range
         if (RuleLog.IsOn())
         {
             RuleLog.Every("LedgeRules.HeightFailure", RuleLog.StatusSeconds,
@@ -199,8 +208,11 @@ internal static class LedgeRules
         {
             reason = BelowHands;
         }
+        else
+        {
+            // in the air with the top within the hands' reach
+        }
 
-        // in the air with the top within the hands' reach
         if (RuleLog.IsOn())
         {
             RuleLog.Every("LedgeRules.ReachFailure", RuleLog.StatusSeconds,
@@ -226,8 +238,11 @@ internal static class LedgeRules
         {
             reason = NoHeadroom;
         }
+        else
+        {
+            // a flat top with room to stand
+        }
 
-        // a flat top with room to stand
         if (RuleLog.IsOn())
         {
             RuleLog.Every("LedgeRules.TopFailure", RuleLog.StatusSeconds,

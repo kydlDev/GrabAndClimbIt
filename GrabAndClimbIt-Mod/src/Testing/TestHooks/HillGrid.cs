@@ -195,8 +195,11 @@ internal sealed class HillGrid
                 _grid._seen[na, nb] = true;
                 _queue.Enqueue((na, nb));
             }
+            else
+            {
+                // seen already, or too close to flat: not part of this hill
+            }
 
-            // seen already, or too close to flat: not part of this hill
             if (RuleLog.IsOn())
             {
                 ModLog.Every("HillGrid.Flood.Visit", RuleLog.DetailSeconds,
