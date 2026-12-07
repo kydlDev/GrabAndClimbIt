@@ -6,7 +6,7 @@ namespace GrabAndClimbIt.Ui
     internal sealed class DetailGroup
     {
         internal readonly string Title;
-        internal readonly List<DetailRow> Rows = new List<DetailRow>();
+        internal readonly List<DetailRow> Rows = new();
 
         internal DetailGroup(string title) { Title = title ?? ""; }
 

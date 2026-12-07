@@ -13,7 +13,7 @@ namespace GrabAndClimbIt.Ui
     {
         const float RailMargin = 18f;      // the window body's own side padding, so the bar lines up with the content below it
 
-        readonly List<Button> _buttons = new List<Button>();
+        readonly List<Button> _buttons = new();
         readonly Action<int> _changed;
         int _selected = -1;
 
