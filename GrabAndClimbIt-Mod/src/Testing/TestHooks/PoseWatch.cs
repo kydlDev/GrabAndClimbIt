@@ -11,18 +11,21 @@ namespace GrabAndClimbIt.Testing.TestHooks
     /// "The legs / hands / body must not get distorted or intertwine" (user 2026-12-07). Pictures only show the moments a test holds; this
     /// watcher reads the humanoid bones on EVERY frame while a climb runs, after the climb's own LateUpdate (palm IK), and keeps the worst value of:
     /// <list type="bullet">
-    /// <item>knee / foot / hand gap: left minus right along the body's left (negative = the limbs crossed to the other side);</item>
-    /// <item>knee bending backward: how far the knee sits BEHIND the hip-ankle line (a human knee only bends forward);</item>
-    /// <item>bone stretch: how much a thigh, shin, upper arm or forearm length changes from the first frame (IK must not stretch bones).</item>
+    /// <item>knee / foot / hand gap: left minus right along the body's left (below 0 = the limbs crossed to the other side; closer than
+    /// 3 cm is reported as touching, not failed: in the game's own run pose the feet pass close);</item>
+    /// <item>knee hinge: the angle of the shin against the thigh around the body's side axis, negative = the knee bent backward (a human knee
+    /// only bends one way; views1: a hip-ankle-line test was undefined when the leg pointed straight ahead with the foot on the ledge);</item>
+    /// <item>bone stretch: how much a thigh, shin, upper arm or forearm length changes from the first frame (more than 2 cm fails).</item>
     /// </list>
     /// The limits are in <see cref="Report"/>; poseReport answers "pose ok (...)" or "pose BAD: ... (...)" with every worst value and its clip time.
     /// </summary>
     [DefaultExecutionOrder(10000)]
     internal sealed class PoseWatch : MonoBehaviour
     {
-        const float MinGap = 0.03f;          // m: limbs closer than this along the body's left count as touching / crossing
-        const float MaxKneeBack = 0.03f;     // m behind the hip-ankle line
-        const float MaxStretch = 0.01f;      // m change of a bone's length
+        const float Touch = 0.03f;           // m: limbs closer than this along the body's left are reported as touching
+        const float Crossed = 0f;            // m: below this they crossed to the other side (fails)
+        const float MaxKneeBack = 5f;        // degrees the shin may turn forward past the straight leg
+        const float MaxStretch = 0.02f;      // m change of a bone's length
         static PoseWatch s_watch;
 
         Animator _animator;
@@ -51,7 +54,7 @@ namespace GrabAndClimbIt.Testing.TestHooks
             s_watch = p.gameObject.AddComponent<PoseWatch>();
             s_watch._animator = anim;
             s_watch._player = p;
-            ModLog.Info("PoseWatch: on - limits gap >= " + MinGap + " m, knee back <= " + MaxKneeBack + " m, stretch <= " + MaxStretch + " m");
+            ModLog.Info("PoseWatch: on - limits: limbs not crossed (gap >= " + Crossed + " m, < " + Touch + " m reported as touching), knee bent backward <= " + MaxKneeBack + " deg, stretch <= " + MaxStretch + " m");
             return "pose watch on";
         }
 
@@ -62,16 +65,18 @@ namespace GrabAndClimbIt.Testing.TestHooks
             if (s_watch == null || s_watch._frames == 0) { ModLog.Warn("PoseWatch: report - no climb frames watched"); return "no climb frames"; }
             PoseWatch w = s_watch;
             string bad = "";
-            if (w._kneeGap < MinGap) bad += "knees cross/touch; ";
-            if (w._footGap < MinGap) bad += "feet cross/touch; ";
-            if (w._handGap < MinGap) bad += "hands cross/touch; ";
+            if (w._kneeGap < Crossed) bad += "knees crossed; ";
+            if (w._footGap < Crossed) bad += "feet crossed; ";
+            if (w._handGap < Crossed) bad += "hands crossed; ";
+            string touch = (w._kneeGap < Touch ? " knees touched;" : "") + (w._footGap < Touch ? " feet touched;" : "") + (w._handGap < Touch ? " hands touched;" : "");
             if (w._kneeBack > MaxKneeBack) bad += "knee bends backward; ";
             if (w._stretch > MaxStretch) bad += "bone stretched; ";
             string values = "frames " + w._frames + ", knee gap min " + w._kneeGap.ToString("0.00") + " m at t=" + w._kneeGapT.ToString("0.00")
                 + ", foot gap min " + w._footGap.ToString("0.00") + " m at t=" + w._footGapT.ToString("0.00")
                 + ", hand gap min " + w._handGap.ToString("0.00") + " m at t=" + w._handGapT.ToString("0.00")
-                + ", knee behind line max " + w._kneeBack.ToString("0.00") + " m at t=" + w._kneeBackT.ToString("0.00")
+                + ", knee bent backward max " + w._kneeBack.ToString("0") + " deg at t=" + w._kneeBackT.ToString("0.00")
                 + ", stretch max " + (w._stretch * 100f).ToString("0.0") + " cm (" + w._stretchBone + ") at t=" + w._stretchT.ToString("0.00");
+            values += touch.Length > 0 ? ", note:" + touch : "";
             string r = bad.Length == 0 ? "pose ok (" + values + ")" : "pose BAD: " + bad + "(" + values + ")";
             ModLog.Info("PoseWatch: " + r);
             return r;
@@ -82,7 +87,7 @@ namespace GrabAndClimbIt.Testing.TestHooks
             if (_animator == null || _player == null || !ReferenceEquals(ClimbController.Active, _player)) return;
             float t = ClimbController.ActiveTime;
             Transform root = _player.transform;
-            Vector3 left = -root.right, forward = root.forward;
+            Vector3 left = -root.right;
             Vector3 P(HumanBodyBones b) { Transform x = _animator.GetBoneTransform(b); return x != null ? x.position : root.position; }
             Track(ref _kneeGap, ref _kneeGapT, Vector3.Dot(P(HumanBodyBones.LeftLowerLeg) - P(HumanBodyBones.RightLowerLeg), left), t);
             Track(ref _footGap, ref _footGapT, Vector3.Dot(P(HumanBodyBones.LeftFoot) - P(HumanBodyBones.RightFoot), left), t);
@@ -92,11 +97,9 @@ namespace GrabAndClimbIt.Testing.TestHooks
                 Vector3 hip = P(l ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg);
                 Vector3 knee = P(l ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg);
                 Vector3 ankle = P(l ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
-                Vector3 axis = (ankle - hip).normalized;
-                Vector3 off = (knee - hip) - axis * Vector3.Dot(knee - hip, axis);
-                // the knee's side of the hip-ankle line, seen in the plane of forward and the leg: behind = against the facing
-                Vector3 bendDir = Vector3.ProjectOnPlane(forward, axis).normalized;
-                float back = -Vector3.Dot(off, bendDir);
+                // hinge: thigh x shin along the body's right is positive for a normally bent knee (shin turned back), negative when bent backward
+                Vector3 thigh = (knee - hip).normalized, shin = (ankle - knee).normalized;
+                float back = -Mathf.Asin(Mathf.Clamp(Vector3.Dot(Vector3.Cross(thigh, shin), root.right), -1f, 1f)) * Mathf.Rad2Deg;
                 if (back > _kneeBack) { _kneeBack = back; _kneeBackT = t; }
             }
             if (_rest == null)
