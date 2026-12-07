@@ -1,0 +1,53 @@
+{
+  "name": "height-3_4",
+  "description": "D-018 height matrix, real keys: a 3.4 m wall - 3.4 m: above a jump's reach, vanilla jump",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "wall",
+      "args": {
+        "height": 3.4,
+        "distance": 0.6
+      }
+    },
+    {
+      "do": "use",
+      "block": "walkJump",
+      "args": {
+        "jumpAt": 0.12,
+        "again": 0,
+        "hold": 60
+      }
+    },
+    {
+      "do": "use",
+      "block": "decision",
+      "args": {
+        "label": "3.4 m: above a jump's reach, vanilla jump",
+        "contains": "above a jump's reach"
+      }
+    },
+    {
+      "do": "use",
+      "block": "noClimbAfter"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "GrabAndClimbIt"
+    }
+  ]
+}

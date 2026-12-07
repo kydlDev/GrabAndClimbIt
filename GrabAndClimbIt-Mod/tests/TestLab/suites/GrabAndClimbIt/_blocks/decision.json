@@ -1,0 +1,16 @@
+{
+  "params": {
+    "regex": null,
+    "contains": null,
+    "label": "the jump press decided as expected"
+  },
+  "steps": [
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.lastDecision",
+      "regex": "{{regex}}",
+      "contains": "{{contains}}",
+      "label": "{{label}}"
+    }
+  ]
+}

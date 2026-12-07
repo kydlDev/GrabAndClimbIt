@@ -1,0 +1,61 @@
+{
+  "name": "height-2_5",
+  "description": "D-018 height matrix, real keys: a 2.5 m wall - 2.5 m: climbs",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "wall",
+      "args": {
+        "height": 2.5,
+        "distance": 0.6
+      }
+    },
+    {
+      "do": "use",
+      "block": "walkJump",
+      "args": {
+        "jumpAt": 0.12,
+        "again": 0,
+        "hold": 60
+      }
+    },
+    {
+      "do": "use",
+      "block": "decision",
+      "args": {
+        "label": "2.5 m: climbs",
+        "regex": "^climb:"
+      }
+    },
+    {
+      "do": "use",
+      "block": "climbedOnTop"
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.removeWall",
+      "label": "remove the test wall"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "GrabAndClimbIt"
+    }
+  ]
+}

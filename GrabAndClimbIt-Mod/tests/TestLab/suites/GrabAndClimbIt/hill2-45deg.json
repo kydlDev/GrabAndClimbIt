@@ -1,0 +1,52 @@
+{
+  "name": "hill2-45deg",
+  "description": "D-018 slopes: W + Space (real keys) at the foot of kydlFlat hill 2 on a ~45deg slope: the probe's top matches the world; a cliff may be climbed when its top is in range",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.hillSpot",
+      "args": {
+        "index": 2,
+        "degrees": 45
+      },
+      "contains": "hill 2:",
+      "label": "stand at the foot of hill 2, slope ahead ~45deg, facing uphill",
+      "stop": true
+    },
+    {
+      "do": "use",
+      "block": "hillPress"
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "picture: hill 2 45deg"
+    },
+    {
+      "do": "use",
+      "block": "hillEnd"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "GrabAndClimbIt"
+    }
+  ]
+}

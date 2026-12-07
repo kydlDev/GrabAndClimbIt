@@ -37,6 +37,8 @@ internal sealed class ClimbController : MonoBehaviour
     private float _standDistance;
     private float _blend;
     private float _end;
+    private float _reachSeconds;
+    private float _reachSpeed = 1f;
     private float _clipWeight;
     private bool _hidItems;
     private bool _inPlaceChecked;
@@ -50,7 +52,8 @@ internal sealed class ClimbController : MonoBehaviour
     internal static string LastResult { get; private set; } = "<none>";
 
     /// <summary>Expected outcome: true when the climb started (body kinematic, clip playing, <see cref="Active"/> set).</summary>
-    internal bool Begin(Player player, ClimbPath path, AnimationClip clip, in LedgeGeometry ledge, float standBeyondEdge, float blendSeconds)
+    internal bool Begin(Player player, ClimbPath path, AnimationClip clip, in LedgeGeometry ledge, float standBeyondEdge, float blendSeconds,
+        float reachSecondsPerMetre, float maxReachSeconds)
     {
         _player = player;
         _body = player.GetComponent<Rigidbody>();
@@ -80,12 +83,16 @@ internal sealed class ClimbController : MonoBehaviour
         _body.isKinematic = true;
         _hidItems = player.HideHandItems(false, true);
         _anim = ClimbAnimation.Play(_animator, clip);
+        // D-018: the reach before the grip lasts as long as the way to this ledge needs; the clip's reach frames are slowed to fill it
+        _reachSeconds = path.ReachSeconds(_rise, _wallDistance, reachSecondsPerMetre, maxReachSeconds);
+        _reachSpeed = path.Facts.GripStart > 0f ? Mathf.Clamp01(path.Facts.GripStart / _reachSeconds) : 1f;
+        _anim.SetSpeed(_reachSpeed);
         Active = player;
         enabled = true;
         // PROJECT_RULES 28: the mod drives the player during a climb, so the flight recorder keeps its story (dumped on a failure)
         FlightRecorder.Track(player, "GrabAndClimbIt climber", ClimbFacts);
         ModLog.State("ledge climb", "idle", "climbing",
-            $"ledge [{ledge}], rise={_rise:0.00}m, wall={_wallDistance:0.00}m, stand={_standDistance:0.00}m, palm IK={(_palms != null ? "on" : "<off>")}, clip={clip.name} {clip.length:0.00}s, items hidden={_hidItems}");
+            $"ledge [{ledge}], rise={_rise:0.00}m, wall={_wallDistance:0.00}m, stand={_standDistance:0.00}m, palm IK={(_palms != null ? "on" : "<off>")}, clip={clip.name} {clip.length:0.00}s, reach={_reachSeconds:0.00}s (clip speed {_reachSpeed:0.00} until the grip), start above ground={LedgeProbe.HeightAboveGround(_start):0.00}m, items hidden={_hidItems}");
         { var returnedAt69 = Active == player && _anim.IsValid; if (RuleLog.IsOn()) ModLog.Every("ClimbController.Begin:69", 2d, $"ClimbController.Begin: returns {returnedAt69} (line 69)"); return returnedAt69; }
     }
 
@@ -145,6 +152,11 @@ internal sealed class ClimbController : MonoBehaviour
         {
             Finish(true, $"clip ended at t={t:0.00}s");
             { if (RuleLog.IsOn()) ModLog.Verbose($"ClimbController.Update: returns after the clip ended - t={t:0.00}s, active={(Active != null ? Active.name : "<none>")}"); return; }
+        }
+        if (_reachSpeed < 1f && t >= _path.Facts.GripStart)
+        {
+            _reachSpeed = 1f;
+            _anim.SetSpeed(1f);
         }
         float fadeIn = _blend > 0f ? t / _blend : 1f;
         float fadeOut = _blend > 0f ? (_end - t) / _blend : 1f;

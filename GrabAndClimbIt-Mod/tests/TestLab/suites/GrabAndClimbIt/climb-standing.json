@@ -1,6 +1,6 @@
 {
   "name": "climb-standing",
-  "description": "D-004: a jump without walking forward stays the vanilla jump, also right in front of a climbable wall",
+  "description": "D-004: Space alone (real key press, no W) stays the vanilla jump, also right in front of a climbable wall",
   "timeout": 60,
   "steps": [
     {
@@ -10,33 +10,30 @@
       "label": "start on the arena spot"
     },
     {
-      "do": "hook",
-      "name": "GrabAndClimbIt.wallAhead",
+      "do": "use",
+      "block": "wall",
       "args": {
+        "height": 2.0,
         "distance": 0.6
-      },
-      "contains": "wall at",
-      "label": "stone_wall_4x2 placed 0.6 m in front (bounds in the answer)",
-      "stop": true
+      }
+    },
+    {
+      "do": "pressKey",
+      "button": "Jump",
+      "frames": 2,
+      "label": "press Space without W"
     },
     {
       "do": "wait",
-      "seconds": 1
+      "seconds": 0.5
     },
     {
-      "do": "hook",
-      "name": "GrabAndClimbIt.probe",
+      "do": "use",
+      "block": "decision",
       "args": {
-        "walking": false
-      },
-      "contains": "not moving forward",
-      "label": "standing still in front of the wall: the probe names the reason"
-    },
-    {
-      "do": "hook",
-      "name": "GrabAndClimbIt.standJump",
-      "expect": false,
-      "label": "standing jump does not climb"
+        "label": "the press was not a climb: not moving forward",
+        "contains": "not moving forward"
+      }
     },
     {
       "do": "hook",

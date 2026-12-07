@@ -45,9 +45,9 @@ public class LedgeClimbBenchmarks
         _rise = 1.8f;
         _wallDistance = 0.4f;
         _standDistance = 0.75f;
-        _shape = new LedgeShape(true, 0.4f, 1.8f, 1f, true);
+        _shape = new LedgeShape(true, 0.4f, 2.4f, 1f, true);
         _climber = new ClimberState(true, false, false, 1f);
-        _limits = new LedgeLimits(1.0f, 2.2f, 0.8f, 0.7f, 0.5f);
+        _limits = new LedgeLimits(1.8f, 3.8f, 3.0f, 2.3f, 1.2f, 0.8f, 0.7f, 0.5f);
     }
 
     [Benchmark]

@@ -137,6 +137,41 @@ public class ClimbPathTests
     }
 
     [Test]
+    public void ReachSeconds_LedgeAtTheClipsHeightAndDistance_KeepsTheClipsReach()
+    {
+        // the root travels only the start lift (0.3 m) up: 0.5 s + 0.3 * 0.25
+        float seconds = Fitted().ReachSeconds(2.2f, 0.4f, 0.25f, 0.6f);
+
+        Assert.That(seconds, Is.EqualTo(0.575f).Within(1e-4f));
+    }
+
+    [Test]
+    public void ReachSeconds_HigherLedge_ReachesLonger()
+    {
+        ClimbPath path = Fitted();
+
+        Assert.That(path.ReachSeconds(2.6f, 0.4f, 0.25f, 2f), Is.GreaterThan(path.ReachSeconds(2.2f, 0.4f, 0.25f, 2f)));
+    }
+
+    [Test]
+    public void ReachSeconds_FarWall_CountsTheWayToTheWall()
+    {
+        // up 0.3 m, toward the wall 0.4 m: 0.5 m of travel
+        float seconds = Fitted().ReachSeconds(2.2f, 0.8f, 0.2f, 2f);
+
+        Assert.That(seconds, Is.EqualTo(0.6f).Within(1e-4f));
+    }
+
+    [TestCase(0.55f, 0.55f, Description = "capped at the maximum")]
+    [TestCase(0.1f, 0.5f, Description = "a maximum below the clip's own reach keeps the clip's reach")]
+    public void ReachSeconds_LongWay_IsCapped(float max, float expected)
+    {
+        float seconds = Fitted().ReachSeconds(5f, 0.4f, 1f, max);
+
+        Assert.That(seconds, Is.EqualTo(expected).Within(1e-4f));
+    }
+
+    [Test]
     public void EndTime_ClipShorterThanRoundedPath_EndsWithTheClip()
     {
         // TestLab climb3: the path's last time is written rounded (1.967) and the playable stops at the clip's 1.9667 s, so the climb never ended

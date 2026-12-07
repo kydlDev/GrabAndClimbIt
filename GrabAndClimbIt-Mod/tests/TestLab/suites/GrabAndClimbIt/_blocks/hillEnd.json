@@ -1,0 +1,17 @@
+{
+  "params": {},
+  "steps": [
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "GrabAndClimbIt.climbing",
+        "expect": false
+      },
+      "timeout": 8
+    },
+    {
+      "do": "cleanArena"
+    }
+  ]
+}

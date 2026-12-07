@@ -1,0 +1,55 @@
+{
+  "name": "hill1-30deg",
+  "description": "D-018 slopes: W + Space (real keys) at the foot of kydlFlat hill 1 on a ~30deg slope: the probe's top matches the world; a walkable slope never starts a climb",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.hillSpot",
+      "args": {
+        "index": 1,
+        "degrees": 30
+      },
+      "contains": "hill 1:",
+      "label": "stand at the foot of hill 1, slope ahead ~30deg, facing uphill",
+      "stop": true
+    },
+    {
+      "do": "use",
+      "block": "hillPress"
+    },
+    {
+      "do": "use",
+      "block": "decision",
+      "args": {
+        "label": "a walkable slope is walked / jumped, never climbed",
+        "regex": "^vanilla jump"
+      }
+    },
+    {
+      "do": "use",
+      "block": "hillEnd"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "GrabAndClimbIt"
+    }
+  ]
+}

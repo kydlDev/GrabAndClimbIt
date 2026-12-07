@@ -1,0 +1,23 @@
+{
+  "params": {},
+  "steps": [
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.climbing",
+      "expect": false,
+      "label": "no climb running"
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.removeWall",
+      "label": "remove the test wall"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ]
+}

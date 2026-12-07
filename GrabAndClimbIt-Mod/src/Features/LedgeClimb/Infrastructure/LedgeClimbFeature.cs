@@ -51,16 +51,25 @@ internal sealed class LedgeClimbFeature : IFeature
         return idle;
     }
 
+    /// <summary>The last real jump press's decision and inputs, for TestLab ("climb: ..." / "vanilla jump (reason): ..."); "&lt;none&gt;" before the first.</summary>
+    internal static string LastDecision { get; private set; } = "<none>";
+
+    /// <summary>The top point the last real jump press found (world; zero when no top was found), for TestLab height checks.</summary>
+    internal static Vector3 LastTop { get; private set; }
+
     /// <summary>Expected outcome: true when the jump press started a climb (the Jump patch then skips the vanilla jump).</summary>
     internal bool TryStartClimb(Player player)
     {
         if (!Running || ClimbController.Active != null) { if (RuleLog.IsOn()) ModLog.Every("LedgeClimbFeature.TryStartClimb:57", 2d, $"LedgeClimbFeature.TryStartClimb: returns false (line 57) - inputs (player={player})"); return false; }
         OperationResponse<float> decision = Evaluate(player, out LedgeGeometry ledge, out string facts);
         ModLog.Decision("ledge climb", decision.IsSuccess ? "climb" : $"vanilla jump ({decision.Reason})", facts);
-        if (!decision.IsSuccess) return false;
+        LastDecision = (decision.IsSuccess ? "climb" : "vanilla jump (" + decision.Reason + ")") + ": " + facts;
+        LastTop = ledge.TopPoint;
+        if (!decision.IsSuccess) { if (RuleLog.IsOn()) ModLog.Every("LedgeClimbFeature.TryStartClimb:rejected", 2d, $"LedgeClimbFeature.TryStartClimb: returns false - {decision.Reason}"); return false; }
         ClimbController controller = player.GetComponent<ClimbController>();
         if (controller == null) controller = player.gameObject.AddComponent<ClimbController>(); // Unity's == null, not ??
-        { var returnedAt71 = controller.Begin(player, _path, _clip, ledge, ModSettings.StandBeyondEdge.Value, ModSettings.BlendSeconds.Value); if (RuleLog.IsOn()) ModLog.Every("LedgeClimbFeature.TryStartClimb:71", 2d, $"LedgeClimbFeature.TryStartClimb: returns {returnedAt71} (line 71)"); return returnedAt71; }
+        { var returnedAt71 = controller.Begin(player, _path, _clip, ledge, ModSettings.StandBeyondEdge.Value, ModSettings.BlendSeconds.Value,
+            ModSettings.ReachSecondsPerMetre.Value, ModSettings.MaxReachSeconds.Value); if (RuleLog.IsOn()) ModLog.Every("LedgeClimbFeature.TryStartClimb:71", 2d, $"LedgeClimbFeature.TryStartClimb: returns {returnedAt71} (line 71)"); return returnedAt71; }
     }
 
     /// <summary>
@@ -69,14 +78,17 @@ internal sealed class LedgeClimbFeature : IFeature
     /// </summary>
     internal static OperationResponse<float> Evaluate(Player player, out LedgeGeometry ledge, out string facts)
     {
-        var limits = new LedgeLimits(ModSettings.MinLedgeHeight.Value, ModSettings.MaxLedgeHeight.Value, ModSettings.MaxWallDistance.Value,
-            ModSettings.MinTopNormalY.Value, ModSettings.MinForwardInput.Value);
+        var limits = new LedgeLimits(ModSettings.MinLedgeHeight.Value, ModSettings.MaxLedgeHeight.Value, ModSettings.MaxGroundReach.Value,
+            ModSettings.MaxAirReach.Value, ModSettings.MinAirReach.Value, ModSettings.MaxWallDistance.Value, ModSettings.MinTopNormalY.Value,
+            ModSettings.MinForwardInput.Value);
         Vector3 move = player.GetMoveDir();
         // "walk forward" is relative to where the player looks: the body itself turns toward the movement
         Vector3 facing = Vector3.ProjectOnPlane(player.GetLookDir(), Vector3.up).normalized;
         Vector3 direction = move.sqrMagnitude > 0.01f ? move : facing;
         ClimberState climber = ReadClimber(player, move, facing);
-        LedgeShape shape = LedgeProbe.Read(player.transform.position, direction, limits, out ledge);
+        // D-018: on the ground the probe looks as high as a jump reaches, in the air as high as the hands reach from where the player is
+        float reach = climber.OnGround ? limits.MaxGroundReach : limits.MaxAirReach;
+        LedgeShape shape = LedgeProbe.Read(player.transform.position, direction, reach, limits, out ledge);
         OperationResponse<float> decision = LedgeRules.Decide(shape, climber, limits);
         facts = $"{shape}, {climber}, feet={player.transform.position:F2}";
         if (RuleLog.IsOn()) ModLog.Verbose($"LedgeClimbFeature.Evaluate: returns {decision} - {facts}, limits=[{limits}]");
@@ -89,7 +101,7 @@ internal sealed class LedgeClimbFeature : IFeature
         bool busy = player.IsDead() || player.InAttack() || player.InDodge() || player.IsSwimming() || player.IsAttached() || player.IsStaggering()
             || player.IsKnockedBack() || player.IsSitting() || player.IsTeleporting() || player.IsDebugFlying() || player.InPlaceMode();
         float forward = move.sqrMagnitude > 0.01f ? Mathf.Clamp01(Vector3.Dot(move.normalized, facing)) : 0f;
-        { var returnedAt80 = new ClimberState(player.IsOnGround(), player.IsEncumbered(), busy, forward); if (RuleLog.IsOn()) ModLog.Every("LedgeClimbFeature.ReadClimber:80", 2d, $"LedgeClimbFeature.ReadClimber: returns {returnedAt80} (line 80)"); return returnedAt80; }
+        { var returnedAt80 = new ClimberState(player.IsOnGround(), player.IsEncumbered(), busy, forward, LedgeProbe.HeightAboveGround(player.transform.position)); if (RuleLog.IsOn()) ModLog.Every("LedgeClimbFeature.ReadClimber:80", 2d, $"LedgeClimbFeature.ReadClimber: returns {returnedAt80} (line 80)"); return returnedAt80; }
     }
 
     private bool LoadAssets(out string problem)

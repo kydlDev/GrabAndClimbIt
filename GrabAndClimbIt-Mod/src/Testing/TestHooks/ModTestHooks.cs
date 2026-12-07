@@ -45,15 +45,6 @@ namespace GrabAndClimbIt.Testing.TestHooks
             return (decision.IsSuccess ? "climb" : "vanilla jump (" + decision.Reason + ")") + ": " + facts;
         }
 
-        /// Walk + jump (D-004): forward movement where the player looks, then the game's own Jump (the Jump patch and LedgeRules decide).
-        /// Returns true when a climb started.
-        [TestHook("GrabAndClimbIt.walkJump")]
-        static bool WalkJump() { return PressJump(true); }
-
-        /// Jump while standing still: must stay a vanilla jump. Returns true when a climb started (expected false).
-        [TestHook("GrabAndClimbIt.standJump")]
-        static bool StandJump() { return PressJump(false); }
-
         /// Is a climb running right now?
         [TestHook("GrabAndClimbIt.climbing")]
         static bool Climbing() { return ClimbController.Active != null; }
@@ -61,10 +52,11 @@ namespace GrabAndClimbIt.Testing.TestHooks
         // the wall a test placed with wallAhead (pieces are not removed by killall: removeWall does it)
         static GameObject s_wall;
 
-        /// Places a stone_wall_4x2 (rip: 4 x 2 x 1 m) with its face `distance` m in front of the player, facing them. Spawn steps are relative to the
-        /// test START, not to the player after the arena move, so the wall is placed here. Returns where it went.
+        /// Places a stone_wall_4x2 (rip: 4 x 2 x 1 m) with its face `distance` m in front of the player, facing them, scaled to `height` m
+        /// (D-018 height matrix 1.5..4.2 m; the scale is local only, fine for a test piece). Spawn steps are relative to the test START, not to the
+        /// player after the arena move, so the wall is placed here. Returns where it went and how high its top really is above the feet.
         [TestHook("GrabAndClimbIt.wallAhead")]
-        static string WallAhead(double distance)
+        static string WallAhead(double distance, double height = 2.0)
         {
             var p = Player.m_localPlayer;
             GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab("stone_wall_4x2") : null;
@@ -73,6 +65,8 @@ namespace GrabAndClimbIt.Testing.TestHooks
             Vector3 ahead = Vector3.ProjectOnPlane(p.GetLookDir(), Vector3.up).normalized;
             Vector3 pos = p.transform.position + (ahead * ((float)distance + 0.5f));      // + half the 1 m thickness, if the pivot is centred
             s_wall = Object.Instantiate(prefab, pos, Quaternion.LookRotation(ahead));
+            s_wall.transform.localScale = new Vector3(1f, (float)height / 2f, 1f);
+            Physics.SyncTransforms();
             // stone_wall_4x2 has its pivot in its middle (run climb1: half of it was in the ground): stand it on the ground at the player's feet
             Bounds bounds = SolidBounds(s_wall, pos);
             s_wall.transform.position += Vector3.up * (p.transform.position.y - bounds.min.y);
@@ -139,19 +133,6 @@ namespace GrabAndClimbIt.Testing.TestHooks
         /// The outcome of the last climb: "done ontop=True palmsOk=True rise=... climbed=... palm=..." (ClimbController.LastResult).
         [TestHook("GrabAndClimbIt.lastClimb")]
         static string LastClimb() { return ClimbController.LastResult; }
-
-        static bool PressJump(bool walking)
-        {
-            var p = Player.m_localPlayer;
-            if (p == null) { ModLog.Warn("ModTestHooks: jump hook - no local player"); return false; }
-            Vector3 look = Vector3.ProjectOnPlane(p.GetLookDir(), Vector3.up).normalized;
-            MoveDir(p) = walking ? look : Vector3.zero;
-            p.Jump();
-            bool climbing = ReferenceEquals(ClimbController.Active, p);
-            ModLog.Info("ModTestHooks: " + (walking ? "walk + jump" : "standing jump") + " pressed - climbing=" + climbing + ", last decision in the 'ledge climb' line above");
-            return climbing;
-        }
-
         /// Is the settings tab registered in the KY hub right now? It must stay while Enable Mod is off, or the player cannot switch the mod back on.
         [TestHook("GrabAndClimbIt.settingsTab")]
         static bool SettingsTab() { return global::KydlCore.Features.Hub.Contracts.KyHub.HasTab(Plugin.ModGuid, HubTabs.SettingsId); }
