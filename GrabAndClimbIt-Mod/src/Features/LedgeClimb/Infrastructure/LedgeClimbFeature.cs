@@ -1,3 +1,5 @@
+// LedgeClimbFeature.cs - the ledge climb feature adapter: loads the clip and path, starts climbs.
+
 using GrabAndClimbIt.Bootstrap;
 using GrabAndClimbIt.Configuration;
 using GrabAndClimbIt.Core;

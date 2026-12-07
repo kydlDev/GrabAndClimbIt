@@ -1,3 +1,5 @@
+// ClimbController.cs - runs one climb on the local player: clip, root path, palm IK and the end of the climb.
+
 using System;
 using GrabAndClimbIt.Core;
 using GrabAndClimbIt.Features.LedgeClimb.Domain;

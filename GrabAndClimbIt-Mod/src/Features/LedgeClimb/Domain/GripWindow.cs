@@ -1,3 +1,5 @@
+// GripWindow.cs - the palm IK weight over the GrabClimb clip time (grip frames, fade in and out).
+
 using GrabAndClimbIt.Core;
 
 namespace GrabAndClimbIt.Features.LedgeClimb.Domain;

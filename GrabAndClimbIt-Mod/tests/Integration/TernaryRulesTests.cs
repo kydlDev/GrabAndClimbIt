@@ -1,3 +1,5 @@
+// TernaryRulesTests.cs - checks that no ternary operator is nested (Sonar S3358).
+
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;

@@ -1,3 +1,4 @@
+// UnityMcpInstaller.cs - the Unity editor tool that installs MCP for Unity into this project.
 // Editor-only. Installs "MCP for Unity" (CoplayDev/unity-mcp) into this project the first time it is opened, so every
 // project created from the scaffold can talk to Claude without a manual Package Manager step.
 //

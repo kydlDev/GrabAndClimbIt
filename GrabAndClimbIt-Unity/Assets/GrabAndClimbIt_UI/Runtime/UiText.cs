@@ -1,3 +1,5 @@
+// UiText.cs - the mod's player-facing English texts, shared by the game and the Unity preview.
+
 using System.Collections.Generic;
 
 namespace GrabAndClimbIt.Ui;

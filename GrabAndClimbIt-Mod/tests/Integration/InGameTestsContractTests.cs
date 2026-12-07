@@ -1,3 +1,5 @@
+// InGameTestsContractTests.cs - checks the in-game tests have the names and signatures GameProbe needs.
+
 using System;
 using System.Linq;
 using System.Reflection;

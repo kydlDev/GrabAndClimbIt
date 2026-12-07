@@ -1,3 +1,4 @@
+// GrabClimbClipExtractor.cs - the Unity editor tool that turns the Blender climb export into the shipped assets.
 // Editor-only. Turns the Blender export of the climb clip into the shipped assets (T-004, D-007, D-011).
 //
 //  * Source: Assets/_Reference/GrabClimbSource.fbx (git-ignored: it carries the rip-derived player skeleton, D-011).

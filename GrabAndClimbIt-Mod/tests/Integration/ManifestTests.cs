@@ -1,3 +1,5 @@
+// ManifestTests.cs - checks manifest.json, dependencies, versions and Hexium's package rules.
+
 using System;
 using System.Collections;
 using System.Collections.Generic;

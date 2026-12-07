@@ -1,3 +1,5 @@
+// LoggingRulesTests.cs - checks on the sources that every method logs and every return is logged.
+
 using System;
 using System.Collections.Generic;
 using System.IO;

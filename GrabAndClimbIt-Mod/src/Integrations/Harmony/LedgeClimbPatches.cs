@@ -1,3 +1,5 @@
+// LedgeClimbPatches.cs - the Harmony patch that turns a walk + jump press at a ledge into a climb.
+
 using GrabAndClimbIt.Core;
 using GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
 using HarmonyLib;

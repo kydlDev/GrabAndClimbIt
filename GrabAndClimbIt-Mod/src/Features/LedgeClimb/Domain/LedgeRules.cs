@@ -1,3 +1,5 @@
+// LedgeRules.cs - the pure decision whether a jump press becomes a ledge climb.
+
 using System;
 using GrabAndClimbIt.Core;
 using KydlCore.Core;

@@ -1,3 +1,4 @@
+// PoseWatch.cs - a TestLab watch that checks the climber's skeleton every frame of a climb.
 // kydl:test-only - checks the climber's skeleton every frame of a climb (after the palm IK) for crossing, backward
 // knees and stretched bones
 

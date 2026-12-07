@@ -1,3 +1,4 @@
+// ClimbCameraHooks.cs - TestLab hooks for a second camera that follows the climber for screenshots.
 // kydl:test-only - a second camera that follows the climber for GameProbe screenshots
 
 using GrabAndClimbIt.Core;

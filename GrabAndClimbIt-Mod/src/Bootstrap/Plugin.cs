@@ -1,3 +1,5 @@
+// Plugin.cs - the BepInEx entry point of GrabAndClimbIt (log, config, texts, features, Harmony).
+
 using System.IO;
 using System.Reflection;
 using BepInEx;

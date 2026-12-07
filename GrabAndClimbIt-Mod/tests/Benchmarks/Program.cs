@@ -1,3 +1,5 @@
+// Program.cs - the BenchmarkDotNet entry point of the benchmark suite.
+
 using BenchmarkDotNet.Running;
 
 namespace GrabAndClimbIt.Benchmarks;

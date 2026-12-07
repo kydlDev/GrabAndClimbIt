@@ -1,3 +1,4 @@
+// HillHooks.cs - TestLab hooks that find hills and put the player on a slope of a chosen steepness.
 // kydl:test-only - finds the hills of the test world and puts the player on a slope of a chosen steepness
 
 using System;

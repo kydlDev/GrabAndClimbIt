@@ -1,3 +1,5 @@
+// LedgeRulesTests.cs - unit tests of every branch of LedgeRules in priority order.
+
 using GrabAndClimbIt.Features.LedgeClimb.Domain;
 using KydlCore.Core;
 

@@ -1,3 +1,5 @@
+// LedgeClimbBenchmarks.cs - benchmarks of the ledge climb's game-free hot paths.
+
 using System.Globalization;
 using System.Text;
 using BenchmarkDotNet.Attributes;

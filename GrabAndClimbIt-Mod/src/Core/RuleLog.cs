@@ -1,3 +1,5 @@
+// RuleLog.cs - debug logging for the pure code, which also runs in the unit tests without the game.
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;

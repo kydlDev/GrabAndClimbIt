@@ -1,3 +1,5 @@
+// DetailsView.cs - draws detail blocks in the shared KydlCore UI look.
+
 using System.Collections.Generic;
 using KydlCore.Ui;
 using UnityEngine.UIElements;

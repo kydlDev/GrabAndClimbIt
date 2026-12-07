@@ -1,3 +1,4 @@
+// MenuPreview.cs - a Unity-only preview of the mod's KY hub tab in the shared look.
 using KydlCore.Ui;
 using UnityEngine;
 #if UNITY_EDITOR

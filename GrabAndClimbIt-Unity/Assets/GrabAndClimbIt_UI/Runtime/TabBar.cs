@@ -1,3 +1,5 @@
+// TabBar.cs - a row of tabs in the shared KydlCore UI look.
+
 using System;
 using System.Collections.Generic;
 using KydlCore.Ui;

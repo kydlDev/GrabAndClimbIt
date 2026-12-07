@@ -1,3 +1,5 @@
+// ModSync.cs - the network compatibility level and the server's say over the settings (KyNetwork).
+
 using BepInEx.Configuration;
 using GrabAndClimbIt.Bootstrap;
 using KydlCore.Common;

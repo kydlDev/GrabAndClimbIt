@@ -1,3 +1,5 @@
+// DetailRow.cs - one line of a DetailsView block: label, value and value at max quality.
+
 namespace GrabAndClimbIt.Ui;
 
 /// <summary>

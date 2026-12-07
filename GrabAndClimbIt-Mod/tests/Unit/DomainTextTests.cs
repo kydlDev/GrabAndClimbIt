@@ -1,3 +1,5 @@
+// DomainTextTests.cs - unit tests of the texts the climb decision and state log lines are built from.
+
 using GrabAndClimbIt.Features.LedgeClimb.Domain;
 
 namespace GrabAndClimbIt.Tests.Unit;

@@ -1,3 +1,5 @@
+// ModelViewerRig.cs - the 3D viewer scene: own camera, lights and layer, rendered into a texture.
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;

@@ -1,3 +1,5 @@
+// DependencyRegistry.cs - the shared services every feature gets (trace sink, clock, command dispatcher).
+
 using System;
 using GrabAndClimbIt.Integrations.Valheim;
 using KydlCore.Common;

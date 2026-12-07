@@ -1,3 +1,5 @@
+// TwoBoneIk.cs - analytic two-bone arm IK that keeps the clip's elbow plane.
+
 using GrabAndClimbIt.Core;
 using KydlCore.Common;
 using UnityEngine;

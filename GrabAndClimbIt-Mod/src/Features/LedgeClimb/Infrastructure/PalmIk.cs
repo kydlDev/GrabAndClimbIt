@@ -1,3 +1,5 @@
+// PalmIk.cs - puts both palms on the probed ledge edge while the clip grips it.
+
 using GrabAndClimbIt.Core;
 using KydlCore.Common;
 using UnityEngine;

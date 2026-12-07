@@ -1,3 +1,5 @@
+// ViewerMath.cs - pure float maths of the 3D viewer: fit distance, zoom and pitch limits.
+
 using System;
 
 namespace GrabAndClimbIt.Ui;

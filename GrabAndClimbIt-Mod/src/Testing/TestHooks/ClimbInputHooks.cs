@@ -1,3 +1,4 @@
+// ClimbInputHooks.cs - TestLab hooks that press the game's Jump button and read the last climb decision.
 // kydl:test-only - presses the game's own Jump button through DrakesTestLab's input injector; reads the last climb
 // decision
 

@@ -1,3 +1,5 @@
+// Architecture.cs - the architecture marker the lab wrapper checks before it tests this DLL.
+
 namespace GrabAndClimbIt.Core;
 
 /// <summary>

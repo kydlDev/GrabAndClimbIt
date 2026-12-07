@@ -1,3 +1,5 @@
+// ClimbPathFacts.cs - the clip facts the Unity extractor measures (foot lift, ledge height, wall distance).
+
 using System;
 using System.Globalization;
 using GrabAndClimbIt.Core;
