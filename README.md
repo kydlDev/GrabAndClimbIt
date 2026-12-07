@@ -3,7 +3,8 @@
 Ledge climbing for Valheim: walk toward a ledge and press Jump, and your character grabs the edge with both palms and pulls up onto it, with its own grab-and-pull-up animation. Client-only.
 
 ## Features
-- **Walk + Jump at a ledge climbs it.** The top must be between about 1 m and 2.2 m above your feet (what you could reach with your hands in a jump), within about 0.8 m in front of you, flat enough to stand on and with room for your character.
+- **Walk + Jump at a ledge climbs it.** Ledges whose top is 1.8 m to about 3 m above the ground (what a normal jump brings your hands to), within about 0.8 m in front of you, flat enough to stand on and with room for your character.
+- **Higher ledges, up to 3.8 m:** jump at the wall and press Jump again in the air - the hands grab the edge from wherever you are in the jump.
 - **Works on everything solid:** your buildings, rocks, cliffs, trees and ships.
 - **Hands on the edge:** both palms are placed on the real edge for every ledge height, and the climb ends standing on the top.
 - **Hands free for the climb:** whatever is in your hands is put away when the climb starts and taken back into your hands on top.
