@@ -76,8 +76,10 @@ internal sealed class LedgeClimbFeature : IFeature
         if (!decision.IsSuccess) { if (RuleLog.IsOn()) ModLog.Every("LedgeClimbFeature.TryStartClimb:rejected", 2d, $"LedgeClimbFeature.TryStartClimb: returns false - {decision.Reason}"); return false; }
         ClimbController controller = player.GetComponent<ClimbController>();
         if (controller == null) controller = player.gameObject.AddComponent<ClimbController>(); // Unity's == null, not ??
-        { var returnedAt71 = controller.Begin(player, _path, _clip, ledge, ModSettings.StandBeyondEdge.Value, ModSettings.BlendSeconds.Value,
-            ModSettings.ReachSecondsPerMetre.Value, ModSettings.MaxReachSeconds.Value); if (RuleLog.IsOn()) ModLog.Every("LedgeClimbFeature.TryStartClimb:71", 2d, $"LedgeClimbFeature.TryStartClimb: returns {returnedAt71} (line 71)"); return returnedAt71; }
+        {
+            var returnedAt71 = controller.Begin(player, _path, _clip, ledge, ModSettings.StandBeyondEdge.Value, ModSettings.BlendSeconds.Value,
+            ModSettings.ReachSecondsPerMetre.Value, ModSettings.MaxReachSeconds.Value); if (RuleLog.IsOn()) ModLog.Every("LedgeClimbFeature.TryStartClimb:71", 2d, $"LedgeClimbFeature.TryStartClimb: returns {returnedAt71} (line 71)"); return returnedAt71;
+        }
     }
 
     /// <summary>
