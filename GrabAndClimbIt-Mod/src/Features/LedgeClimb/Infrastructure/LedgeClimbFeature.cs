@@ -144,9 +144,9 @@ internal sealed class LedgeClimbFeature : IFeature
         }
 
         {
+            var timing = new ReachTiming(ModSettings.ReachSecondsPerMetre.Value, ModSettings.MaxReachSeconds.Value);
             bool returnedAt71 = controller.Begin(player, _path, _clip, ledge, ModSettings.StandBeyondEdge.Value,
-                ModSettings.BlendSeconds.Value,
-                ModSettings.ReachSecondsPerMetre.Value, ModSettings.MaxReachSeconds.Value);
+                ModSettings.BlendSeconds.Value, timing);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("LedgeClimbFeature.TryStartClimb:71", RuleLog.StatusSeconds,
@@ -164,11 +164,10 @@ internal sealed class LedgeClimbFeature : IFeature
     /// </summary>
     internal static OperationResponse<float> Evaluate(Player player, out LedgeGeometry ledge, out string facts)
     {
-        var limits = new LedgeLimits(ModSettings.MinLedgeHeight.Value, ModSettings.MaxLedgeHeight.Value,
-            ModSettings.MaxGroundReach.Value,
-            ModSettings.MaxAirReach.Value, ModSettings.MinAirReach.Value, ModSettings.MaxWallDistance.Value,
-            ModSettings.MinTopNormalY.Value,
-            ModSettings.MinForwardInput.Value);
+        var reaches = new LedgeReach(ModSettings.MaxGroundReach.Value, ModSettings.MaxAirReach.Value,
+            ModSettings.MinAirReach.Value);
+        var limits = new LedgeLimits(ModSettings.MinLedgeHeight.Value, ModSettings.MaxLedgeHeight.Value, reaches,
+            ModSettings.MaxWallDistance.Value, ModSettings.MinTopNormalY.Value, ModSettings.MinForwardInput.Value);
         Vector3 move = player.GetMoveDir();
         // "walk forward" is relative to where the player looks: the body itself turns toward the movement
         Vector3 facing = Vector3.ProjectOnPlane(player.GetLookDir(), Vector3.up).normalized;
