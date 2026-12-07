@@ -45,23 +45,11 @@ internal static class ViewerMath
             verticalFovDeg = DefaultFovDeg;
         }
 
-        if (!(aspect > MinAspect) || float.IsInfinity(aspect))
-        {
-            aspect = 1f;
-        }
-
-        if (!(margin >= 0f) || float.IsInfinity(margin))
-        {
-            margin = 0f;
-        }
-
-        if (!(radius > 0f) || float.IsInfinity(radius))
-        {
-            radius = DefaultRadius;
-        }
-
-        halfWidth = halfWidth > 0f && !float.IsInfinity(halfWidth) ? halfWidth : radius;
-        halfHeight = halfHeight > 0f && !float.IsInfinity(halfHeight) ? halfHeight : radius;
+        aspect = Above(aspect, MinAspect, 1f);
+        margin = Above(margin, 0f, 0f);
+        radius = Above(radius, 0f, DefaultRadius);
+        halfWidth = Above(halfWidth, 0f, radius);
+        halfHeight = Above(halfHeight, 0f, radius);
         double tanV = Math.Tan(verticalFovDeg * 0.5 * Rad);
         double tanH = tanV * aspect;
         double grow = 1.0 + margin;
@@ -69,6 +57,12 @@ internal static class ViewerMath
         double byHeight = halfHeight * grow / tanV;
         double least = radius * MinDistanceRadii;
         return (float)Math.Max(least, Math.Max(byWidth, byHeight));
+    }
+
+    /// `value` when it is finite and above `floor`, else `fallback` (NaN and infinity included).
+    private static float Above(float value, float floor, float fallback)
+    {
+        return value > floor && !float.IsInfinity(value) ? value : fallback;
     }
 
     /// Pitch kept within -limit..limit (limit itself 0..89).

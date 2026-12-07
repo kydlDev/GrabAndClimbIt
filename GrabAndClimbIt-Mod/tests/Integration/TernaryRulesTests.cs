@@ -1,5 +1,6 @@
 // TernaryRulesTests.cs - checks that no ternary operator is nested (Sonar S3358).
 
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -37,12 +38,15 @@ public class TernaryRulesTests
         return c == ')' || c == ']' || c == '}';
     }
 
+    /// <summary>The characters after a '?' that make it ?., ??, ?[ or ??= instead of a conditional.</summary>
+    private static readonly char[] NotConditional = { '.', '?', '[', '=' };
+
     /// <summary>A '?' that can start a conditional: not part of ?., ??, ?[ or ??=.</summary>
     private static bool IsQuestion(string code, int k)
     {
         char next = k + 1 < code.Length ? code[k + 1] : '\0';
         char before = k > 0 ? code[k - 1] : '\0';
-        bool partOfOther = next == '.' || next == '?' || next == '[' || next == '=' || before == '?';
+        bool partOfOther = Array.IndexOf(NotConditional, next) >= 0 || before == '?';
         return code[k] == '?' && !partOfOther;
     }
 
@@ -64,24 +68,26 @@ public class TernaryRulesTests
             depth += IsOpen(c) ? 1 : 0;
             depth -= IsClose(c) ? 1 : 0;
             bool level = depth == 0;
-            if (depth < 0 || (level && (c == ';' || c == ',')))
+            if (EndsExpression(c, depth))
             {
                 return -1;
             }
 
             pending += level && IsQuestion(code, k) ? 1 : 0;
-            if (level && IsColon(code, k))
+            int colon = level && IsColon(code, k) ? pending-- : -1;
+            if (colon == 0)
             {
-                if (pending == 0)
-                {
-                    return k;
-                }
-
-                pending--;
+                return k;
             }
         }
 
         return -1;
+    }
+
+    /// <summary>A closing bracket past the start, or ; / , at the start's own level, ends the expression.</summary>
+    private static bool EndsExpression(char c, int depth)
+    {
+        return depth < 0 || (depth == 0 && (c == ';' || c == ','));
     }
 
     /// <summary>
@@ -95,7 +101,7 @@ public class TernaryRulesTests
             char c = code[k];
             depth += IsOpen(c) ? 1 : 0;
             depth -= IsClose(c) ? 1 : 0;
-            if (depth < 0 || (depth == 0 && (c == ';' || c == ',')))
+            if (EndsExpression(c, depth))
             {
                 return k;
             }
