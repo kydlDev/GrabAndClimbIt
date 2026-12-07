@@ -1,3 +1,5 @@
+// UiTextRulesTests.cs - checks that view code never sets a text size, text colour or font.
+
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;

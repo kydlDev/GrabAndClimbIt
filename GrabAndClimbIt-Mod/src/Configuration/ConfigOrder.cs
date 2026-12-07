@@ -1,3 +1,5 @@
+// ConfigOrder.cs - the Order tag the F1 Configuration Manager reads to sort settings inside a category.
+
 using BepInEx.Configuration;
 using GrabAndClimbIt.Core;
 using KydlCore.Common;

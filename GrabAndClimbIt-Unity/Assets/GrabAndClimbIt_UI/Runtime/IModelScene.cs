@@ -1,3 +1,5 @@
+// IModelScene.cs - the contract of a scene that renders one model into a texture for the viewer.
+
 using System;
 using UnityEngine;
 

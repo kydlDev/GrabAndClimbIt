@@ -1,3 +1,5 @@
+// ClimbOffset.cs - where the player stands at one moment of the climb, relative to the start.
+
 using GrabAndClimbIt.Core;
 
 namespace GrabAndClimbIt.Features.LedgeClimb.Domain;

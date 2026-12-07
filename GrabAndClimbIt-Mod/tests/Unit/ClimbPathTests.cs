@@ -1,3 +1,5 @@
+// ClimbPathTests.cs - unit tests of ClimbPath: parsing the path file and fitting it to a ledge.
+
 using System.IO;
 using GrabAndClimbIt.Features.LedgeClimb.Domain;
 

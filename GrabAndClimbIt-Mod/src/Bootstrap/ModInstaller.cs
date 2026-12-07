@@ -1,3 +1,5 @@
+// ModInstaller.cs - the composition root that builds the shared services, the hub page and every feature.
+
 using BepInEx.Configuration;
 using GrabAndClimbIt.Core;
 using GrabAndClimbIt.Features.LedgeClimb.Infrastructure;

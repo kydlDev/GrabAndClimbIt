@@ -1,3 +1,5 @@
+// ViewerSettings.cs - the adjustable values of the 3D model viewer with their ranges.
+
 using System;
 using System.Globalization;
 

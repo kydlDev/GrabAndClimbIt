@@ -1,3 +1,5 @@
+// SuiteRulesTests.cs - guards for the TestLab suite files (listed, noErrors, hooks exist, settings set).
+
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;

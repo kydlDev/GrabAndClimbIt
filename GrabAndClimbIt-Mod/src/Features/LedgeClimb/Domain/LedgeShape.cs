@@ -1,3 +1,5 @@
+// LedgeShape.cs - what the physics probe found in front of the player, as pure data.
+
 using GrabAndClimbIt.Core;
 
 namespace GrabAndClimbIt.Features.LedgeClimb.Domain;

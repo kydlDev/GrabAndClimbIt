@@ -1,3 +1,5 @@
+// PatchTargetsTests.cs - checks every Harmony patch of the built mod against the game DLLs.
+
 using System;
 using System.Collections.Generic;
 using System.Linq;

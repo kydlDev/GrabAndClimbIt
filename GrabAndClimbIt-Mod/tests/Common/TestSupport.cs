@@ -1,3 +1,5 @@
+// TestSupport.cs - test helpers: repo paths, the built mod assembly and the game DLL resolver.
+
 using System;
 using System.IO;
 using System.Reflection;

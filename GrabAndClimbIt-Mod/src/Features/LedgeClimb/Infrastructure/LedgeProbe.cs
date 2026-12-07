@@ -1,3 +1,5 @@
+// LedgeProbe.cs - reads the world in front of the player into a LedgeShape at a jump press.
+
 using GrabAndClimbIt.Core;
 using GrabAndClimbIt.Features.LedgeClimb.Domain;
 using KydlCore.Common;

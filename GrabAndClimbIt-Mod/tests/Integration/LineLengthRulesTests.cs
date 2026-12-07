@@ -1,3 +1,5 @@
+// LineLengthRulesTests.cs - checks that no line of C# is longer than 120 characters.
+
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;

@@ -1,3 +1,5 @@
+// DiagnosticsRulesTests.cs - checks on the sources that per-frame code and features have diagnostics.
+
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;

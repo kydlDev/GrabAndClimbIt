@@ -1,3 +1,5 @@
+// ObjectCreationRulesTests.cs - checks that declarations that name their type use target-typed new().
+
 using System;
 using System.Collections.Generic;
 using System.IO;

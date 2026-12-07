@@ -1,3 +1,4 @@
+// ModBundleExporter.cs - the Unity editor tool that builds the AssetBundles and copies them to the mod.
 // Editor-only. Keeps the mod project's Assets folder in sync with the AssetBundles built in Unity.
 //
 //  * Every bundle goes to THREE places (user, 2026-10-21): ../GrabAndClimbIt-Mod/Assets (embedded into the DLL on the

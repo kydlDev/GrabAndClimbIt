@@ -1,3 +1,4 @@
+// KydlUiSync.cs - the Unity editor tool that keeps Assets/Kydl.Ui a copy of the KydlCore UI kit.
 // Editor-only. Keeps Assets/Kydl.Ui an exact copy of the shared UI kit of all the user's mods
 // (..\KydlCore\KydlCore-Mod\src\Shared\Ui), so the Unity preview shows the same look the mod gets when it is built (the
 // mod gets the same code through KydlCore.dll).

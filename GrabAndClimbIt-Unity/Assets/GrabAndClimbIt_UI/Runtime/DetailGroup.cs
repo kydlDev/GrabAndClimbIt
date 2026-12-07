@@ -1,3 +1,5 @@
+// DetailGroup.cs - a titled block of detail rows shown by DetailsView.
+
 using System.Collections.Generic;
 
 namespace GrabAndClimbIt.Ui;

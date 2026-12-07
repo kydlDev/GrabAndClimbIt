@@ -1,3 +1,5 @@
+// ViewerOrbit.cs - the viewer camera's yaw, pitch, zoom and pan, changed by input.
+
 using System;
 using System.Globalization;
 

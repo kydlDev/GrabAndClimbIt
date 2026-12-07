@@ -1,3 +1,5 @@
+// Props.cs - the FsCheck runner of the property-based tests (runs, shrinking, seed).
+
 using System;
 using FsCheck;
 // an alias, not a plain "Configuration": the mod has a namespace called Configuration, and the Rider cleanup removes a

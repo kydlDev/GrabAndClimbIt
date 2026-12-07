@@ -1,3 +1,5 @@
+// CodeText.cs - C# source reduced to code only, for the tests that read source.
+
 using System.Text;
 
 namespace GrabAndClimbIt.Tests;

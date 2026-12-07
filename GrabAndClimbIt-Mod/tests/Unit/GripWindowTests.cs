@@ -1,3 +1,5 @@
+// GripWindowTests.cs - unit tests of GripWindow, the palm IK weight over clip time.
+
 using GrabAndClimbIt.Features.LedgeClimb.Domain;
 
 namespace GrabAndClimbIt.Tests.Unit;

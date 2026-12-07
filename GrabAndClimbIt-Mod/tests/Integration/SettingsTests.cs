@@ -1,3 +1,5 @@
+// SettingsTests.cs - checks the player config layout and the Tunable contract KydlTools reads.
+
 using System;
 using System.Collections.Generic;
 using System.IO;

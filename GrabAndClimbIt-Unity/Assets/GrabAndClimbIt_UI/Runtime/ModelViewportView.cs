@@ -1,3 +1,5 @@
+// ModelViewportView.cs - a fixed-size viewport that shows one model in 3D and lets the player turn it.
+
 using System;
 using System.Globalization;
 using KydlCore.Ui;

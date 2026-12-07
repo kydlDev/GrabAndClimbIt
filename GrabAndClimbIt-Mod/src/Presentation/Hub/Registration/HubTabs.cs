@@ -1,3 +1,5 @@
+// HubTabs.cs - what this mod declares to the KydlCore KY hub (F6).
+
 using BepInEx.Configuration;
 using GrabAndClimbIt.Bootstrap;
 using KydlCore.Common;

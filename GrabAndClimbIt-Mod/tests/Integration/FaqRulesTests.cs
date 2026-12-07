@@ -1,3 +1,5 @@
+// FaqRulesTests.cs - checks that the mod ships at least 10 FAQ files in the Hexium form.
+
 using System.IO;
 using System.Linq;
 

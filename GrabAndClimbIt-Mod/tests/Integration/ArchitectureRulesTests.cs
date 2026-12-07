@@ -1,3 +1,5 @@
+// ArchitectureRulesTests.cs - checks the KydlDev spec architecture rules on the sources.
+
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;

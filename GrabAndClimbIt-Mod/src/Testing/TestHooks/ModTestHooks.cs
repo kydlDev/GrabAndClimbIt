@@ -1,3 +1,5 @@
+// ModTestHooks.cs - the DrakesTestLab hooks of the GrabAndClimbIt suite.
+
 using GrabAndClimbIt.Bootstrap;
 using GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
 using GrabAndClimbIt.Presentation.Hub.Registration;

@@ -1,3 +1,5 @@
+// ClimbPath.cs - the clip's root travel fitted to a real ledge from the measured clip facts.
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;

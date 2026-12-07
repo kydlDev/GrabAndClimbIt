@@ -1,3 +1,5 @@
+// InGameTests.cs - the in-game tests Kydl.GameProbe runs at the main menu and in a world.
+
 using System.Linq;
 using BepInEx.Bootstrap;
 using GrabAndClimbIt.Bootstrap;
