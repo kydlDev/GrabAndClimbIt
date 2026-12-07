@@ -30,7 +30,8 @@ BODY = {
     20: ((0.0, -0.10, 1.62), 10.0, -5.0),
     28: ((0.0, -0.02, 1.88), 30.0, -5.0),
     34: ((0.0, 0.05, 2.00), 32.0, -10.0),  # head up (TestLab climb2: +10 dropped the chin onto the chest); straight-arm push: shoulders over the hands, hips reach ledge height
-    38: ((0.0, 0.03, 2.02), 35.0, -10.0),  # right knee is on the top now; hips still outside the face
+    36: ((0.0, 0.05, 2.02), 36.0, -10.0),  # hips rise on straight arms before the right leg folds (views1: the fold crushed the hip at 2.0 m)
+    38: ((0.0, 0.03, 2.04), 36.0, -10.0),  # right foot on the top now; hips still outside the face
     # stand-up after the knee is on: frames 38..52 stretched x1.5 (TestLab climb2: 0.6 m up in 0.27 s read as a pop)
     41: ((0.0, -0.11, 2.13), 33.0, -5.0),  # pose key for the left knee pole (turns out and up here, not at 44)
     44: ((0.0, -0.30, 2.30), 30.0, 0.0),
@@ -52,24 +53,25 @@ HANDS = {
     59: ((0.30, -0.55, 2.91), False),
 }
 # frame -> (left ankle, right ankle)
-FEET = {
-    0: ((0.11, 0.12, 0.48), (-0.11, 0.12, 0.48)),
-    9: ((0.11, 0.10, 0.40), (-0.11, 0.10, 0.40)),
-    20: ((0.11, 0.12, 0.90), (-0.11, 0.10, 0.85)),
-    28: ((0.11, 0.12, 1.20), (-0.11, 0.10, 1.25)),
-    34: ((0.11, 0.15, 1.35), (-0.11, 0.08, 1.70)),
-    36: ((0.11, 0.15, 1.40), (-0.11, -0.15, LEDGE_TOP_M + 0.30)),  # right foot lifts clear of the edge
-    38: ((0.11, 0.15, 1.45), (-0.11, -0.42, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
+FEET = {  # feet 0.34 m apart (TestLab views1 front shots: 0.22 m in Blender came out ankles-touching on the game rig)
+    0: ((0.17, 0.12, 0.48), (-0.17, 0.12, 0.48)),
+    9: ((0.17, 0.10, 0.40), (-0.17, 0.10, 0.40)),
+    20: ((0.17, 0.12, 0.90), (-0.17, 0.10, 0.85)),
+    28: ((0.17, 0.12, 1.20), (-0.17, 0.10, 1.25)),
+    34: ((0.17, 0.15, 1.35), (-0.17, -0.05, 1.62)),  # right knee leads: the foot comes forward as it rises (views1: heel to buttock, knee 24 deg)
+    36: ((0.17, 0.15, 1.40), (-0.17, -0.36, LEDGE_TOP_M + 0.14)),  # right foot over the edge, onto the top, no higher than needed (was +0.30: above the hips)
+    38: ((0.17, 0.15, 1.45), (-0.17, -0.42, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
     # trailing left leg: hangs under the knee, the knee comes up onto the edge with the foot dangling down the face, then the foot flicks over the corner
     # (TestLab climb4: the foot rose to hip height 0.25 m behind the hips = a backward kick; shin1: a horizontal shin still read as a half-kick)
-    41: ((0.13, 0.02, 1.50), (-0.11, -0.45, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
-    44: ((0.15, -0.14, 1.80), (-0.11, -0.50, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
-    46: ((0.14, -0.22, 2.04), (-0.11, -0.51, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
-    48: ((0.12, -0.34, LEDGE_TOP_M + 0.20), (-0.11, -0.53, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),  # left foot clears the edge corner
-    50: ((0.11, -0.50, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M), (-0.11, -0.55, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
-    59: ((0.11, -0.48, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M), (-0.11, -0.48, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
+    41: ((0.18, 0.02, 1.50), (-0.17, -0.45, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
+    44: ((0.20, -0.14, 1.80), (-0.17, -0.50, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
+    46: ((0.19, -0.22, 2.04), (-0.17, -0.51, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
+    48: ((0.17, -0.34, LEDGE_TOP_M + 0.20), (-0.17, -0.53, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),  # left foot clears the edge corner
+    50: ((0.17, -0.50, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M), (-0.17, -0.55, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
+    59: ((0.17, -0.48, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M), (-0.17, -0.48, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
 }
 LAST_FRAME = max(BODY)
+FOOT_FLAT_FROM = (46, 35)  # first frame each foot (left, right) is held flat: when it comes up over the edge
 
 
 def foot_at(frame, side):
@@ -302,7 +304,7 @@ def main():
             sign = 1.0 if side == 0 else -1.0
             foot_z = foot_at(frame, side)[2]
             raised = foot_z > hz - 0.55
-            out = 0.9 if (side == 0 and 41 <= frame <= 47) else 0.35
+            out = 0.9 if (side == 0 and 41 <= frame <= 47) else 0.6  # knees over the feet, not inward (views1: knock-kneed)
             ahead = 0.2 if (side == 0 and 41 <= frame <= 47) else 0.8
             key_target(pole, frame, (sign * out, hy - ahead, hz + 0.4 if raised else hz - 0.5))
     key_fingers(rig)
@@ -321,6 +323,17 @@ def main():
     add_ik(rig, "RightForeArm", hand_r, pole_er, arm_probes)
     add_ik(rig, "LeftLeg", foot_l, pole_kl, leg_probes)
     add_ik(rig, "RightLeg", foot_r, pole_kr, leg_probes)
+    # feet stay flat, toes forward, once they leave the wall (views1 shots 009/022/048: with only a position target the foot followed the
+    # shin and the sole faced the sky when the leg folded onto the ledge). Rest pose = standing, so the foot's rest rotation is "flat".
+    for side, target, first in (("Left", foot_l, FOOT_FLAT_FROM[0]), ("Right", foot_r, FOOT_FLAT_FROM[1])):
+        flat = (rig.matrix_world.to_3x3() @ rig.data.bones[f"{side}Foot"].matrix_local.to_3x3()).to_4x4()
+        for frame in FEET:
+            key_target(target, frame, foot_at(frame, 0 if side == "Left" else 1), flat)
+        con = add_copy_rot(rig, f"{side}Foot", target)
+        rot_cons.append(con)
+        for frame, influence in ((0, 0.0), (first - 2, 0.0), (first, 1.0), (LAST_FRAME, 1.0)):
+            con.influence = influence
+            con.keyframe_insert("influence", frame=frame)
     for side, target in (("Left", hand_l), ("Right", hand_r)):
         con = add_copy_rot(rig, f"{side}Hand", target)
         rot_cons.append(con)
