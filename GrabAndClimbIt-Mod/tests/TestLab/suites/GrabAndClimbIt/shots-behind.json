@@ -1,6 +1,6 @@
 {
   "name": "shots-behind",
-  "description": "Pictures for the animation review: the climb onto a 2.5 m wall held at 9 clip times, test camera behind of the climber (GameProbe shots in the _testruns session); then the climb finishes on the top",
+  "description": "Pictures for the animation review: the climb onto a 2.5 m wall held at 13 clip times, test camera behind of the climber (GameProbe shots in the _testruns session); then the climb finishes on the top",
   "timeout": 120,
   "steps": [
     {
@@ -39,8 +39,8 @@
       "name": "GrabAndClimbIt.freeCam",
       "args": {
         "azimuth": 0,
-        "elevation": 8,
-        "metres": 3.4
+        "elevation": 10,
+        "metres": 3.2
       },
       "contains": "camera at",
       "label": "test camera behind of the climber"
@@ -49,7 +49,15 @@
       "do": "use",
       "block": "shotAt",
       "args": {
-        "time": 0.1,
+        "time": 0.05,
+        "view": "behind"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 0.15,
         "view": "behind"
       }
     },
@@ -65,6 +73,14 @@
       "do": "use",
       "block": "shotAt",
       "args": {
+        "time": 0.4,
+        "view": "behind"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
         "time": 0.6,
         "view": "behind"
       }
@@ -73,7 +89,7 @@
       "do": "use",
       "block": "shotAt",
       "args": {
-        "time": 0.93,
+        "time": 0.8,
         "view": "behind"
       }
     },
@@ -81,7 +97,7 @@
       "do": "use",
       "block": "shotAt",
       "args": {
-        "time": 1.13,
+        "time": 0.95,
         "view": "behind"
       }
     },
@@ -89,7 +105,23 @@
       "do": "use",
       "block": "shotAt",
       "args": {
-        "time": 1.27,
+        "time": 1.1,
+        "view": "behind"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 1.2,
+        "view": "behind"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 1.3,
         "view": "behind"
       }
     },
@@ -105,7 +137,7 @@
       "do": "use",
       "block": "shotAt",
       "args": {
-        "time": 1.53,
+        "time": 1.55,
         "view": "behind"
       }
     },

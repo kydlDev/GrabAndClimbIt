@@ -93,6 +93,19 @@ namespace GrabAndClimbIt.Testing.TestHooks
             return bounds;
         }
 
+        /// Shows / hides the test wall's meshes (its colliders stay): a camera in FRONT of the climber looks through the wall at him.
+        /// Expected outcome: "wall shown" / "wall hidden (N renderers)"; "no wall".
+        [TestHook("GrabAndClimbIt.wallVisible")]
+        static string WallVisible(bool visible)
+        {
+            if (s_wall == null) return "no wall";
+            var renderers = s_wall.GetComponentsInChildren<Renderer>();
+            foreach (var r in renderers) r.enabled = visible;
+            string result = (visible ? "wall shown" : "wall hidden") + " (" + renderers.Length + " renderers)";
+            ModLog.Info("ModTestHooks: " + result);
+            return result;
+        }
+
         /// Removes the wall placed by wallAhead. Returns "removed" or "no wall".
         [TestHook("GrabAndClimbIt.removeWall")]
         static string RemoveWall()

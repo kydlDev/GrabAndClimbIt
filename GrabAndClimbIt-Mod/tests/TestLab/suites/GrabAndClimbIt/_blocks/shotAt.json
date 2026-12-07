@@ -15,7 +15,7 @@
     },
     {
       "do": "wait",
-      "seconds": 1.2
+      "seconds": 0.8
     },
     {
       "do": "invoke",

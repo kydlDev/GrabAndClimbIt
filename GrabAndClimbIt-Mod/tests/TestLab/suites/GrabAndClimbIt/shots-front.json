@@ -1,0 +1,186 @@
+{
+  "name": "shots-front",
+  "description": "Pictures for the animation review: the climb onto a 2.5 m wall held at 13 clip times, test camera front of the climber (GameProbe shots in the _testruns session); then the climb finishes on the top",
+  "timeout": 120,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "wall",
+      "args": {
+        "height": 2.5,
+        "distance": 0.6
+      }
+    },
+    {
+      "do": "use",
+      "block": "walkJump",
+      "args": {
+        "jumpAt": 0.25,
+        "again": 0,
+        "hold": 50
+      }
+    },
+    {
+      "do": "use",
+      "block": "decision",
+      "args": {
+        "label": "climb started",
+        "regex": "^climb:"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.freeCam",
+      "args": {
+        "azimuth": 180,
+        "elevation": 6,
+        "metres": 3.2
+      },
+      "contains": "camera at",
+      "label": "test camera front of the climber"
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.wallVisible",
+      "args": {
+        "visible": false
+      },
+      "contains": "wall hidden",
+      "label": "hide the wall's meshes (the camera looks through it)"
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 0.05,
+        "view": "front"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 0.15,
+        "view": "front"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 0.25,
+        "view": "front"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 0.4,
+        "view": "front"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 0.6,
+        "view": "front"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 0.8,
+        "view": "front"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 0.95,
+        "view": "front"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 1.1,
+        "view": "front"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 1.2,
+        "view": "front"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 1.3,
+        "view": "front"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 1.4,
+        "view": "front"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 1.55,
+        "view": "front"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 1.8,
+        "view": "front"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.wallVisible",
+      "args": {
+        "visible": true
+      },
+      "contains": "wall shown",
+      "label": "show the wall again"
+    },
+    {
+      "do": "use",
+      "block": "finishShots"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "GrabAndClimbIt"
+    }
+  ]
+}
