@@ -31,6 +31,11 @@ dotnet_style_qualification_for_property = false:suggestion
 # dotnet format aligns the clauses of a LINQ query under the first 'from'
 resharper_align_linq_query = true
 
+# target-typed new() when the declaration already names the type (D-023, user 2026-12-07; ObjectCreationRulesTests)
+csharp_style_implicit_object_creation_when_type_is_apparent = true:suggestion
+resharper_object_creation_when_type_evident = target_typed
+resharper_object_creation_when_type_not_evident = explicitly_typed
+
 # --- naming ---
 dotnet_naming_rule.interfaces_start_with_i.symbols = interfaces
 dotnet_naming_rule.interfaces_start_with_i.style = begins_with_i

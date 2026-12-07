@@ -138,7 +138,7 @@ public class SettingsTests
         string src = File.ReadAllText(Path.Combine(TestPaths.Src, "Configuration", "ModSettings.cs"));
 
         // The one exception (user, 2026-11-26; KydlTools D-033): KydlTools is the user's development mod, never released, and KEEPS its F7 menu key.
-        if ("GrabAndClimbIt" == "KydlTools")
+        if (TestPaths.IsKydlTools)
         {
             Assert.That(Regex.IsMatch(src, @"Bind\(\s*""General""\s*,\s*""MenuKey""\s*,\s*KeyCode\.F7"), Is.True,
                 "KydlTools keeps its F7 menu key ([General] MenuKey = F7)");

@@ -9,6 +9,15 @@ internal static class TestPaths
 {
     private static string _testsRoot;
 
+    /// <summary>
+    ///     The mod's id. A property, not a constant, so a check such as <see cref="IsKydlTools" /> compiles without
+    ///     CS0162.
+    /// </summary>
+    public static string ModId { get; } = "GrabAndClimbIt";
+
+    /// <summary>KydlTools is the user's development mod, never released: a few release rules do not apply to it.</summary>
+    public static bool IsKydlTools => string.Equals(ModId, "KydlTools", StringComparison.Ordinal);
+
     /// GrabAndClimbIt-Mod\tests
     public static string TestsRoot
     {
