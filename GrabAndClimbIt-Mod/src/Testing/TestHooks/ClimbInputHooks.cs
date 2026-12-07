@@ -2,9 +2,9 @@
 using System;
 using System.Collections;
 using System.Reflection;
+using GrabAndClimbIt.Core;
 using GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
 using HarmonyLib;
-using GrabAndClimbIt.Core;
 using KydlCore.Common;
 using UnityEngine;
 
