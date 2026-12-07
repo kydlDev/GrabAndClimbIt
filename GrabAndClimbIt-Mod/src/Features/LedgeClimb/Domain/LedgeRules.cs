@@ -77,8 +77,25 @@ internal static class LedgeRules
 
     private static string FirstFailure(in LedgeShape shape, in ClimberState climber, in LedgeLimits limits)
     {
-        float aboveGround = shape.TopHeight + climber.HeightAboveGround;
-        string reason;
+        string reason = ClimberFailure(climber, limits) ?? WallFailure(shape, limits) ??
+            HeightFailure(shape, climber, limits) ?? ReachFailure(shape, climber, limits) ?? TopFailure(shape, limits);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("LedgeRules.FirstFailure", RuleLog.StatusSeconds,
+                $"LedgeRules.FirstFailure: returns {reason ?? "<none>"} - shape=[{shape}], climber=[{climber}], " +
+                $"limits=[{limits}]");
+        }
+
+        return reason;
+    }
+
+    /// <summary>
+    ///     The climber itself: busy, no forward input, encumbered. Expected outcome: the failure reason, or null when
+    ///     this check passes.
+    /// </summary>
+    private static string ClimberFailure(in ClimberState climber, in LedgeLimits limits)
+    {
+        string reason = null;
         if (climber.Busy)
         {
             reason = Busy;
@@ -91,7 +108,25 @@ internal static class LedgeRules
         {
             reason = Encumbered;
         }
-        else if (!shape.WallHit)
+
+        // the climber can climb
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("LedgeRules.ClimberFailure", RuleLog.StatusSeconds,
+                $"LedgeRules.ClimberFailure: returns {reason ?? "<none>"} - climber=[{climber}]");
+        }
+
+        return reason;
+    }
+
+    /// <summary>
+    ///     The wall in front: none, or too far away. Expected outcome: the failure reason, or null when this check
+    ///     passes.
+    /// </summary>
+    private static string WallFailure(in LedgeShape shape, in LedgeLimits limits)
+    {
+        string reason = null;
+        if (!shape.WallHit)
         {
             reason = NoWall;
         }
@@ -99,9 +134,29 @@ internal static class LedgeRules
         {
             reason = WallTooFar;
         }
+
+        // a wall within reach
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("LedgeRules.WallFailure", RuleLog.StatusSeconds,
+                $"LedgeRules.WallFailure: returns {reason ?? "<none>"} - wallHit={shape.WallHit}, " +
+                $"wall={shape.WallDistance:0.00}m");
+        }
+
+        return reason;
+    }
+
+    /// <summary>
+    ///     The top above the ground: unknown (above the window), too low, too high. Expected outcome: the failure
+    ///     reason, or null when this check passes.
+    /// </summary>
+    private static string HeightFailure(in LedgeShape shape, in ClimberState climber, in LedgeLimits limits)
+    {
+        string reason = null;
+        float aboveGround = shape.TopHeight + climber.HeightAboveGround;
         // the wall goes on above the probe's window: its top is unknown, only that the reach of this press ends below
         // it (reach2: a 3.4 m wall from the ground said "above the climb range" instead of "jump again at the wall")
-        else if (float.IsPositiveInfinity(shape.TopHeight))
+        if (float.IsPositiveInfinity(shape.TopHeight))
         {
             reason = climber.OnGround ? AboveJumpReach : AboveHandReach;
         }
@@ -113,32 +168,71 @@ internal static class LedgeRules
         {
             reason = TooHigh;
         }
-        else if (climber.OnGround && shape.TopHeight > limits.MaxGroundReach)
+
+        // the top is in the climb range
+        if (RuleLog.IsOn())
         {
-            reason = AboveJumpReach;
+            RuleLog.Every("LedgeRules.HeightFailure", RuleLog.StatusSeconds,
+                $"LedgeRules.HeightFailure: returns {reason ?? "<none>"} - top={shape.TopHeight:0.00}m above the " +
+                $"feet, feet {climber.HeightAboveGround:0.00}m above the ground");
         }
-        else if (!climber.OnGround && shape.TopHeight > limits.MaxAirReach)
+
+        return reason;
+    }
+
+    /// <summary>
+    ///     The top against the reach of this press: a jump from the ground or the hands in the air. Expected outcome:
+    ///     the failure reason, or null when this check passes.
+    /// </summary>
+    private static string ReachFailure(in LedgeShape shape, in ClimberState climber, in LedgeLimits limits)
+    {
+        string reason = null;
+        if (climber.OnGround)
+        {
+            reason = shape.TopHeight > limits.MaxGroundReach ? AboveJumpReach : null;
+        }
+        else if (shape.TopHeight > limits.MaxAirReach)
         {
             reason = AboveHandReach;
         }
-        else if (!climber.OnGround && shape.TopHeight < limits.MinAirReach)
+        else if (shape.TopHeight < limits.MinAirReach)
         {
             reason = BelowHands;
         }
-        else if (shape.TopNormalY < limits.MinTopNormalY)
+
+        // in the air with the top within the hands' reach
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("LedgeRules.ReachFailure", RuleLog.StatusSeconds,
+                $"LedgeRules.ReachFailure: returns {reason ?? "<none>"} - top={shape.TopHeight:0.00}m, " +
+                $"onGround={climber.OnGround}");
+        }
+
+        return reason;
+    }
+
+    /// <summary>
+    ///     The top itself: too steep, or no headroom above it. Expected outcome: the failure reason, or null when this
+    ///     check passes.
+    /// </summary>
+    private static string TopFailure(in LedgeShape shape, in LedgeLimits limits)
+    {
+        string reason = null;
+        if (shape.TopNormalY < limits.MinTopNormalY)
         {
             reason = TopTooSteep;
         }
-        else
+        else if (!shape.HeadroomFree)
         {
-            reason = shape.HeadroomFree ? null : NoHeadroom;
+            reason = NoHeadroom;
         }
 
+        // a flat top with room to stand
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("LedgeRules.FirstFailure", RuleLog.StatusSeconds,
-                $"LedgeRules.FirstFailure: returns {reason ?? "<none>"} - aboveGround={aboveGround:0.00}m, " +
-                $"shape=[{shape}], climber=[{climber}], limits=[{limits}]");
+            RuleLog.Every("LedgeRules.TopFailure", RuleLog.StatusSeconds,
+                $"LedgeRules.TopFailure: returns {reason ?? "<none>"} - topNormalY={shape.TopNormalY:0.00}, " +
+                $"headroom={shape.HeadroomFree}");
         }
 
         return reason;

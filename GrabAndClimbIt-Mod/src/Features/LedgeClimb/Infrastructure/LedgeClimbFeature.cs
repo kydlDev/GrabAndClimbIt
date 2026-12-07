@@ -1,5 +1,6 @@
 // LedgeClimbFeature.cs - the ledge climb feature adapter: loads the clip and path, starts climbs.
 
+using System;
 using GrabAndClimbIt.Bootstrap;
 using GrabAndClimbIt.Configuration;
 using GrabAndClimbIt.Core;
@@ -7,6 +8,7 @@ using GrabAndClimbIt.Features.LedgeClimb.Domain;
 using KydlCore.Common;
 using KydlCore.Core;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
 
@@ -195,10 +197,14 @@ internal sealed class LedgeClimbFeature : IFeature
                 $"LedgeClimbFeature.ReadClimber(player={player}, move={move}, facing={facing})");
         }
 
-        bool busy = player.IsDead() || player.InAttack() || player.InDodge() || player.IsSwimming() ||
-                    player.IsAttached() || player.IsStaggering()
-                    || player.IsKnockedBack() || player.IsSitting() || player.IsTeleporting() ||
-                    player.IsDebugFlying() || player.InPlaceMode();
+        // any state in which the game itself drives the body (read once per jump press, not per frame)
+        bool[] states =
+        {
+            player.IsDead(), player.InAttack(), player.InDodge(), player.IsSwimming(), player.IsAttached(),
+            player.IsStaggering(), player.IsKnockedBack(), player.IsSitting(), player.IsTeleporting(),
+            player.IsDebugFlying(), player.InPlaceMode()
+        };
+        bool busy = Array.IndexOf(states, true) >= 0;
         float forward = move.sqrMagnitude > 0.01f ? Mathf.Clamp01(Vector3.Dot(move.normalized, facing)) : 0f;
         {
             var returnedAt80 = new ClimberState(player.IsOnGround(), player.IsEncumbered(), busy, forward,

@@ -196,33 +196,15 @@ internal sealed class ClimbPath
 
     private static ClimbPath Build(List<float[]> rows, string json, ref string error)
     {
-        float[] time = new float[rows.Count];
-        float[] up = new float[rows.Count];
-        float[] forward = new float[rows.Count];
+        float[] time = Column(rows, TimeColumn);
+        float[] up = Column(rows, UpColumn);
+        float[] forward = Column(rows, ForwardColumn);
+        error = error ?? TimeOrderError(time);
         ClimbPath path = null;
-        for (int i = 0; i < rows.Count && error == null; i++)
-        {
-            time[i] = rows[i][TimeColumn];
-            up[i] = rows[i][UpColumn];
-            forward[i] = rows[i][ForwardColumn];
-            if (i > 0 && time[i] <= time[i - 1])
-            {
-                error = $"sample {i} time {time[i]:0.###}s is not after {time[i - 1]:0.###}s";
-            }
-        }
-
         if (error == null)
         {
             path = new ClimbPath(time, up, forward, ClimbPathFacts.Read(json, out string missing));
-            if (path.ClipRise < MinTravel || path.ClipForward < MinTravel)
-            {
-                error = $"travel too small: rise {path.ClipRise:0.###}m, forward {path.ClipForward:0.###}m";
-            }
-            else if (missing.Length > 0)
-            {
-                error = $"clip facts missing: {missing}";
-            }
-            // the path is usable: error stays null
+            error = UsableError(path, missing);
         }
 
         ClimbPath built = error == null ? path : null;
@@ -234,6 +216,67 @@ internal sealed class ClimbPath
         }
 
         return built;
+    }
+
+    /// <summary>Expected outcome: column <paramref name="column" /> of every sample row.</summary>
+    private static float[] Column(List<float[]> rows, int column)
+    {
+        float[] values = new float[rows.Count];
+        for (int i = 0; i < rows.Count; i++)
+        {
+            values[i] = rows[i][column];
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ClimbPath.Column: returns {values.Length} values of column {column}");
+        }
+
+        return values;
+    }
+
+    /// <summary>Expected outcome: why the sample times do not rise strictly, or null when they do.</summary>
+    private static string TimeOrderError(float[] time)
+    {
+        string error = null;
+        for (int i = 1; i < time.Length && error == null; i++)
+        {
+            if (time[i] <= time[i - 1])
+            {
+                error = $"sample {i} time {time[i]:0.###}s is not after {time[i - 1]:0.###}s";
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ClimbPath.TimeOrderError: returns {error ?? "<none>"} - {time.Length} samples");
+        }
+
+        return error;
+    }
+
+    /// <summary>
+    ///     Expected outcome: why a built path cannot drive a climb (too little travel, missing clip facts), or null.
+    /// </summary>
+    private static string UsableError(ClimbPath path, string missing)
+    {
+        string error = null;
+        if (path.ClipRise < MinTravel || path.ClipForward < MinTravel)
+        {
+            error = $"travel too small: rise {path.ClipRise:0.###}m, forward {path.ClipForward:0.###}m";
+        }
+        else if (missing.Length > 0)
+        {
+            error = $"clip facts missing: {missing}";
+        }
+
+        // the path is usable: error stays null
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ClimbPath.UsableError: returns {error ?? "<none>"}");
+        }
+
+        return error;
     }
 
     private void Sample(float t, out float up, out float forward)
@@ -270,26 +313,9 @@ internal sealed class ClimbPath
             error = "no \"samples\" array";
         }
 
-        int pos = start + "\"samples\":[".Length;
-        while (error == null && pos < json.Length && json[pos] == '[')
+        if (error == null)
         {
-            int end = json.IndexOf(']', pos);
-            if (end < 0)
-            {
-                break;
-            }
-
-            float[] row = ReadRow(json.Substring(pos + 1, end - pos - 1), rows.Count, ref error);
-            if (row != null)
-            {
-                rows.Add(row);
-            }
-
-            pos = end + 1;
-            if (pos < json.Length && json[pos] == ',')
-            {
-                pos++;
-            }
+            ReadRows(json, start + "\"samples\":[".Length, rows, ref error);
         }
 
         if (error == null && rows.Count < 2)
@@ -306,6 +332,40 @@ internal sealed class ClimbPath
         }
 
         return result;
+    }
+
+    /// <summary>Adds every "[t,x,y,z]" row from <paramref name="pos" /> on to <paramref name="rows" />.</summary>
+    private static void ReadRows(string json, int pos, List<float[]> rows, ref string error)
+    {
+        int end = 0;
+        while (error == null && end >= 0 && pos < json.Length && json[pos] == '[')
+        {
+            end = json.IndexOf(']', pos);
+            float[] row = end < 0 ? null : ReadRow(json.Substring(pos + 1, end - pos - 1), rows.Count, ref error);
+            if (row != null)
+            {
+                rows.Add(row);
+            }
+
+            pos = SkipComma(json, end + 1);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ClimbPath.ReadRows: read {rows.Count} rows, error={error ?? "<none>"}");
+        }
+    }
+
+    /// <summary>Expected outcome: <paramref name="pos" />, past a comma when one stands there.</summary>
+    private static int SkipComma(string json, int pos)
+    {
+        int next = pos > 0 && pos < json.Length && json[pos] == ',' ? pos + 1 : pos;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("ClimbPath.SkipComma", RuleLog.DetailSeconds, $"ClimbPath.SkipComma: returns {next}");
+        }
+
+        return next;
     }
 
     private static float[] ReadRow(string text, int index, ref string error)
