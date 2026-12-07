@@ -1,15 +1,22 @@
 using GrabAndClimbIt.Core;
+
 namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
 
 /// <summary>
-/// What the physics probe found in front of the player at a jump press. Pure data (no Unity types) so <see cref="LedgeRules"/> stays unit-testable.
-/// Heights are measured from the player's feet, distances along the probe direction, all in metres.
+///     What the physics probe found in front of the player at a jump press. Pure data (no Unity types) so
+///     <see cref="LedgeRules" /> stays unit-testable.
+///     Heights are measured from the player's feet, distances along the probe direction, all in metres.
 /// </summary>
 internal readonly struct LedgeShape
 {
     internal LedgeShape(bool wallHit, float wallDistance, float topHeight, float topNormalY, bool headroomFree)
     {
-        if (RuleLog.IsOn()) RuleLog.Every("LedgeShape.LedgeShape", 2d, $"LedgeShape.LedgeShape(wallHit={wallHit}, wallDistance={wallDistance}, topHeight={topHeight}, topNormalY={topNormalY}, headroomFree={headroomFree})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("LedgeShape.LedgeShape", 2d,
+                $"LedgeShape.LedgeShape(wallHit={wallHit}, wallDistance={wallDistance}, topHeight={topHeight}, topNormalY={topNormalY}, headroomFree={headroomFree})");
+        }
+
         WallHit = wallHit;
         WallDistance = wallDistance;
         TopHeight = topHeight;
@@ -23,7 +30,10 @@ internal readonly struct LedgeShape
     /// <summary>Horizontal distance from the player to that surface (m).</summary>
     internal float WallDistance { get; }
 
-    /// <summary>Height of the walkable top above the feet (m); <see cref="float.PositiveInfinity"/> when the surface continues above the reach.</summary>
+    /// <summary>
+    ///     Height of the walkable top above the feet (m); <see cref="float.PositiveInfinity" /> when the surface
+    ///     continues above the reach.
+    /// </summary>
     internal float TopHeight { get; }
 
     /// <summary>Up component of the top's surface normal (1 = flat, 0 = vertical).</summary>
@@ -32,6 +42,9 @@ internal readonly struct LedgeShape
     /// <summary>A standing player fits on the top (nothing solid in the capsule above it).</summary>
     internal bool HeadroomFree { get; }
 
-    public override string ToString() =>
-        $"wall={WallHit}, wallDist={WallDistance:0.00}m, top={TopHeight:0.00}m, topNormalY={TopNormalY:0.00}, headroom={HeadroomFree}";
+    public override string ToString()
+    {
+        return
+            $"wall={WallHit}, wallDist={WallDistance:0.00}m, top={TopHeight:0.00}m, topNormalY={TopNormalY:0.00}, headroom={HeadroomFree}";
+    }
 }

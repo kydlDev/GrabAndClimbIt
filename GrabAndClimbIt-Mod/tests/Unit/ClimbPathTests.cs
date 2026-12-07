@@ -3,18 +3,24 @@ using GrabAndClimbIt.Features.LedgeClimb.Domain;
 
 namespace GrabAndClimbIt.Tests.Unit;
 
-/// <summary><see cref="ClimbPath"/>: parsing GrabClimbPath.json and fitting the clip's root travel to a real ledge (D-013, D-015).</summary>
+/// <summary>
+///     <see cref="ClimbPath" />: parsing GrabClimbPath.json and fitting the clip's root travel to a real ledge
+///     (D-013, D-015).
+/// </summary>
 public class ClimbPathTests
 {
     // 5 samples over 2 s: the clip root rises 2 m and moves 1 m toward the wall. Clip facts: feet 0.3 m above the root at both ends,
     // ledge 2.2 m and wall 0.4 m from the start root, palms on the ledge from 0.5 s to 1.5 s.
-    private const string Facts = "\"footLiftStart\":0.3,\"footLiftEnd\":0.3,\"ledgeHeight\":2.2,\"wallDistance\":0.4,\"gripStart\":0.5,\"gripEnd\":1.5,";
-    private const string Simple = "{\"clip\":\"GrabClimb\",\"fps\":2," + Facts + "\"samples\":[[0,0,0,0],[0.5,0,0.1,0.05],[1,0,0.6,0.1],[1.5,0,1.2,0.3],[2,0,2,1]]}";
+    private const string Facts =
+        "\"footLiftStart\":0.3,\"footLiftEnd\":0.3,\"ledgeHeight\":2.2,\"wallDistance\":0.4,\"gripStart\":0.5,\"gripEnd\":1.5,";
+
+    private const string Simple = "{\"clip\":\"GrabClimb\",\"fps\":2," + Facts +
+                                  "\"samples\":[[0,0,0,0],[0.5,0,0.1,0.05],[1,0,0.6,0.1],[1.5,0,1.2,0.3],[2,0,2,1]]}";
 
     [Test]
     public void Parse_ValidJson_ReadsSamplesAndFacts()
     {
-        ClimbPath path = ClimbPath.Parse(Simple, out string error);
+        var path = ClimbPath.Parse(Simple, out string error);
 
         Assert.Multiple(() =>
         {
@@ -34,7 +40,7 @@ public class ClimbPathTests
     [Test]
     public void OffsetAt_StartWithTheClipFadedOut_StaysWhereThePlayerStands()
     {
-        ClimbOffset o = Fitted().OffsetAt(0f, rise: 1.5f, wallDistance: 0.6f, standDistance: 0.9f, clipWeight: 0f);
+        ClimbOffset o = Fitted().OffsetAt(0f, 1.5f, 0.6f, 0.9f, 0f);
 
         Assert.Multiple(() =>
         {
@@ -46,9 +52,10 @@ public class ClimbPathTests
     [Test]
     public void OffsetAt_StartWithTheClipFull_LowersTheRootByTheFootLift()
     {
-        ClimbOffset o = Fitted().OffsetAt(0f, 1.5f, 0.6f, 0.9f, clipWeight: 1f);
+        ClimbOffset o = Fitted().OffsetAt(0f, 1.5f, 0.6f, 0.9f, 1f);
 
-        Assert.That(o.Up, Is.EqualTo(-0.3f).Within(1e-5f), "the pose lifts the feet 0.3 m: the root goes down so they stay on the ground");
+        Assert.That(o.Up, Is.EqualTo(-0.3f).Within(1e-5f),
+            "the pose lifts the feet 0.3 m: the root goes down so they stay on the ground");
     }
 
     [TestCase(1.5f, Description = "lower ledge than the clip's")]
@@ -56,12 +63,14 @@ public class ClimbPathTests
     [TestCase(2.6f, Description = "higher ledge than the clip's")]
     public void OffsetAt_DuringTheGrip_KeepsTheClipsDistanceToTheLedge(float rise)
     {
-        ClimbOffset o = Fitted().OffsetAt(1f, rise, wallDistance: 0.7f, standDistance: 1f, clipWeight: 1f);
+        ClimbOffset o = Fitted().OffsetAt(1f, rise, 0.7f, 1f, 1f);
 
         Assert.Multiple(() =>
         {
-            Assert.That(o.Up, Is.EqualTo(0.6f + (rise - 2.2f)).Within(1e-5f), "clip root up at 1 s + (ledge - clip ledge)");
-            Assert.That(o.Forward, Is.EqualTo(0.1f + (0.7f - 0.4f)).Within(1e-5f), "clip root forward at 1 s + (wall - clip wall)");
+            Assert.That(o.Up, Is.EqualTo(0.6f + (rise - 2.2f)).Within(1e-5f),
+                "clip root up at 1 s + (ledge - clip ledge)");
+            Assert.That(o.Forward, Is.EqualTo(0.1f + (0.7f - 0.4f)).Within(1e-5f),
+                "clip root forward at 1 s + (wall - clip wall)");
         });
     }
 
@@ -69,9 +78,10 @@ public class ClimbPathTests
     public void OffsetAt_LowLedge_NeverSinksTheFeetIntoTheGround()
     {
         // ledge 1.0 m vs the clip's 2.2 m: keeping the clip's hang would put the root at 0.6 + (1.0 - 2.2) = -0.6 m
-        ClimbOffset o = Fitted().OffsetAt(1f, rise: 1.0f, wallDistance: 0.4f, standDistance: 0.75f, clipWeight: 1f);
+        ClimbOffset o = Fitted().OffsetAt(1f, 1.0f, 0.4f, 0.75f, 1f);
 
-        Assert.That(o.Up, Is.EqualTo(-0.3f).Within(1e-5f), "floor: root at -weight * foot lift, so the lifted feet stay on the ground");
+        Assert.That(o.Up, Is.EqualTo(-0.3f).Within(1e-5f),
+            "floor: root at -weight * foot lift, so the lifted feet stay on the ground");
     }
 
     [TestCase(1.0f, 0.75f)]
@@ -79,7 +89,7 @@ public class ClimbPathTests
     [TestCase(2.2f, 0.75f)]
     public void OffsetAt_EndWithTheClipFadedOut_StandsOnTheTop(float rise, float stand)
     {
-        ClimbOffset o = Fitted().OffsetAt(2f, rise, wallDistance: 0.5f, standDistance: stand, clipWeight: 0f);
+        ClimbOffset o = Fitted().OffsetAt(2f, rise, 0.5f, stand, 0f);
 
         Assert.Multiple(() =>
         {
@@ -91,9 +101,10 @@ public class ClimbPathTests
     [Test]
     public void OffsetAt_EndWithTheClipFull_LowersTheRootByTheFootLift()
     {
-        ClimbOffset o = Fitted().OffsetAt(2f, 1.5f, 0.5f, 0.9f, clipWeight: 1f);
+        ClimbOffset o = Fitted().OffsetAt(2f, 1.5f, 0.5f, 0.9f, 1f);
 
-        Assert.That(o.Up, Is.EqualTo(1.5f - 0.3f).Within(1e-5f), "the pose lifts the feet 0.3 m above the root: the root sits that much below the top");
+        Assert.That(o.Up, Is.EqualTo(1.5f - 0.3f).Within(1e-5f),
+            "the pose lifts the feet 0.3 m above the root: the root sits that much below the top");
     }
 
     [TestCase(-1f, 0f)]
@@ -109,10 +120,11 @@ public class ClimbPathTests
     [TestCase("{\"samples\":[[0,0,0,0],[1,0,1]]}", "sample 1 has 3 values, expected 4 (t, x, y, z)")]
     [TestCase("{\"samples\":[[0,0,0,0],[1,0,x,1]]}", "sample 1 cell 2 is not a number: 'x'")]
     [TestCase("{" + Facts + "\"samples\":[[0,0,0,0],[1,0,0.001,1]]}", "travel too small: rise 0.001m, forward 1m")]
-    [TestCase("{\"footLiftStart\":0.3,\"samples\":[[0,0,0,0],[1,0,1,1]]}", "clip facts missing: footLiftEnd, ledgeHeight, wallDistance, gripStart, gripEnd")]
+    [TestCase("{\"footLiftStart\":0.3,\"samples\":[[0,0,0,0],[1,0,1,1]]}",
+        "clip facts missing: footLiftEnd, ledgeHeight, wallDistance, gripStart, gripEnd")]
     public void Parse_BadJson_ReturnsNullWithReason(string json, string expected)
     {
-        ClimbPath path = ClimbPath.Parse(json, out string error);
+        var path = ClimbPath.Parse(json, out string error);
 
         Assert.Multiple(() =>
         {
@@ -128,7 +140,7 @@ public class ClimbPathTests
     {
         // different lifts at the two ends, so the fade compensation shows which one is used (the climb fades in at the start, out at the end)
         string json = Simple.Replace("\"footLiftEnd\":0.3", "\"footLiftEnd\":0.5");
-        ClimbPath path = ClimbPath.Parse(json, out _);
+        var path = ClimbPath.Parse(json, out _);
 
         float faded = path.OffsetAt(time, 2.2f, 0.4f, 0.75f, 0f).Up;
         float full = path.OffsetAt(time, 2.2f, 0.4f, 0.75f, 1f).Up;
@@ -197,25 +209,31 @@ public class ClimbPathTests
     [Test]
     public void Parse_ShippedPath_HasTheClipsShapeAndFacts()
     {
-        string file = System.IO.Path.Combine(TestContext.CurrentContext.TestDirectory, "..", "..", "..", "..", "..", "..",
+        string file = Path.Combine(TestContext.CurrentContext.TestDirectory, "..", "..", "..", "..", "..", "..",
             "GrabAndClimbIt-Unity", "Assets", "GrabAndClimbIt", "Animations", "GrabClimbPath.json");
         Assume.That(File.Exists(file), $"shipped path not found at {file}");
 
-        ClimbPath path = ClimbPath.Parse(File.ReadAllText(file), out string error);
+        var path = ClimbPath.Parse(File.ReadAllText(file), out string error);
 
         Assert.Multiple(() =>
         {
             Assert.That(error, Is.Null);
-            Assert.That(path.Length, Is.EqualTo(59f / 30f).Within(0.01f), "59 frames at 30 fps (stand-up stretched after TestLab climb2)");
+            Assert.That(path.Length, Is.EqualTo(59f / 30f).Within(0.01f),
+                "59 frames at 30 fps (stand-up stretched after TestLab climb2)");
             Assert.That(path.ClipRise, Is.InRange(1.4f, 1.9f));
             Assert.That(path.ClipForward, Is.InRange(0.3f, 0.8f));
-            Assert.That(path.Facts.LedgeHeight, Is.EqualTo(2.0f).Within(0.05f), "clip authored for a 2.0 m ledge (Blender LEDGE_TOP_M)");
+            Assert.That(path.Facts.LedgeHeight, Is.EqualTo(2.0f).Within(0.05f),
+                "clip authored for a 2.0 m ledge (Blender LEDGE_TOP_M)");
             Assert.That(path.Facts.WallDistance, Is.EqualTo(0.3f).Within(0.05f), "Blender LEDGE_FACE_Y = -0.30");
             Assert.That(path.Facts.FootLiftStart, Is.InRange(0.2f, 0.5f), "the clip starts mid-jump");
-            Assert.That(path.Facts.GripStart, Is.EqualTo(GripWindow.GrabClimb.Start).Within(1e-4f), "same grip window as the palm IK");
+            Assert.That(path.Facts.GripStart, Is.EqualTo(GripWindow.GrabClimb.Start).Within(1e-4f),
+                "same grip window as the palm IK");
             Assert.That(path.Facts.GripEnd, Is.EqualTo(GripWindow.GrabClimb.End).Within(1e-4f));
         });
     }
 
-    private static ClimbPath Fitted() => ClimbPath.Parse(Simple, out _);
+    private static ClimbPath Fitted()
+    {
+        return ClimbPath.Parse(Simple, out _);
+    }
 }

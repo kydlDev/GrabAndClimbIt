@@ -5,14 +5,22 @@ using GrabAndClimbIt.Core;
 namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
 
 /// <summary>
-/// The clip facts the Unity extractor measures on the clip played in place and writes next to the samples in GrabClimbPath.json (D-015):
-/// foot lift at the first / last frame, the ledge height and wall distance the gripping wrists define, and the grip window. Pure.
+///     The clip facts the Unity extractor measures on the clip played in place and writes next to the samples in
+///     GrabClimbPath.json (D-015):
+///     foot lift at the first / last frame, the ledge height and wall distance the gripping wrists define, and the grip
+///     window. Pure.
 /// </summary>
 internal readonly struct ClimbPathFacts
 {
-    internal ClimbPathFacts(float footLiftStart, float footLiftEnd, float ledgeHeight, float wallDistance, float gripStart, float gripEnd)
+    internal ClimbPathFacts(float footLiftStart, float footLiftEnd, float ledgeHeight, float wallDistance,
+        float gripStart, float gripEnd)
     {
-        if (RuleLog.IsOn()) RuleLog.Every("ClimbPathFacts.ClimbPathFacts", 2d, $"ClimbPathFacts.ClimbPathFacts(footLiftStart={footLiftStart}, footLiftEnd={footLiftEnd}, ledgeHeight={ledgeHeight}, wallDistance={wallDistance}, gripStart={gripStart}, gripEnd={gripEnd})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("ClimbPathFacts.ClimbPathFacts", 2d,
+                $"ClimbPathFacts.ClimbPathFacts(footLiftStart={footLiftStart}, footLiftEnd={footLiftEnd}, ledgeHeight={ledgeHeight}, wallDistance={wallDistance}, gripStart={gripStart}, gripEnd={gripEnd})");
+        }
+
         FootLiftStart = footLiftStart;
         FootLiftEnd = footLiftEnd;
         LedgeHeight = ledgeHeight;
@@ -34,12 +42,18 @@ internal readonly struct ClimbPathFacts
     internal float GripEnd { get; }
 
     /// <summary>
-    /// Reads the facts from the JSON. A missing number keeps the path usable: no foot lift, no grip window (the whole clip is "approach"),
-    /// ledge and wall 0. Expected outcome: the facts, with each missing key named in <paramref name="missing"/> (empty when all were found).
+    ///     Reads the facts from the JSON. A missing number keeps the path usable: no foot lift, no grip window (the whole clip
+    ///     is "approach"),
+    ///     ledge and wall 0. Expected outcome: the facts, with each missing key named in <paramref name="missing" /> (empty
+    ///     when all were found).
     /// </summary>
     internal static ClimbPathFacts Read(string json, out string missing)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"ClimbPathFacts.Read(json={(json == null ? "<none>" : json.Length + " chars")})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ClimbPathFacts.Read(json={(json == null ? "<none>" : json.Length + " chars")})");
+        }
+
         missing = string.Empty;
         var facts = new ClimbPathFacts(
             Number(json, "footLiftStart", ref missing),
@@ -48,28 +62,50 @@ internal readonly struct ClimbPathFacts
             Number(json, "wallDistance", ref missing),
             Number(json, "gripStart", ref missing),
             Number(json, "gripEnd", ref missing));
-        if (RuleLog.IsOn()) RuleLog.Verbose($"ClimbPathFacts.Read: returns [{facts}], missing=[{missing}]");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ClimbPathFacts.Read: returns [{facts}], missing=[{missing}]");
+        }
+
         return facts;
     }
 
-    public override string ToString() =>
-        $"footLift={FootLiftStart:0.000}/{FootLiftEnd:0.000}m, ledge={LedgeHeight:0.000}m, wall={WallDistance:0.000}m, grip={GripStart:0.000}..{GripEnd:0.000}s";
+    public override string ToString()
+    {
+        return
+            $"footLift={FootLiftStart:0.000}/{FootLiftEnd:0.000}m, ledge={LedgeHeight:0.000}m, wall={WallDistance:0.000}m, grip={GripStart:0.000}..{GripEnd:0.000}s";
+    }
 
     private static float Number(string json, string key, ref string missing)
     {
-        if (RuleLog.IsOn()) RuleLog.Every("ClimbPathFacts.Number", 2d, $"ClimbPathFacts.Number(json={(json == null ? "<none>" : json.Length + " chars")}, key={key}, missing={missing})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("ClimbPathFacts.Number", 2d,
+                $"ClimbPathFacts.Number(json={(json == null ? "<none>" : json.Length + " chars")}, key={key}, missing={missing})");
+        }
+
         string marker = $"\"{key}\":";
         int at = json?.IndexOf(marker, StringComparison.Ordinal) ?? -1;
         int start = at + marker.Length;
         int end = start;
-        while (at >= 0 && end < json.Length && json[end] != ',' && json[end] != '}') end++;
+        while (at >= 0 && end < json.Length && json[end] != ',' && json[end] != '}')
+        {
+            end++;
+        }
+
         float value = 0f;
-        bool found = at >= 0 && float.TryParse(json.Substring(start, end - start), NumberStyles.Float, CultureInfo.InvariantCulture, out value);
+        bool found = at >= 0 && float.TryParse(json.Substring(start, end - start), NumberStyles.Float,
+            CultureInfo.InvariantCulture, out value);
         if (!found)
         {
             missing = missing.Length == 0 ? key : $"{missing}, {key}";
         }
-        if (RuleLog.IsOn()) RuleLog.Verbose($"ClimbPathFacts.Number: returns {value:0.####} - key={key}, found={found}");
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ClimbPathFacts.Number: returns {value:0.####} - key={key}, found={found}");
+        }
+
         return value;
     }
 }
