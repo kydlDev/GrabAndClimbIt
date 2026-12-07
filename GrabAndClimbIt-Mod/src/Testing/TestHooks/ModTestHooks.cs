@@ -196,8 +196,8 @@ internal static class ModTestHooks
         }
 
         s_wall = null;
+#pragma warning disable S4055 // D-030: log and TestLab hook text, not player text
         ModLog.Info("ModTestHooks: test wall removed");
-#pragma warning disable S4055 // D-030: a TestLab hook result, not player text
         return "removed";
 #pragma warning restore S4055
     }

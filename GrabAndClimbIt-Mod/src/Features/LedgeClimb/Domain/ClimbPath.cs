@@ -40,6 +40,10 @@ namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
 /// </summary>
 internal sealed class ClimbPath
 {
+    // The key of the samples array in the clip's path JSON, and the fewest samples a path needs.
+    private const string SamplesKey = "\"samples\":[";
+    private const int MinSamples = 2;
+
     private const float MinTravel = 0.01f;
 
     // Columns of one GrabClimbPath.json sample: (t, x, y, z) - time, sideways, up, toward the wall.
@@ -303,38 +307,49 @@ internal sealed class ClimbPath
 
     private static List<float[]> ReadSamples(string json, out string error)
     {
-        if (RuleLog.IsOn())
-        {
-            RuleLog.Verbose($"ClimbPath.ReadSamples(json={(json == null ? "<none>" : json.Length + " chars")})");
-        }
-
-        error = null;
-        int start = json?.IndexOf("\"samples\":[", StringComparison.Ordinal) ?? -1;
+        int start = SamplesStart(json);
         var rows = new List<float[]>();
-        if (start < 0)
-        {
-            error = "no \"samples\" array";
-        }
-
+        error = start < 0 ? "no \"samples\" array" : null;
         if (error == null)
         {
-            ReadRows(json, start + "\"samples\":[".Length, rows, ref error);
+            ReadRows(json, start + SamplesKey.Length, rows, ref error);
         }
 
-        if (error == null && rows.Count < 2)
-        {
-            error = $"{rows.Count} sample(s), expected at least 2";
-        }
-
+        error = error ?? TooFewError(rows.Count);
         List<float[]> result = error == null ? rows : null;
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose(
-                $"ClimbPath.ReadSamples: returns {(result == null ? "<none>" : result.Count + " rows")}, " +
-                $"error={error ?? "<none>"}");
+            RuleLog.Verbose($"ClimbPath.ReadSamples: {rows.Count} rows read, returns them={result != null}, " +
+                            $"error={error ?? "<none>"}");
         }
 
         return result;
+    }
+
+    /// <summary>
+    ///     Expected outcome: where the samples array starts in <paramref name="json" />, -1 when it has none.
+    /// </summary>
+    private static int SamplesStart(string json)
+    {
+        int start = json == null ? -1 : json.IndexOf(SamplesKey, StringComparison.Ordinal);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ClimbPath.SamplesStart: returns {start} - json of {json?.Length ?? 0} chars");
+        }
+
+        return start;
+    }
+
+    /// <summary>Expected outcome: why <paramref name="count" /> samples cannot make a path, or null.</summary>
+    private static string TooFewError(int count)
+    {
+        string error = count < MinSamples ? $"{count} sample(s), expected at least {MinSamples}" : null;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ClimbPath.TooFewError: returns {error ?? "<none>"}");
+        }
+
+        return error;
     }
 
     /// <summary>Adds every "[t,x,y,z]" row from <paramref name="pos" /> on to <paramref name="rows" />.</summary>

@@ -25,7 +25,7 @@ namespace GrabAndClimbIt.Bootstrap;
 // mod needs a newer KydlCore.
 [BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.0")]
 // Network compatibility (exact version on every player) comes from KydlCore's ServerSync, see ModSync.cs.
-public class Plugin : BaseUnityPlugin, IDisposable
+public sealed class Plugin : BaseUnityPlugin, IDisposable
 {
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG
     // heading (tests check it).

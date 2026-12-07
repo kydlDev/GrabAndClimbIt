@@ -101,8 +101,8 @@ internal static class ClimbInputHooks
     private static string ClearDecision()
     {
         LedgeClimbFeature.ResetLastDecision();
+#pragma warning disable S4055 // D-030: log and TestLab hook text, not player text
         ModLog.Info("ClimbInputHooks: last decision cleared");
-#pragma warning disable S4055 // D-030: a TestLab hook result, not player text
         return "cleared";
 #pragma warning restore S4055
     }
@@ -134,8 +134,8 @@ internal static class ClimbInputHooks
         Vector3 top = LedgeClimbFeature.LastTop;
         if (top == Vector3.zero)
         {
+#pragma warning disable S4055 // D-030: log and TestLab hook text, not player text
             ModLog.Info("ClimbInputHooks: last top check - no top");
-#pragma warning disable S4055 // D-030: a TestLab hook result, not player text
             return "no top";
 #pragma warning restore S4055
         }
