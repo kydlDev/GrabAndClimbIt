@@ -7,22 +7,25 @@ using KydlCore.Core;
 namespace GrabAndClimbIt.Benchmarks;
 
 /// <summary>
-/// Coverage-suite benchmarks (skill microbenchmarking, use case 1) of the ledge climb's game-free hot paths: <see cref="ClimbPath.OffsetAt"/> runs
-/// every frame of a climb, <see cref="LedgeRules.Decide"/> at every jump press. Comparison axis: builds before / after (rule 38: no allocation,
-/// microseconds at most). The path has the shipped clip's shape (60 samples at 30 fps, the 59-frame clip since 2026-12-06); inputs are fields set in GlobalSetup.
+///     Coverage-suite benchmarks (skill microbenchmarking, use case 1) of the ledge climb's game-free hot paths:
+///     <see cref="ClimbPath.OffsetAt" /> runs
+///     every frame of a climb, <see cref="LedgeRules.Decide" /> at every jump press. Comparison axis: builds before /
+///     after (rule 38: no allocation,
+///     microseconds at most). The path has the shipped clip's shape (60 samples at 30 fps, the 59-frame clip since
+///     2026-12-06); inputs are fields set in GlobalSetup.
 /// </summary>
 [MemoryDiagnoser]
 public class LedgeClimbBenchmarks
 {
     private const int Samples = 60;
-    private ClimbPath _path;
-    private float _time;
-    private float _rise;
-    private float _wallDistance;
-    private float _standDistance;
-    private LedgeShape _shape;
     private ClimberState _climber;
     private LedgeLimits _limits;
+    private ClimbPath _path;
+    private float _rise;
+    private LedgeShape _shape;
+    private float _standDistance;
+    private float _time;
+    private float _wallDistance;
 
     /// <summary>Where in the clip the frame is (0 = start, 1 = end): early and late samples exercise the segment search.</summary>
     [Params(0.1f, 0.9f)]
@@ -39,7 +42,9 @@ public class LedgeClimbBenchmarks
             json.Append(i == 0 ? string.Empty : ",");
             json.Append(string.Format(CultureInfo.InvariantCulture, "[{0},0,{1},{2}]", t, 1.63f * k * k, 0.52f * k));
         }
-        json.Append("],\"footLiftStart\":0.36,\"footLiftEnd\":0.38,\"ledgeHeight\":2.0,\"wallDistance\":0.3,\"gripStart\":0.1667,\"gripEnd\":1.2667}");
+
+        json.Append(
+            "],\"footLiftStart\":0.36,\"footLiftEnd\":0.38,\"ledgeHeight\":2.0,\"wallDistance\":0.3,\"gripStart\":0.1667,\"gripEnd\":1.2667}");
         _path = ClimbPath.Parse(json.ToString(), out _);
         _time = _path.Length * Progress;
         _rise = 1.8f;
@@ -51,8 +56,14 @@ public class LedgeClimbBenchmarks
     }
 
     [Benchmark]
-    public float OffsetAt() => _path.OffsetAt(_time, _rise, _wallDistance, _standDistance, 1f).Up;
+    public float OffsetAt()
+    {
+        return _path.OffsetAt(_time, _rise, _wallDistance, _standDistance, 1f).Up;
+    }
 
     [Benchmark]
-    public OperationResponse<float> Decide() => LedgeRules.Decide(_shape, _climber, _limits);
+    public OperationResponse<float> Decide()
+    {
+        return LedgeRules.Decide(_shape, _climber, _limits);
+    }
 }

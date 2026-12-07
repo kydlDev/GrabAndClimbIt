@@ -3,18 +3,27 @@ using KydlCore.Core;
 
 namespace GrabAndClimbIt.Tests.Unit;
 
-/// <summary>Every branch of <see cref="LedgeRules"/>, in priority order (D-004, D-006, D-008, D-018: 1.8..3.8 m, jump reach / hand reach).</summary>
+/// <summary>
+///     Every branch of <see cref="LedgeRules" />, in priority order (D-004, D-006, D-008, D-018: 1.8..3.8 m, jump
+///     reach / hand reach).
+/// </summary>
 public class LedgeRulesTests
 {
-    private static readonly LedgeLimits Limits = new LedgeLimits(minHeight: 1.8f, maxHeight: 3.8f, maxGroundReach: 3.0f, maxAirReach: 2.5f,
-        minAirReach: 1.2f, maxWallDistance: 0.8f, minTopNormalY: 0.7f, minForwardInput: 0.5f);
-    private static readonly LedgeShape GoodLedge = new LedgeShape(wallHit: true, wallDistance: 0.4f, topHeight: 2.4f, topNormalY: 1f, headroomFree: true);
-    private static readonly ClimberState Ready = new ClimberState(onGround: true, encumbered: false, busy: false, forwardInput: 1f);
+    private static readonly LedgeLimits Limits = new(1.8f, 3.8f, 3.0f, 2.5f,
+        1.2f, 0.8f, 0.7f, 0.5f);
 
-    private static ClimberState InTheAir(float aboveGround, bool touching = false) =>
-        new ClimberState(onGround: touching, encumbered: false, busy: false, forwardInput: 1f, heightAboveGround: aboveGround);
+    private static readonly LedgeShape GoodLedge = new(true, 0.4f, 2.4f, 1f, true);
+    private static readonly ClimberState Ready = new(true, false, false, 1f);
 
-    private static LedgeShape Top(float aboveFeet) => new LedgeShape(true, 0.4f, aboveFeet, 1f, true);
+    private static ClimberState InTheAir(float aboveGround, bool touching = false)
+    {
+        return new ClimberState(touching, false, false, 1f, aboveGround);
+    }
+
+    private static LedgeShape Top(float aboveFeet)
+    {
+        return new LedgeShape(true, 0.4f, aboveFeet, 1f, true);
+    }
 
     [Test]
     public void Decide_GoodLedge_AcceptsWithTopHeight()
@@ -39,9 +48,9 @@ public class LedgeRulesTests
     [Test]
     public void Decide_Busy_RejectsBeforeEverythingElse()
     {
-        var climber = new ClimberState(onGround: false, encumbered: true, busy: true, forwardInput: 0f);
+        var climber = new ClimberState(false, true, true, 0f);
 
-        Assert.That(LedgeRules.Decide(default(LedgeShape), climber, Limits).Reason, Is.EqualTo(LedgeRules.Busy));
+        Assert.That(LedgeRules.Decide(default, climber, Limits).Reason, Is.EqualTo(LedgeRules.Busy));
     }
 
     [TestCase(0f)]
@@ -56,7 +65,7 @@ public class LedgeRulesTests
     [Test]
     public void Decide_Encumbered_Rejects()
     {
-        var climber = new ClimberState(onGround: true, encumbered: true, busy: false, forwardInput: 1f);
+        var climber = new ClimberState(true, true, false, 1f);
 
         Assert.That(LedgeRules.Decide(GoodLedge, climber, Limits).Reason, Is.EqualTo(LedgeRules.Encumbered));
     }
@@ -93,20 +102,22 @@ public class LedgeRulesTests
     [Test]
     public void Decide_FromTheGround_WallGoesOnAboveTheProbe_AsksForAJumpAtTheWall()
     {
-        Assert.That(LedgeRules.Decide(Top(float.PositiveInfinity), Ready, Limits).Reason, Is.EqualTo(LedgeRules.AboveJumpReach));
+        Assert.That(LedgeRules.Decide(Top(float.PositiveInfinity), Ready, Limits).Reason,
+            Is.EqualTo(LedgeRules.AboveJumpReach));
     }
 
     [Test]
     public void Decide_InTheAir_WallGoesOnAboveTheProbe_IsAboveTheHands()
     {
-        Assert.That(LedgeRules.Decide(Top(float.PositiveInfinity), InTheAir(1.0f), Limits).Reason, Is.EqualTo(LedgeRules.AboveHandReach));
+        Assert.That(LedgeRules.Decide(Top(float.PositiveInfinity), InTheAir(1.0f), Limits).Reason,
+            Is.EqualTo(LedgeRules.AboveHandReach));
     }
 
     [Test]
     public void Decide_FromTheGround_TopFoundAbove38m_Rejects()
     {
         // a top the probe did find (within a jump's reach from a step) that is still higher than 3.8 m above the ground below
-        Assert.That(LedgeRules.Decide(Top(2.0f), InTheAir(1.9f, touching: true), Limits).Reason, Is.EqualTo(LedgeRules.TooHigh));
+        Assert.That(LedgeRules.Decide(Top(2.0f), InTheAir(1.9f, true), Limits).Reason, Is.EqualTo(LedgeRules.TooHigh));
     }
 
     [Test]
@@ -126,20 +137,23 @@ public class LedgeRulesTests
     [TestCase(1.0f, 1.2f, Description = "lowest top the hands grab in the air")]
     public void Decide_InTheAir_TopWithinTheHands_Accepts(float aboveGround, float top)
     {
-        Assert.That(LedgeRules.Decide(Top(top), InTheAir(aboveGround), Limits).Status, Is.EqualTo(ResponseStatus.Success));
+        Assert.That(LedgeRules.Decide(Top(top), InTheAir(aboveGround), Limits).Status,
+            Is.EqualTo(ResponseStatus.Success));
     }
 
     [Test]
     public void Decide_TouchingAWallInTheAir_UsesTheJumpReach()
     {
         // the game counts a mid-air touch of a steep object as ground (the wall-contact double jump): 2.6 m above the feet is within a jump
-        Assert.That(LedgeRules.Decide(Top(2.6f), InTheAir(1.0f, touching: true), Limits).Status, Is.EqualTo(ResponseStatus.Success));
+        Assert.That(LedgeRules.Decide(Top(2.6f), InTheAir(1.0f, true), Limits).Status,
+            Is.EqualTo(ResponseStatus.Success));
     }
 
     [Test]
     public void Decide_InTheAir_TopAboveTheHands_Rejects()
     {
-        Assert.That(LedgeRules.Decide(Top(2.51f), InTheAir(1.0f), Limits).Reason, Is.EqualTo(LedgeRules.AboveHandReach));
+        Assert.That(LedgeRules.Decide(Top(2.51f), InTheAir(1.0f), Limits).Reason,
+            Is.EqualTo(LedgeRules.AboveHandReach));
     }
 
     [Test]

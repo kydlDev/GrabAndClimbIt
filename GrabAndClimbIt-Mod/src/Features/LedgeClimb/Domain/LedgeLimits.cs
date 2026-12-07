@@ -1,17 +1,26 @@
 using GrabAndClimbIt.Core;
+
 namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
 
 /// <summary>
-/// The limits a ledge must meet (D-018, user 2026-12-07): its top 1.8..3.8 m above the ground; from the ground a press reaches what a normal jump
-/// reaches (~3.0 m above the feet), higher tops need a press in the air (the wall-contact double jump) with the edge within the hands' reach.
-/// Built from the Tunables in ModSettings at each probe.
+///     The limits a ledge must meet (D-018, user 2026-12-07): its top 1.8..3.8 m above the ground; from the ground a press
+///     reaches what a normal jump
+///     reaches (~3.0 m above the feet), higher tops need a press in the air (the wall-contact double jump) with the edge
+///     within the hands' reach.
+///     Built from the Tunables in ModSettings at each probe.
 /// </summary>
 internal readonly struct LedgeLimits
 {
-    internal LedgeLimits(float minHeight, float maxHeight, float maxGroundReach, float maxAirReach, float minAirReach, float maxWallDistance,
+    internal LedgeLimits(float minHeight, float maxHeight, float maxGroundReach, float maxAirReach, float minAirReach,
+        float maxWallDistance,
         float minTopNormalY, float minForwardInput)
     {
-        if (RuleLog.IsOn()) RuleLog.Every("LedgeLimits.LedgeLimits", 2d, $"LedgeLimits.LedgeLimits(minHeight={minHeight}, maxHeight={maxHeight}, maxGroundReach={maxGroundReach}, maxAirReach={maxAirReach}, minAirReach={minAirReach}, maxWallDistance={maxWallDistance}, minTopNormalY={minTopNormalY}, minForwardInput={minForwardInput})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("LedgeLimits.LedgeLimits", 2d,
+                $"LedgeLimits.LedgeLimits(minHeight={minHeight}, maxHeight={maxHeight}, maxGroundReach={maxGroundReach}, maxAirReach={maxAirReach}, minAirReach={minAirReach}, maxWallDistance={maxWallDistance}, minTopNormalY={minTopNormalY}, minForwardInput={minForwardInput})");
+        }
+
         MinHeight = minHeight;
         MaxHeight = maxHeight;
         MaxGroundReach = maxGroundReach;
@@ -46,6 +55,9 @@ internal readonly struct LedgeLimits
     /// <summary>Share of the movement input that must point forward (0..1).</summary>
     internal float MinForwardInput { get; }
 
-    public override string ToString() =>
-        $"height={MinHeight:0.00}..{MaxHeight:0.00}m, groundReach<={MaxGroundReach:0.00}m, airReach={MinAirReach:0.00}..{MaxAirReach:0.00}m, wallDist<={MaxWallDistance:0.00}m, topNormalY>={MinTopNormalY:0.00}, forward>={MinForwardInput:0.00}";
+    public override string ToString()
+    {
+        return
+            $"height={MinHeight:0.00}..{MaxHeight:0.00}m, groundReach<={MaxGroundReach:0.00}m, airReach={MinAirReach:0.00}..{MaxAirReach:0.00}m, wallDist<={MaxWallDistance:0.00}m, topNormalY>={MinTopNormalY:0.00}, forward>={MinForwardInput:0.00}";
+    }
 }

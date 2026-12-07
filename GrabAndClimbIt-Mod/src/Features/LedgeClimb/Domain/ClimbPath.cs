@@ -6,25 +6,40 @@ using GrabAndClimbIt.Core;
 namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
 
 /// <summary>
-/// The root travel of the GrabClimb clip plus the clip facts measured on it played in place (GrabClimbPath.json, written by the Unity editor;
-/// D-013, D-015). The clip body plays in place, so the mod moves the player root along this path, offset to fit the real ledge:
-/// <list type="bullet">
-/// <item>start: the in-place pose holds the feet <see cref="ClimbPathFacts.FootLiftStart"/> above the root (the clip starts mid-jump), so the
-/// root starts that much lower and the feet stand on the ground;</item>
-/// <item>grip: the body keeps the clip's height and distance to the ledge, so the palms meet the real edge on every ledge height;</item>
-/// <item>end: the feet land exactly on the top (the pose lifts them <see cref="ClimbPathFacts.FootLiftEnd"/>);</item>
-/// <item>while the clip fades in / out, the game's own pose (feet at the root) is mixed in: the root is raised by the faded share of the lift;</item>
-/// <item>floor: on a ledge lower than the clip's, keeping the clip's hang would sink the feet into the ground, so the root never goes below
-/// <c>-weight * FootLiftStart</c> (feet on the ground); the palm IK then reaches down to the edge (Unity check: a 1.0 m ledge sank them 0.57 m).</item>
-/// </list>
-/// Pure, unit-tested (tests/Unit/ClimbPathTests.cs).
+///     The root travel of the GrabClimb clip plus the clip facts measured on it played in place (GrabClimbPath.json,
+///     written by the Unity editor;
+///     D-013, D-015). The clip body plays in place, so the mod moves the player root along this path, offset to fit the
+///     real ledge:
+///     <list type="bullet">
+///         <item>
+///             start: the in-place pose holds the feet <see cref="ClimbPathFacts.FootLiftStart" /> above the root (the
+///             clip starts mid-jump), so the
+///             root starts that much lower and the feet stand on the ground;
+///         </item>
+///         <item>
+///             grip: the body keeps the clip's height and distance to the ledge, so the palms meet the real edge on
+///             every ledge height;
+///         </item>
+///         <item>end: the feet land exactly on the top (the pose lifts them <see cref="ClimbPathFacts.FootLiftEnd" />);</item>
+///         <item>
+///             while the clip fades in / out, the game's own pose (feet at the root) is mixed in: the root is raised by
+///             the faded share of the lift;
+///         </item>
+///         <item>
+///             floor: on a ledge lower than the clip's, keeping the clip's hang would sink the feet into the ground, so
+///             the root never goes below
+///             <c>-weight * FootLiftStart</c> (feet on the ground); the palm IK then reaches down to the edge (Unity
+///             check: a 1.0 m ledge sank them 0.57 m).
+///         </item>
+///     </list>
+///     Pure, unit-tested (tests/Unit/ClimbPathTests.cs).
 /// </summary>
 internal sealed class ClimbPath
 {
     private const float MinTravel = 0.01f;
+    private readonly float[] _forward;
     private readonly float[] _time;
     private readonly float[] _up;
-    private readonly float[] _forward;
 
     private ClimbPath(float[] time, float[] up, float[] forward, ClimbPathFacts facts)
     {
@@ -32,7 +47,10 @@ internal sealed class ClimbPath
         _up = up;
         _forward = forward;
         Facts = facts;
-        if (RuleLog.IsOn()) RuleLog.Verbose($"ClimbPath: built - samples={time.Length}, facts=[{facts}]");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ClimbPath: built - samples={time.Length}, facts=[{facts}]");
+        }
     }
 
     /// <summary>The clip facts (foot lift, ledge, wall, grip window).</summary>
@@ -50,52 +68,83 @@ internal sealed class ClimbPath
     internal int SampleCount => _time.Length;
 
     /// <summary>
-    /// How long the reach before the grip lasts (s, D-018): the clip's own reach (<see cref="ClimbPathFacts.GripStart"/>) plus
-    /// <paramref name="secondsPerMetre"/> for every metre the root must travel to bring the palms to this ledge (up from the start lift to the
-    /// grip height, and toward the wall), at most <paramref name="maxSeconds"/>. A ledge at the clip's own height and distance keeps the clip's
-    /// time; a higher one gets a longer, visible reach instead of a snap. Expected outcome: GripStart..max(GripStart, maxSeconds).
+    ///     How long the reach before the grip lasts (s, D-018): the clip's own reach (<see cref="ClimbPathFacts.GripStart" />)
+    ///     plus
+    ///     <paramref name="secondsPerMetre" /> for every metre the root must travel to bring the palms to this ledge (up from
+    ///     the start lift to the
+    ///     grip height, and toward the wall), at most <paramref name="maxSeconds" />. A ledge at the clip's own height and
+    ///     distance keeps the clip's
+    ///     time; a higher one gets a longer, visible reach instead of a snap. Expected outcome: GripStart..max(GripStart,
+    ///     maxSeconds).
     /// </summary>
     internal float ReachSeconds(float rise, float wallDistance, float secondsPerMetre, float maxSeconds)
     {
         ClimbPathFacts f = Facts;
         float up = rise - f.LedgeHeight + f.FootLiftStart;
         float toWall = wallDistance - f.WallDistance;
-        float travel = (float)Math.Sqrt((up * up) + (toWall * toWall));
-        float seconds = Clamp(f.GripStart + (travel * secondsPerMetre), f.GripStart, Math.Max(f.GripStart, maxSeconds));
-        if (RuleLog.IsOn()) RuleLog.Verbose($"ClimbPath.ReachSeconds: returns {seconds:0.000}s - rise={rise:0.00}m, wall={wallDistance:0.00}m, travel={travel:0.00}m, {secondsPerMetre:0.00}s/m, max={maxSeconds:0.00}s");
+        float travel = (float)Math.Sqrt(up * up + toWall * toWall);
+        float seconds = Clamp(f.GripStart + travel * secondsPerMetre, f.GripStart, Math.Max(f.GripStart, maxSeconds));
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose(
+                $"ClimbPath.ReachSeconds: returns {seconds:0.000}s - rise={rise:0.00}m, wall={wallDistance:0.00}m, travel={travel:0.00}m, {secondsPerMetre:0.00}s/m, max={maxSeconds:0.00}s");
+        }
+
         return seconds;
     }
 
     /// <summary>
-    /// When the climb ends (s) for a clip of <paramref name="clipLength"/> s: the shorter of the path and the clip. The playable's time stops at the
-    /// clip's duration, and the path's last time is written rounded (1.967 for a 1.9667 s clip), so waiting for the path length alone never ended
-    /// the 59-frame climb (TestLab climb3). Expected outcome: min(Length, clipLength), or Length when the clip length is not positive.
+    ///     When the climb ends (s) for a clip of <paramref name="clipLength" /> s: the shorter of the path and the clip. The
+    ///     playable's time stops at the
+    ///     clip's duration, and the path's last time is written rounded (1.967 for a 1.9667 s clip), so waiting for the path
+    ///     length alone never ended
+    ///     the 59-frame climb (TestLab climb3). Expected outcome: min(Length, clipLength), or Length when the clip length is
+    ///     not positive.
     /// </summary>
     internal float EndTime(float clipLength)
     {
         float end = clipLength > 0f && clipLength < Length ? clipLength : Length;
-        if (RuleLog.IsOn()) RuleLog.Verbose($"ClimbPath.EndTime: returns {end:0.0000}s - path={Length:0.0000}s, clip={clipLength:0.0000}s");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose(
+                $"ClimbPath.EndTime: returns {end:0.0000}s - path={Length:0.0000}s, clip={clipLength:0.0000}s");
+        }
+
         return end;
     }
 
     /// <summary>
-    /// Reads GrabClimbPath.json (<c>"samples":[[t,x,y,z],...]</c>, character space: y up, z forward, plus the fact numbers). Expected outcome:
-    /// a path with at least two samples, rising times and a rise and forward travel above 1 cm; null otherwise, with the reason in <paramref name="error"/>.
+    ///     Reads GrabClimbPath.json (<c>"samples":[[t,x,y,z],...]</c>, character space: y up, z forward, plus the fact
+    ///     numbers). Expected outcome:
+    ///     a path with at least two samples, rising times and a rise and forward travel above 1 cm; null otherwise, with the
+    ///     reason in <paramref name="error" />.
     /// </summary>
     internal static ClimbPath Parse(string json, out string error)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"ClimbPath.Parse(json={(json == null ? "<none>" : json.Length + " chars")})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ClimbPath.Parse(json={(json == null ? "<none>" : json.Length + " chars")})");
+        }
+
         List<float[]> rows = ReadSamples(json, out error);
         ClimbPath path = rows == null ? null : Build(rows, json, ref error);
-        if (RuleLog.IsOn()) RuleLog.Verbose($"ClimbPath.Parse: returns {(path == null ? "<none>" : $"{path.SampleCount} samples, length={path.Length:0.###}s, rise={path.ClipRise:0.###}m, forward={path.ClipForward:0.###}m")}, error={error ?? "<none>"}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose(
+                $"ClimbPath.Parse: returns {(path == null ? "<none>" : $"{path.SampleCount} samples, length={path.Length:0.###}s, rise={path.ClipRise:0.###}m, forward={path.ClipForward:0.###}m")}, error={error ?? "<none>"}");
+        }
+
         return path;
     }
 
     /// <summary>
-    /// Where the player root is at <paramref name="time"/> (s, clamped to the clip), relative to where the climb started, for a ledge top
-    /// <paramref name="rise"/> m above the start feet, a wall face <paramref name="wallDistance"/> m ahead and a final stand point
-    /// <paramref name="standDistance"/> m ahead. <paramref name="clipWeight"/> is the clip's fade (0 = the game's own pose, 1 = the clip).
-    /// Expected outcome: (0, 0) at the start and (rise, standDistance) at the end, both with the clip faded out.
+    ///     Where the player root is at <paramref name="time" /> (s, clamped to the clip), relative to where the climb started,
+    ///     for a ledge top
+    ///     <paramref name="rise" /> m above the start feet, a wall face <paramref name="wallDistance" /> m ahead and a final
+    ///     stand point
+    ///     <paramref name="standDistance" /> m ahead. <paramref name="clipWeight" /> is the clip's fade (0 = the game's own
+    ///     pose, 1 = the clip).
+    ///     Expected outcome: (0, 0) at the start and (rise, standDistance) at the end, both with the clip faded out.
     /// </summary>
     internal ClimbOffset OffsetAt(float time, float rise, float wallDistance, float standDistance, float clipWeight)
     {
@@ -123,101 +172,185 @@ internal sealed class ClimbPath
             shiftUp = Lerp(gripUp, rise - f.FootLiftEnd - ClipRise, k);
             shiftForward = Lerp(gripForward, standDistance - ClipForward, k);
         }
+
         float weight = Clamp(clipWeight, 0f, 1f);
         float lift = t < Length * 0.5f ? f.FootLiftStart : f.FootLiftEnd;
-        float up = clipUp + shiftUp + ((1f - weight) * lift);
+        float up = clipUp + shiftUp + (1f - weight) * lift;
         float floor = -weight * f.FootLiftStart;
         var offset = new ClimbOffset(up < floor ? floor : up, clipForward + shiftForward);
-        if (RuleLog.IsOn()) RuleLog.Every("ClimbPath.OffsetAt", 2d, $"ClimbPath.OffsetAt: returns {offset} - t={t:0.000}s, clip=({clipUp:0.000}, {clipForward:0.000})m, shift=({shiftUp:0.000}, {shiftForward:0.000})m, weight={clipWeight:0.00}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("ClimbPath.OffsetAt", 2d,
+                $"ClimbPath.OffsetAt: returns {offset} - t={t:0.000}s, clip=({clipUp:0.000}, {clipForward:0.000})m, shift=({shiftUp:0.000}, {shiftForward:0.000})m, weight={clipWeight:0.00}");
+        }
+
         return offset;
     }
 
     private static ClimbPath Build(List<float[]> rows, string json, ref string error)
     {
-        var time = new float[rows.Count];
-        var up = new float[rows.Count];
-        var forward = new float[rows.Count];
+        float[] time = new float[rows.Count];
+        float[] up = new float[rows.Count];
+        float[] forward = new float[rows.Count];
         ClimbPath path = null;
         for (int i = 0; i < rows.Count && error == null; i++)
         {
             time[i] = rows[i][0];
             up[i] = rows[i][2];
             forward[i] = rows[i][3];
-            if (i > 0 && time[i] <= time[i - 1]) error = $"sample {i} time {time[i]:0.###}s is not after {time[i - 1]:0.###}s";
+            if (i > 0 && time[i] <= time[i - 1])
+            {
+                error = $"sample {i} time {time[i]:0.###}s is not after {time[i - 1]:0.###}s";
+            }
         }
+
         if (error == null)
         {
             path = new ClimbPath(time, up, forward, ClimbPathFacts.Read(json, out string missing));
-            if (path.ClipRise < MinTravel || path.ClipForward < MinTravel) error = $"travel too small: rise {path.ClipRise:0.###}m, forward {path.ClipForward:0.###}m";
-            else if (missing.Length > 0) error = $"clip facts missing: {missing}";
+            if (path.ClipRise < MinTravel || path.ClipForward < MinTravel)
+            {
+                error = $"travel too small: rise {path.ClipRise:0.###}m, forward {path.ClipForward:0.###}m";
+            }
+            else if (missing.Length > 0)
+            {
+                error = $"clip facts missing: {missing}";
+            }
         }
+
         ClimbPath built = error == null ? path : null;
-        if (RuleLog.IsOn()) RuleLog.Verbose($"ClimbPath.Build: returns {(built == null ? "<none>" : built.SampleCount + " samples")}, error={error ?? "<none>"}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose(
+                $"ClimbPath.Build: returns {(built == null ? "<none>" : built.SampleCount + " samples")}, error={error ?? "<none>"}");
+        }
+
         return built;
     }
 
     private void Sample(float t, out float up, out float forward)
     {
         int i = 1;
-        while (i < _time.Length - 1 && _time[i] < t) i++;
+        while (i < _time.Length - 1 && _time[i] < t)
+        {
+            i++;
+        }
+
         float span = _time[i] - _time[i - 1];
         float k = span > 0f ? (t - _time[i - 1]) / span : 1f;
         up = Lerp(_up[i - 1], _up[i], k);
         forward = Lerp(_forward[i - 1], _forward[i], k);
-        if (RuleLog.IsOn()) RuleLog.Every("ClimbPath.Sample", 2d, $"ClimbPath.Sample: t={t:0.000}s -> segment {i}, up={up:0.000}m, forward={forward:0.000}m");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("ClimbPath.Sample", 2d,
+                $"ClimbPath.Sample: t={t:0.000}s -> segment {i}, up={up:0.000}m, forward={forward:0.000}m");
+        }
     }
 
     private static List<float[]> ReadSamples(string json, out string error)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"ClimbPath.ReadSamples(json={(json == null ? "<none>" : json.Length + " chars")})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ClimbPath.ReadSamples(json={(json == null ? "<none>" : json.Length + " chars")})");
+        }
+
         error = null;
         int start = json?.IndexOf("\"samples\":[", StringComparison.Ordinal) ?? -1;
         var rows = new List<float[]>();
-        if (start < 0) error = "no \"samples\" array";
+        if (start < 0)
+        {
+            error = "no \"samples\" array";
+        }
+
         int pos = start + "\"samples\":[".Length;
         while (error == null && pos < json.Length && json[pos] == '[')
         {
             int end = json.IndexOf(']', pos);
-            if (end < 0) break;
+            if (end < 0)
+            {
+                break;
+            }
+
             float[] row = ReadRow(json.Substring(pos + 1, end - pos - 1), rows.Count, ref error);
-            if (row != null) rows.Add(row);
+            if (row != null)
+            {
+                rows.Add(row);
+            }
+
             pos = end + 1;
-            if (pos < json.Length && json[pos] == ',') pos++;
+            if (pos < json.Length && json[pos] == ',')
+            {
+                pos++;
+            }
         }
-        if (error == null && rows.Count < 2) error = $"{rows.Count} sample(s), expected at least 2";
+
+        if (error == null && rows.Count < 2)
+        {
+            error = $"{rows.Count} sample(s), expected at least 2";
+        }
+
         List<float[]> result = error == null ? rows : null;
-        if (RuleLog.IsOn()) RuleLog.Verbose($"ClimbPath.ReadSamples: returns {(result == null ? "<none>" : result.Count + " rows")}, error={error ?? "<none>"}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose(
+                $"ClimbPath.ReadSamples: returns {(result == null ? "<none>" : result.Count + " rows")}, error={error ?? "<none>"}");
+        }
+
         return result;
     }
 
     private static float[] ReadRow(string text, int index, ref string error)
     {
         string[] cells = text.Split(',');
-        var row = new float[cells.Length];
+        float[] row = new float[cells.Length];
         for (int c = 0; c < cells.Length && error == null; c++)
         {
-            if (!float.TryParse(cells[c], NumberStyles.Float, CultureInfo.InvariantCulture, out row[c])) error = $"sample {index} cell {c} is not a number: '{cells[c]}'";
+            if (!float.TryParse(cells[c], NumberStyles.Float, CultureInfo.InvariantCulture, out row[c]))
+            {
+                error = $"sample {index} cell {c} is not a number: '{cells[c]}'";
+            }
         }
-        if (error == null && row.Length != 4) error = $"sample {index} has {row.Length} values, expected 4 (t, x, y, z)";
+
+        if (error == null && row.Length != 4)
+        {
+            error = $"sample {index} has {row.Length} values, expected 4 (t, x, y, z)";
+        }
+
         float[] result = error == null ? row : null;
-        if (RuleLog.IsOn()) RuleLog.Every("ClimbPath.ReadRow", 2d, $"ClimbPath.ReadRow: returns {(result == null ? "<none>" : result.Length + " values")} - index={index}, error={error ?? "<none>"}");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("ClimbPath.ReadRow", 2d,
+                $"ClimbPath.ReadRow: returns {(result == null ? "<none>" : result.Length + " values")} - index={index}, error={error ?? "<none>"}");
+        }
+
         return result;
     }
 
     private static float Clamp(float value, float min, float max)
     {
-        float clamped = value < min ? min : (value > max ? max : value);
-        if (RuleLog.IsOn()) RuleLog.Every("ClimbPath.Clamp", 2d, $"ClimbPath.Clamp: returns {clamped:0.###} - value={value:0.###}, range={min:0.###}..{max:0.###}");
+        float clamped = value < min ? min : value > max ? max : value;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("ClimbPath.Clamp", 2d,
+                $"ClimbPath.Clamp: returns {clamped:0.###} - value={value:0.###}, range={min:0.###}..{max:0.###}");
+        }
+
         return clamped;
     }
 
-    private static float Lerp(float a, float b, float k) => a + ((b - a) * k);
+    private static float Lerp(float a, float b, float k)
+    {
+        return a + (b - a) * k;
+    }
 
     private static float Smooth(float k)
     {
         float c = Clamp(k, 0f, 1f);
-        float smooth = c * c * (3f - (2f * c));
-        if (RuleLog.IsOn()) RuleLog.Every("ClimbPath.Smooth", 2d, $"ClimbPath.Smooth: returns {smooth:0.###} - k={k:0.###}");
+        float smooth = c * c * (3f - 2f * c);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("ClimbPath.Smooth", 2d, $"ClimbPath.Smooth: returns {smooth:0.###} - k={k:0.###}");
+        }
+
         return smooth;
     }
 }

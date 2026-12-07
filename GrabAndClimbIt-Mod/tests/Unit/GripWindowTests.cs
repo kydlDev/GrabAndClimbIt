@@ -2,10 +2,10 @@ using GrabAndClimbIt.Features.LedgeClimb.Domain;
 
 namespace GrabAndClimbIt.Tests.Unit;
 
-/// <summary><see cref="GripWindow"/>: the palm IK weight over clip time (D-014).</summary>
+/// <summary><see cref="GripWindow" />: the palm IK weight over clip time (D-014).</summary>
 public class GripWindowTests
 {
-    private static readonly GripWindow Window = new GripWindow(start: 1f, end: 2f, fade: 0.5f);
+    private static readonly GripWindow Window = new(1f, 2f, 0.5f);
 
     [TestCase(1f, 1f, Description = "first grip frame")]
     [TestCase(1.5f, 1f)]
@@ -39,8 +39,10 @@ public class GripWindowTests
     {
         Assert.Multiple(() =>
         {
-            Assert.That(GripWindow.GrabClimb.Start, Is.EqualTo(5f / 30f).Within(1e-5f), "GRIP_FIRST = 5 in author_climb_blocking.py");
-            Assert.That(GripWindow.GrabClimb.End, Is.EqualTo(38f / 30f).Within(1e-5f), "GRIP_LAST = 38 in author_climb_blocking.py");
+            Assert.That(GripWindow.GrabClimb.Start, Is.EqualTo(5f / 30f).Within(1e-5f),
+                "GRIP_FIRST = 5 in author_climb_blocking.py");
+            Assert.That(GripWindow.GrabClimb.End, Is.EqualTo(38f / 30f).Within(1e-5f),
+                "GRIP_LAST = 38 in author_climb_blocking.py");
         });
     }
 }

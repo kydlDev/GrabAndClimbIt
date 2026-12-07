@@ -4,12 +4,20 @@ using UnityEngine;
 
 namespace GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
 
-/// <summary>World positions of a probed ledge: where the wall was hit, which way it faces, and the top point the player climbs onto.</summary>
+/// <summary>
+///     World positions of a probed ledge: where the wall was hit, which way it faces, and the top point the player
+///     climbs onto.
+/// </summary>
 internal readonly struct LedgeGeometry
 {
     internal LedgeGeometry(Vector3 wallPoint, Vector3 wallNormal, Vector3 topPoint)
     {
-        if (RuleLog.IsOn()) ModLog.Every("LedgeGeometry.LedgeGeometry", 2d, $"LedgeGeometry.LedgeGeometry(wallPoint={wallPoint}, wallNormal={wallNormal}, topPoint={topPoint})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("LedgeGeometry.LedgeGeometry", 2d,
+                $"LedgeGeometry.LedgeGeometry(wallPoint={wallPoint}, wallNormal={wallNormal}, topPoint={topPoint})");
+        }
+
         WallPoint = wallPoint;
         WallNormal = wallNormal;
         TopPoint = topPoint;
@@ -25,7 +33,10 @@ internal readonly struct LedgeGeometry
     internal Vector3 TopPoint { get; }
 
     /// <summary>The edge point above the wall hit, at top height (the palms go here, T-005).</summary>
-    internal Vector3 EdgePoint => new Vector3(WallPoint.x, TopPoint.y, WallPoint.z);
+    internal Vector3 EdgePoint => new(WallPoint.x, TopPoint.y, WallPoint.z);
 
-    public override string ToString() => $"wall={WallPoint:F2}, normal={WallNormal:F2}, top={TopPoint:F2}";
+    public override string ToString()
+    {
+        return $"wall={WallPoint:F2}, normal={WallNormal:F2}, top={TopPoint:F2}";
+    }
 }

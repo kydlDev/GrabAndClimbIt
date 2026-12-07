@@ -6,27 +6,58 @@ using KydlCore.Common;
 namespace GrabAndClimbIt.Integrations.Harmony;
 
 /// <summary>
-/// A walk + jump press in front of a ledge becomes a climb instead of a jump (D-004). Only the local player, only an unforced jump
-/// (the game's own forced jumps stay vanilla), only while the feature runs.
+///     A walk + jump press in front of a ledge becomes a climb instead of a jump (D-004). Only the local player, only an
+///     unforced jump
+///     (the game's own forced jumps stay vanilla), only while the feature runs.
 /// </summary>
 [HarmonyPatch(typeof(Character), nameof(Character.Jump))]
 internal static class JumpToClimbPatch
 {
     private static bool Prefix(Character __instance, bool force)
     {
-        if (RuleLog.IsOn()) ModLog.Every("JumpToClimbPatch.Prefix", 2d, $"JumpToClimbPatch.Prefix(__instance={__instance}, force={force})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("JumpToClimbPatch.Prefix", 2d,
+                $"JumpToClimbPatch.Prefix(__instance={__instance}, force={force})");
+        }
+
         LedgeClimbFeature feature = LedgeClimbFeature.Instance;
-        if (force || feature == null || !feature.Running || !ReferenceEquals(__instance, Player.m_localPlayer)) { if (RuleLog.IsOn()) ModLog.Every("JumpToClimbPatch.Prefix:19", 2d, $"JumpToClimbPatch.Prefix: returns true (line 19) - inputs (__instance={__instance}, force={force})"); return true; }
-        { var returnedAt20 = !feature.TryStartClimb((Player)__instance); if (RuleLog.IsOn()) ModLog.Every("JumpToClimbPatch.Prefix:20", 2d, $"JumpToClimbPatch.Prefix: returns {returnedAt20} (line 20)"); return returnedAt20; }
+        if (force || feature == null || !feature.Running || !ReferenceEquals(__instance, Player.m_localPlayer))
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("JumpToClimbPatch.Prefix:19", 2d,
+                    $"JumpToClimbPatch.Prefix: returns true (line 19) - inputs (__instance={__instance}, force={force})");
+            }
+
+            return true;
+        }
+
+        {
+            bool returnedAt20 = !feature.TryStartClimb((Player)__instance);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("JumpToClimbPatch.Prefix:20", 2d,
+                    $"JumpToClimbPatch.Prefix: returns {returnedAt20} (line 20)");
+            }
+
+            return returnedAt20;
+        }
     }
 }
 
-/// <summary>While climbing, the game's own movement (walking forces, gravity handling, turning) is skipped: the climb moves the body.
-/// Runs for every character every physics step, so it is one reference compare (rule 38).</summary>
+/// <summary>
+///     While climbing, the game's own movement (walking forces, gravity handling, turning) is skipped: the climb moves the
+///     body.
+///     Runs for every character every physics step, so it is one reference compare (rule 38).
+/// </summary>
 [HarmonyPatch(typeof(Character), "UpdateMotion")]
 internal static class SkipMotionWhileClimbingPatch
 {
-    private static bool Prefix(Character __instance) => !ReferenceEquals(__instance, ClimbController.Active);
+    private static bool Prefix(Character __instance)
+    {
+        return !ReferenceEquals(__instance, ClimbController.Active);
+    }
 }
 
 /// <summary>While climbing, the player's input (move, jump, attack, use) is ignored.</summary>
@@ -35,7 +66,15 @@ internal static class NoInputWhileClimbingPatch
 {
     private static void Postfix(Player __instance, ref bool __result)
     {
-        if (RuleLog.IsOn()) ModLog.Every("NoInputWhileClimbingPatch.Postfix", 2d, $"NoInputWhileClimbingPatch.Postfix(__instance={__instance}, __result={__result})");
-        if (__result && ReferenceEquals(__instance, ClimbController.Active)) __result = false;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("NoInputWhileClimbingPatch.Postfix", 2d,
+                $"NoInputWhileClimbingPatch.Postfix(__instance={__instance}, __result={__result})");
+        }
+
+        if (__result && ReferenceEquals(__instance, ClimbController.Active))
+        {
+            __result = false;
+        }
     }
 }
