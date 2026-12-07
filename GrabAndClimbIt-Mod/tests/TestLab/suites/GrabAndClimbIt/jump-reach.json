@@ -22,8 +22,8 @@
     {
       "do": "pressKey",
       "button": "Jump",
-      "frames": 2,
-      "label": "press Space"
+      "frames": 12,
+      "label": "press Space (held 12 frames ~ 0.08 s, like a key)"
     },
     {
       "do": "wait",

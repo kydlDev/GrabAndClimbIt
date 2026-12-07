@@ -18,10 +18,16 @@
       }
     },
     {
+      "do": "hook",
+      "name": "GrabAndClimbIt.clearDecision",
+      "expect": "cleared",
+      "label": "forget the previous press"
+    },
+    {
       "do": "pressKey",
       "button": "Jump",
-      "frames": 2,
-      "label": "press Space without W"
+      "frames": 12,
+      "label": "press Space without W (held 12 frames ~ 0.08 s, like a key)"
     },
     {
       "do": "wait",

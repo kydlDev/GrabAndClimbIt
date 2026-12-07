@@ -54,6 +54,14 @@ internal sealed class LedgeClimbFeature : IFeature
     /// <summary>The last real jump press's decision and inputs, for TestLab ("climb: ..." / "vanilla jump (reason): ..."); "&lt;none&gt;" before the first.</summary>
     internal static string LastDecision { get; private set; } = "<none>";
 
+    /// <summary>TestLab only: forgets the last decision and top (a press that never arrives then reads "&lt;none&gt;").</summary>
+    internal static void ResetLastDecision()
+    {
+        LastDecision = "<none>";
+        LastTop = Vector3.zero;
+        if (RuleLog.IsOn()) ModLog.Verbose($"LedgeClimbFeature.ResetLastDecision: cleared - decision={LastDecision}, top={LastTop:F2}");
+    }
+
     /// <summary>The top point the last real jump press found (world; zero when no top was found), for TestLab height checks.</summary>
     internal static Vector3 LastTop { get; private set; }
 

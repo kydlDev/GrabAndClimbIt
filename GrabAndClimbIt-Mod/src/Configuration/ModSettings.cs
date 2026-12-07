@@ -37,8 +37,8 @@ namespace GrabAndClimbIt.Configuration
             "Highest ledge top that can be grabbed at all, in m above the ground (2.0-5.0; D-018: 3.8, reached with a jump again at the wall).");
         public static readonly Tunable<float> MaxGroundReach = new Tunable<float>("LedgeClimb", "MaxGroundReach", 3.0f, 2.0f, 4.0f,
             "From the ground: highest ledge top a walk + jump grabs, in m above the feet (2.0-4.0; D-018: what a normal jump reaches, ~3.0).");
-        public static readonly Tunable<float> MaxAirReach = new Tunable<float>("LedgeClimb", "MaxAirReach", 2.3f, 1.5f, 3.0f,
-            "In the air: highest ledge top the palms reach from where the feet are, in m (1.5-3.0; arms up: ~2.3).");
+        public static readonly Tunable<float> MaxAirReach = new Tunable<float>("LedgeClimb", "MaxAirReach", 2.5f, 1.5f, 3.0f,
+            "In the air: highest ledge top the palms reach from where the feet are, in m (1.5-3.0; fingertips with the arms up: ~2.5; TestLab reach1: a jump at a 3.8 m wall is 1.4 m up).");
         public static readonly Tunable<float> MinAirReach = new Tunable<float>("LedgeClimb", "MinAirReach", 1.2f, 0.5f, 2.0f,
             "In the air: a ledge top lower than this above the feet is landed on, not grabbed, in m (0.5-2.0).");
         public static readonly Tunable<float> MaxWallDistance = new Tunable<float>("LedgeClimb", "MaxWallDistance", 0.8f, 0.3f, 1.5f,

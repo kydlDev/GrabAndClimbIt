@@ -1,0 +1,19 @@
+{
+  "params": {},
+  "steps": [
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.goTo",
+      "args": {
+        "x": 115,
+        "z": -100
+      },
+      "contains": "player at",
+      "label": "onto the hill band ~130 m south of the arena (the zones there load)"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    }
+  ]
+}

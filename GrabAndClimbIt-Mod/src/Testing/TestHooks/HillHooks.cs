@@ -32,7 +32,7 @@ namespace GrabAndClimbIt.Testing.TestHooks
         /// Expected outcome: "N hills: #0 (x, z) top Y, prominence P m, steepest S deg; ..." (most prominent first, at most 8), remembered for hillSpot.
         /// </summary>
         [TestHook("GrabAndClimbIt.findHills")]
-        static string FindHills(double radius = 120, double step = 3, double minProminence = 2.5)
+        static string FindHills(double radius = 200, double step = 4, double minProminence = 2.5)
         {
             if (RuleLog.IsOn()) ModLog.Verbose($"HillHooks.FindHills(radius={radius}, step={step}, minProminence={minProminence})");
             Player p = Player.m_localPlayer;
@@ -69,7 +69,7 @@ namespace GrabAndClimbIt.Testing.TestHooks
                             if (v0 != null && v1 != null) steep = Math.Max(steep, Mathf.Atan(Math.Abs(v1.Value - v0.Value) / (float)step) * Mathf.Rad2Deg);
                         }
                     var pos = new Vector3(c.x + ((i - n) * (float)step), y, c.z + ((j - n) * (float)step));
-                    if (found.Any(f => Vector3.Distance(f.pos, pos) < 25f)) continue;
+                    if (found.Any(f => Vector3.Distance(f.pos, pos) < 40f)) continue;   // a plateau is one hill, not many
                     found.Add((pos, y - low, steep));
                 }
             s_hills.Clear();
@@ -77,6 +77,61 @@ namespace GrabAndClimbIt.Testing.TestHooks
             s_hills.AddRange(best.Select(f => f.pos));
             string r = best.Count + " hills: " + string.Join("; ", best.Select((f, k) => "#" + k + " (" + f.pos.x.ToString("0") + ", " + f.pos.z.ToString("0") + ") top " + f.pos.y.ToString("0.0") + ", prominence " + f.prom.ToString("0.0") + " m, steepest " + f.steep.ToString("0") + " deg"));
             ModLog.Info("HillHooks: scanned " + ((2 * n) + 1) * ((2 * n) + 1) + " points around " + c.ToString("F0") + " - " + r);
+            return r;
+        }
+
+        /// <summary>
+        /// Moves the player onto the ground at (<paramref name="x"/>, <paramref name="z"/>) facing north, so the zones there load (kydlFlat's hills
+        /// lie ~130 m south of the arena, outside the zones loaded at the arena). Expected outcome: "player at P (ground from the world generator)".
+        /// </summary>
+        [TestHook("GrabAndClimbIt.goTo")]
+        static string GoTo(double x, double z)
+        {
+            if (RuleLog.IsOn()) ModLog.Verbose($"HillHooks.GoTo(x={x}, z={z})");
+            Player p = Player.m_localPlayer;
+            if (p == null) return "no player";
+            float y = Ground((float)x, (float)z, out float hit) ? hit : (ZoneSystem.instance != null ? ZoneSystem.instance.GetGroundHeight(new Vector3((float)x, 0f, (float)z)) : p.transform.position.y);
+            var pos = new Vector3((float)x, y + 0.3f, (float)z);
+            Teleport(p, pos, Vector3.forward);
+            string r = "player at " + pos.ToString("F1");
+            ModLog.Info("HillHooks: " + r);
+            return r;
+        }
+
+        /// <summary>
+        /// Writes the terrain around the player to BepInEx/cache/GrabAndClimbIt/terrain-map.csv (x, z, raycast height or empty when that zone is not
+        /// loaded, world-generator height) to see where the world's hills are. Expected outcome: "map written: N points, H hits, heights LO..HI m (highest at X, Z)".
+        /// </summary>
+        [TestHook("GrabAndClimbIt.terrainMap")]
+        static string TerrainMap(double radius = 300, double step = 5)
+        {
+            if (RuleLog.IsOn()) ModLog.Verbose($"HillHooks.TerrainMap(radius={radius}, step={step})");
+            Player p = Player.m_localPlayer;
+            if (p == null) return "no player";
+            Vector3 c = p.transform.position;
+            string dir = System.IO.Path.Combine(BepInEx.Paths.CachePath, "GrabAndClimbIt");
+            System.IO.Directory.CreateDirectory(dir);
+            string file = System.IO.Path.Combine(dir, "terrain-map.csv");
+            var sb = new System.Text.StringBuilder("x,z,ray,gen\n");
+            int points = 0, hits = 0;
+            float lo = float.MaxValue, hi = float.MinValue;
+            Vector3 top = c;
+            for (float x = -(float)radius; x <= radius; x += (float)step)
+                for (float z = -(float)radius; z <= radius; z += (float)step)
+                {
+                    float wx = c.x + x, wz = c.z + z;
+                    bool hit = Ground(wx, wz, out float y);
+                    float gen = WorldGenerator.instance != null ? WorldGenerator.instance.GetHeight(wx, wz) : 0f;
+                    sb.Append(wx.ToString("0")).Append(',').Append(wz.ToString("0")).Append(',').Append(hit ? y.ToString("0.00") : "").Append(',').Append(gen.ToString("0.00")).Append('\n');
+                    points++;
+                    float h = hit ? y : gen;
+                    if (hit) hits++;
+                    if (h < lo) lo = h;
+                    if (h > hi) { hi = h; top = new Vector3(wx, h, wz); }
+                }
+            System.IO.File.WriteAllText(file, sb.ToString());
+            string r = "map written: " + points + " points, " + hits + " hits, heights " + lo.ToString("0.0") + ".." + hi.ToString("0.0") + " m (highest at " + top.x.ToString("0") + ", " + top.z.ToString("0") + ")";
+            ModLog.Info("HillHooks: " + r + " -> " + file);
             return r;
         }
 
