@@ -44,7 +44,7 @@ internal static class Props
     public static Gen<string> TextFrom(string chars, int maxLength)
     {
         return from n in Gen.Choose(1, maxLength)
-            from cs in Gen.ArrayOf(n, Gen.Elements(chars.ToCharArray()))
-            select new string(cs);
+               from cs in Gen.ArrayOf(n, Gen.Elements(chars.ToCharArray()))
+               select new string(cs);
     }
 }

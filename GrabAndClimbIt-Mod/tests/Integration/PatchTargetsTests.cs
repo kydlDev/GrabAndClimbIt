@@ -52,7 +52,9 @@ public class PatchTargetsTests
         {
             return new Target
             {
-                Type = over.Type ?? Type, Method = over.Method ?? Method, Args = over.Args ?? Args,
+                Type = over.Type ?? Type,
+                Method = over.Method ?? Method,
+                Args = over.Args ?? Args,
                 Kind = over.Kind != 0 ? over.Kind : Kind
             };
         }

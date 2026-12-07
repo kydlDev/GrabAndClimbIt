@@ -38,18 +38,20 @@ public class UiTextRulesTests
         }
 
         foreach (string dir in dirs)
-        foreach (string file in Directory.GetFiles(dir, "*.cs", SearchOption.AllDirectories))
         {
-            string path = file.Replace('/', '\\');
-            bool excused = path.Contains("\\Testing\\");
-            foreach (string part in Excused)
+            foreach (string file in Directory.GetFiles(dir, "*.cs", SearchOption.AllDirectories))
             {
-                excused |= path.Contains(part);
-            }
+                string path = file.Replace('/', '\\');
+                bool excused = path.Contains("\\Testing\\");
+                foreach (string part in Excused)
+                {
+                    excused |= path.Contains(part);
+                }
 
-            if (!excused)
-            {
-                yield return file;
+                if (!excused)
+                {
+                    yield return file;
+                }
             }
         }
     }
