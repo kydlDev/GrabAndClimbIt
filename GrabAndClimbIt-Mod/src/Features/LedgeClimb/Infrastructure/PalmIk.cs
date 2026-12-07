@@ -6,19 +6,21 @@ namespace GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
 
 /// <summary>
 ///     Puts both palms on the probed ledge edge while the clip grips it (D-014). Runs in LateUpdate, after the Animator
-///     and Valheim's foot IK.
-///     Each wrist keeps its animated position along the wall (the clip's hand spacing) and is moved to where the clip's
-///     gripping wrist sits on its
-///     own ledge: <see cref="WristAboveTop" /> above the top and <see cref="WristOutFromFace" /> out from the face
-///     (Blender HAND_ON_LEDGE). The clip's
-///     palm-down hand rotation is restored after the arm solve. Allocation-free.
+///     and Valheim's foot IK. Each wrist keeps its animated position along the wall (the clip's hand spacing) and is
+///     moved to where the clip's gripping wrist sits on its own ledge: <see cref="WristAboveTop" /> above the top and
+///     <see cref="WristOutFromFace" /> out from the face (Blender HAND_ON_LEDGE). The clip's palm-down hand rotation is
+///     restored after the arm solve. Allocation-free.
 /// </summary>
 internal sealed class PalmIk
 {
-    /// <summary>Wrist above the ledge top on a gripping hand (m); same value as the Unity extractor's ledge measurement.</summary>
+    /// <summary>
+    ///     Wrist above the ledge top on a gripping hand (m); same value as the Unity extractor's ledge measurement.
+    /// </summary>
     internal const float WristAboveTop = 0.04f;
 
-    /// <summary>Wrist out from the wall face on a gripping hand (m); same value as the Unity extractor's wall measurement.</summary>
+    /// <summary>
+    ///     Wrist out from the wall face on a gripping hand (m); same value as the Unity extractor's wall measurement.
+    /// </summary>
     internal const float WristOutFromFace = 0.03f;
 
     private readonly float _edgeHeight;
@@ -38,7 +40,8 @@ internal sealed class PalmIk
         if (RuleLog.IsOn())
         {
             ModLog.Verbose(
-                $"PalmIk: built - edge height={_edgeHeight:0.00}m, wall point={_wallPoint:F2}, normal={_wallNormal:F2}");
+                $"PalmIk: built - edge height={_edgeHeight:0.00}m, wall point={_wallPoint:F2}, " +
+                $"normal={_wallNormal:F2}");
         }
     }
 
@@ -53,7 +56,8 @@ internal sealed class PalmIk
         if (ik == null)
         {
             ModLog.Warn(
-                $"LedgeClimb: palm IK off - arm bones missing (left={(left != null ? "found" : "<none>")}, right={(right != null ? "found" : "<none>")})");
+                $"LedgeClimb: palm IK off - arm bones missing (left={(left != null ? "found" : "<none>")}, " +
+                $"right={(right != null ? "found" : "<none>")})");
         }
 
         return ik;
@@ -97,7 +101,8 @@ internal sealed class PalmIk
         if (RuleLog.IsOn())
         {
             ModLog.Every($"PalmIk.Solve.{arm.Hand.name}", 0.5d,
-                $"PalmIk.Solve: {arm.Hand.name} moved {Vector3.Distance(wrist, target) * 100f:0.0}cm, residual={residual * 100f:0.0}cm");
+                $"PalmIk.Solve: {arm.Hand.name} moved {Vector3.Distance(wrist, target) * 100f:0.0}cm, " +
+                $"residual={residual * 100f:0.0}cm");
         }
 
         return residual;
@@ -133,7 +138,9 @@ internal sealed class PalmIk
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose(
-                    $"PalmIk.Arm.Find: returns {(arm != null ? h.name : "<none>")} - upper={(u != null ? u.name : "<none>")}, lower={(l != null ? l.name : "<none>")}, hand={(h != null ? h.name : "<none>")}");
+                    $"PalmIk.Arm.Find: returns {(arm != null ? h.name : "<none>")} - " +
+                    $"upper={(u != null ? u.name : "<none>")}, lower={(l != null ? l.name : "<none>")}, " +
+                    $"hand={(h != null ? h.name : "<none>")}");
             }
 
             return arm;

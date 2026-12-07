@@ -4,10 +4,9 @@ namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
 
 /// <summary>
 ///     When the palms hold the ledge during the GrabClimb clip (D-014): the palm IK weight over clip time. Full weight
-///     between the first and last grip
-///     frame, faded in before and out after. The frames are a fact of the clip: GRIP_FIRST / GRIP_LAST in
-///     GrabAndClimbIt-Blender/scripts/author_climb_blocking.py
-///     (change both together). Pure, unit-tested.
+///     between the first and last grip frame, faded in before and out after. The frames are a fact of the clip:
+///     GRIP_FIRST / GRIP_LAST in GrabAndClimbIt-Blender/scripts/author_climb_blocking.py (change both together). Pure,
+///     unit-tested.
 /// </summary>
 internal sealed class GripWindow
 {
@@ -56,7 +55,8 @@ internal sealed class GripWindow
         if (RuleLog.IsOn())
         {
             RuleLog.Every("GripWindow.Weight", 2d,
-                $"GripWindow.Weight: returns {weight:0.00} - time={time:0.000}s, window={Start:0.000}..{End:0.000}s, fade={Fade:0.00}s");
+                $"GripWindow.Weight: returns {weight:0.00} - time={time:0.000}s, window={Start:0.000}..{End:0.000}s, " +
+                $"fade={Fade:0.00}s");
         }
 
         return weight;

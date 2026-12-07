@@ -7,11 +7,9 @@ using System.Text.RegularExpressions;
 namespace GrabAndClimbIt.Tests.Integration;
 
 /// <summary>
-///     User rule: the player config holds only what a player should change, everything else is a Tunable (dev-only, shown
-///     by KydlTools).
-///     KydlTools finds Tunables by reflection (type name "Tunable`1", properties Section / Name / Description / Default /
-///     Value / External):
-///     these tests keep that contract from breaking.
+///     User rule: the player config holds only what a player should change, everything else is a Tunable (dev-only,
+///     shown by KydlTools). KydlTools finds Tunables by reflection (type name "Tunable`1", properties Section / Name /
+///     Description / Default / Value / External): these tests keep that contract from breaking.
 /// </summary>
 [TestFixture]
 public class SettingsTests
@@ -77,8 +75,8 @@ public class SettingsTests
     [Test]
     public void PlayerConfig_EnableModIsTheFirstSettingOfGeneral()
     {
-        // user, 2026-11-17: [General] Enable Mod is the first setting of every mod in the F6 hub (the order the entries are bound in) and in the
-        // F1 configuration manager (the Order tag of ConfigOrder.First)
+        // user, 2026-11-17: [General] Enable Mod is the first setting of every mod in the F6 hub (the order the entries
+        // are bound in) and in the F1 configuration manager (the Order tag of ConfigOrder.First)
         string src = File.ReadAllText(Path.Combine(TestPaths.Src, "Configuration", "ModSettings.cs"));
 
         Match first = Regex.Match(src, @"\.Bind\(\s*""General""\s*,\s*""(?<k>[^""]+)""");
@@ -94,7 +92,8 @@ public class SettingsTests
     [Test]
     public void PlayerConfig_CategorySwitchesAreInGeneral()
     {
-        // PROJECT_RULES 11 (user, 2026-11-16): the switch of every category is [General] "Enable <Category>"; the only "Enable" that stays in its own section is [DebugLog] Enable
+        // PROJECT_RULES 11 (user, 2026-11-16): the switch of every category is [General] "Enable <Category>"; the only
+        // "Enable" that stays in its own section is [DebugLog] Enable
         string src = File.ReadAllText(Path.Combine(TestPaths.Src, "Configuration", "ModSettings.cs"));
 
         foreach (Match m in Regex.Matches(src, @"\.Bind\(\s*""(?<s>[^""]+)""\s*,\s*""(?<k>[^""]+)"""))
@@ -137,7 +136,8 @@ public class SettingsTests
     {
         string src = File.ReadAllText(Path.Combine(TestPaths.Src, "Configuration", "ModSettings.cs"));
 
-        // The one exception (user, 2026-11-26; KydlTools D-033): KydlTools is the user's development mod, never released, and KEEPS its F7 menu key.
+        // The one exception (user, 2026-11-26; KydlTools D-033): KydlTools is the user's development mod, never
+        // released, and KEEPS its F7 menu key.
         if (TestPaths.IsKydlTools)
         {
             Assert.That(Regex.IsMatch(src, @"Bind\(\s*""General""\s*,\s*""MenuKey""\s*,\s*KeyCode\.F7"), Is.True,

@@ -7,12 +7,10 @@ using System.Text.RegularExpressions;
 namespace GrabAndClimbIt.Tests.Integration;
 
 /// <summary>
-///     The KydlDev spec / Architecture V2 rules, checked on the sources (MIGRATION_PLAN A3-A9, B10): pure layers reference
-///     no game or
-///     engine, Harmony patches live only in src/Integrations/Harmony, KydlCore stays a hard dependency, exact network
-///     versions, the
-///     architecture marker the lab wrapper looks for. Keep these green; a deliberate deviation is written in
-///     docs/Architecture.md AND here.
+///     The KydlDev spec / Architecture V2 rules, checked on the sources (MIGRATION_PLAN A3-A9, B10): pure layers
+///     reference no game or engine, Harmony patches live only in src/Integrations/Harmony, KydlCore stays a hard
+///     dependency, exact network versions, the architecture marker the lab wrapper looks for. Keep these green; a
+///     deliberate deviation is written in docs/Architecture.md AND here.
 /// </summary>
 [TestFixture]
 public class ArchitectureRulesTests
@@ -22,7 +20,8 @@ public class ArchitectureRulesTests
 
     private static readonly Regex ForbiddenType =
         new(
-            @"\b(GameObject|Component|MonoBehaviour|Transform|Vector3|Quaternion|Character|Humanoid|MonsterAI|BaseAI|ZNetView|ZDO|ZNet|ZNetScene|Player|Time\.time|Physics|ModLog|KyHub)\b");
+            @"\b(GameObject|Component|MonoBehaviour|Transform|Vector3|Quaternion|Character|Humanoid|MonsterAI|BaseAI|" +
+            @"ZNetView|ZDO|ZNet|ZNetScene|Player|Time\.time|Physics|ModLog|KyHub)\b");
 
     private static readonly Regex LineComment = new(@"//.*$", RegexOptions.Multiline);
     private static readonly Regex StringLiteral = new(@"""([^""\\]|\\.)*""");
@@ -111,8 +110,8 @@ public class ArchitectureRulesTests
         Assert.That(proj, Does.Not.Contain("KydlUseCore"),
             "the shared code lives in KydlCore.dll; the old build switch is gone");
         Assert.That(plugin, Does.Contain("[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid"));
-        // KydlCore 1.2.0 (MIGRATION_PLAN part 0): network check through KyNetwork (ServerSync in KydlCore), exact versions
-        // the Rider cleanup wraps a long call over lines: compare the call with its whitespace collapsed
+        // KydlCore 1.2.0 (MIGRATION_PLAN part 0): network check through KyNetwork (ServerSync in KydlCore), exact
+        // versions the Rider cleanup wraps a long call over lines: compare the call with its whitespace collapsed
         string sync =
             Regex.Replace(
                 Regex.Replace(File.ReadAllText(Path.Combine(Src, "Configuration", "ModSync.cs")), @"\s+", " "), @"\( ",
@@ -120,14 +119,14 @@ public class ArchitectureRulesTests
         Assert.That(plugin, Does.Not.Contain("NetworkCompatibility"), "the network check is ModSync.cs (KyNetwork)");
         Assert.That(sync,
             Does.Match(
-                @"KyNetwork\.Register\(Plugin\.ModGuid, Plugin\.ModName, Plugin\.ModVersion, KyNetworkLevel\.(EveryoneMustHave|ClientOnly)\)"),
+                @"KyNetwork\.Register\(Plugin\.ModGuid, Plugin\.ModName, Plugin\.ModVersion, " +
+                @"KyNetworkLevel\.(EveryoneMustHave|ClientOnly)\)"),
             "exact versions; EveryoneMustHave for a shared-world mod, ClientOnly for a client-only mod");
     }
 
-    /// D-181 (user 2026-12-01): the built DLL references only the game, Unity, BepInEx, Harmony, .NET, KydlCore and other
-    /// KydlDev mods - no
-    /// third-party modding library. The list is what is ALLOWED: any other reference makes this red and is decided by the user
-    /// first.
+    /// D-181 (user 2026-12-01): the built DLL references only the game, Unity, BepInEx, Harmony, .NET, KydlCore and
+    /// other KydlDev mods - no third-party modding library. The list is what is ALLOWED: any other reference makes this
+    /// red and is decided by the user first.
     [Test]
     public void BuiltDll_ReferencesOnlyGameUnityBepInExHarmonyKydlDev()
     {

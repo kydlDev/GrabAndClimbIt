@@ -2,8 +2,8 @@ namespace GrabAndClimbIt.Core;
 
 /// <summary>
 ///     Which architecture this DLL is built with. The lab wrapper refuses a DLL without the tag
-///     (lessons\scripts\lab-guarded.ps1 -Marker),
-///     so a TestLab run can never test an old build by mistake. Logged once at startup.
+///     (lessons\scripts\lab-guarded.ps1 -Marker), so a TestLab run can never test an old build by mistake. Logged once
+///     at startup.
 /// </summary>
 internal static class Architecture
 {

@@ -6,9 +6,8 @@ namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
 
 /// <summary>
 ///     The clip facts the Unity extractor measures on the clip played in place and writes next to the samples in
-///     GrabClimbPath.json (D-015):
-///     foot lift at the first / last frame, the ledge height and wall distance the gripping wrists define, and the grip
-///     window. Pure.
+///     GrabClimbPath.json (D-015): foot lift at the first / last frame, the ledge height and wall distance the gripping
+///     wrists define, and the grip window. Pure.
 /// </summary>
 internal readonly struct ClimbPathFacts
 {
@@ -18,7 +17,8 @@ internal readonly struct ClimbPathFacts
         if (RuleLog.IsOn())
         {
             RuleLog.Every("ClimbPathFacts.ClimbPathFacts", 2d,
-                $"ClimbPathFacts.ClimbPathFacts(footLiftStart={footLiftStart}, footLiftEnd={footLiftEnd}, ledgeHeight={ledgeHeight}, wallDistance={wallDistance}, gripStart={gripStart}, gripEnd={gripEnd})");
+                $"ClimbPathFacts.ClimbPathFacts(footLiftStart={footLiftStart}, footLiftEnd={footLiftEnd}, " +
+                $"ledgeHeight={ledgeHeight}, wallDistance={wallDistance}, gripStart={gripStart}, gripEnd={gripEnd})");
         }
 
         FootLiftStart = footLiftStart;
@@ -42,10 +42,9 @@ internal readonly struct ClimbPathFacts
     internal float GripEnd { get; }
 
     /// <summary>
-    ///     Reads the facts from the JSON. A missing number keeps the path usable: no foot lift, no grip window (the whole clip
-    ///     is "approach"),
-    ///     ledge and wall 0. Expected outcome: the facts, with each missing key named in <paramref name="missing" /> (empty
-    ///     when all were found).
+    ///     Reads the facts from the JSON. A missing number keeps the path usable: no foot lift, no grip window (the
+    ///     whole clip is "approach"), ledge and wall 0. Expected outcome: the facts, with each missing key named in
+    ///     <paramref name="missing" /> (empty when all were found).
     /// </summary>
     internal static ClimbPathFacts Read(string json, out string missing)
     {
@@ -73,7 +72,8 @@ internal readonly struct ClimbPathFacts
     public override string ToString()
     {
         string text =
-            $"footLift={FootLiftStart:0.000}/{FootLiftEnd:0.000}m, ledge={LedgeHeight:0.000}m, wall={WallDistance:0.000}m, grip={GripStart:0.000}..{GripEnd:0.000}s";
+            $"footLift={FootLiftStart:0.000}/{FootLiftEnd:0.000}m, ledge={LedgeHeight:0.000}m, " +
+            $"wall={WallDistance:0.000}m, grip={GripStart:0.000}..{GripEnd:0.000}s";
         if (RuleLog.Due("ClimbPathFacts.ToString", 5d))
         {
             RuleLog.Every("ClimbPathFacts.ToString", 5d, $"ClimbPathFacts.ToString: returns {text}");
@@ -87,7 +87,8 @@ internal readonly struct ClimbPathFacts
         if (RuleLog.IsOn())
         {
             RuleLog.Every("ClimbPathFacts.Number", 2d,
-                $"ClimbPathFacts.Number(json={(json == null ? "<none>" : json.Length + " chars")}, key={key}, missing={missing})");
+                $"ClimbPathFacts.Number(json={(json == null ? "<none>" : json.Length + " chars")}, key={key}, " +
+                $"missing={missing})");
         }
 
         string marker = $"\"{key}\":";

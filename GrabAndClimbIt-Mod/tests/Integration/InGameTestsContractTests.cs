@@ -5,11 +5,10 @@ using System.Reflection;
 namespace GrabAndClimbIt.Tests.Integration;
 
 /// <summary>
-///     The mod's in-game tests (src/Testing/InGameTests.cs) are found by Kydl.GameProbe by NAME and signature only, so a
-///     typo would make a
-///     test silently never run. These tests check what GameProbe needs: a class called InGameTests, methods Startup_* /
-///     World_* that are
-///     static, have no parameters and return string. (Running them needs the game: GameProbe does that in every session.)
+///     The mod's in-game tests (src/Testing/InGameTests.cs) are found by Kydl.GameProbe by NAME and signature only, so
+///     a typo would make a test silently never run. These tests check what GameProbe needs: a class called InGameTests,
+///     methods Startup_* / World_* that are static, have no parameters and return string. (Running them needs the game:
+///     GameProbe does that in every session.)
 /// </summary>
 [TestFixture]
 public class InGameTestsContractTests
@@ -23,7 +22,8 @@ public class InGameTestsContractTests
                         m.Name.StartsWith("World_", StringComparison.Ordinal)).ToArray();
     }
 
-    // A mod that references another mod (WaterAndTarPools -> DrainTarPit) has types the test runner cannot load: skip those, keep the rest.
+    // A mod that references another mod (WaterAndTarPools -> DrainTarPit) has types the test runner cannot load: skip
+    // those, keep the rest.
     private static Type[] LoadableTypes()
     {
         try

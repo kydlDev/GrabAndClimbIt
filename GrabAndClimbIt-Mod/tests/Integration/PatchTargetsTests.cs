@@ -6,29 +6,24 @@ using Mono.Cecil;
 namespace GrabAndClimbIt.Tests.Integration;
 
 /// <summary>
-///     Game-update guard (user, 2026-10-28: "more automated testing, game logic included"): every attribute Harmony patch
-///     of the BUILT mod
-///     is checked against the game DLLs in Claude\ref the way Harmony checks it in game, without running the game:
+///     Game-update guard (user, 2026-10-28: "more automated testing, game logic included"): every attribute Harmony
+///     patch of the BUILT mod is checked against the game DLLs in Claude\ref the way Harmony checks it in game, without
+///     running the game:
 ///     * the patched method exists (declaring type, name, parameter types, getter / setter / constructor) and is not
 ///     ambiguous;
 ///     * every parameter the patch asks for exists: ___field on the patched type (or a base type), a parameter of that
-///     name,
-///     __instance only on instance methods, __0..__n in range.
-///     It fails when a game update renamed / removed a patched method, changed its parameters or renamed a field -
-///     mistakes that
-///     otherwise only show up in game. Read with Mono.Cecil (metadata only): Unity 6's DLLs use interface features .NET
-///     Framework cannot
-///     load, so neither reflection nor really applying the patches works in a test. Not covered (listed in the output):
-///     TargetMethod(s)
-///     classes (their code picks the target) and manual harmony.Patch(...) calls - put those targets into ManualTargets.
-///     Run after every update of Claude\ref; Claude\tools\game-api-diff.ps1 shows what changed.
+///     name, __instance only on instance methods, __0..__n in range. It fails when a game update renamed / removed a
+///     patched method, changed its parameters or renamed a field - mistakes that otherwise only show up in game. Read
+///     with Mono.Cecil (metadata only): Unity 6's DLLs use interface features .NET Framework cannot load, so neither
+///     reflection nor really applying the patches works in a test. Not covered (listed in the output): TargetMethod(s)
+///     classes (their code picks the target) and manual harmony.Patch(...) calls - put those targets into
+///     ManualTargets. Run after every update of Claude\ref; Claude\tools\game-api-diff.ps1 shows what changed.
 /// </summary>
 [TestFixture]
 public class PatchTargetsTests
 {
-    /// "Namespace.Type:Method" (nested types "Outer/Inner") of assembly_valheim methods the mod patches by hand (harmony.Patch
-    /// in code)
-    /// or through TargetMethod(s), e.g. "Player:Update", "ItemDrop/ItemData:GetTooltip".
+    /// "Namespace.Type:Method" (nested types "Outer/Inner") of assembly_valheim methods the mod patches by hand
+    /// (harmony.Patch in code) or through TargetMethod(s), e.g. "Player:Update", "ItemDrop/ItemData:GetTooltip".
     private static readonly string[] ManualTargets = { };
 
     private static readonly string[] PatchNames = { "Prefix", "Postfix", "Transpiler", "Finalizer", "ILManipulator" };
@@ -43,7 +38,9 @@ public class PatchTargetsTests
         public List<TypeReference> Args;
 
         public int
-            Kind; // HarmonyLib.MethodType: 0 Normal, 1 Getter, 2 Setter, 3 Constructor, 4 StaticConstructor, 5 Enumerator, 6 Async
+            // HarmonyLib.MethodType: 0 Normal, 1 Getter, 2 Setter, 3 Constructor, 4 StaticConstructor, 5 Enumerator, 6
+            // Async
+            Kind;
 
         public string Method;
         public TypeReference Type;

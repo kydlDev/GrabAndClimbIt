@@ -8,12 +8,10 @@ namespace GrabAndClimbIt.Testing.TestHooks;
 
 /// <summary>
 ///     Pictures of the climb from the sides and from behind (user 2026-12-07: crossing legs, glitching hands). A second
-///     camera drawn over the game
-///     camera (pattern from GunPowdered's freeCam) that FOLLOWS the player: the climb moves the player up to 4 m, a fixed
-///     camera loses him.
-///     The orbit is fixed to the way the player faced when the camera was made (azimuth 0 = behind, 90 = his right, 180 =
-///     front, 270 = his left),
-///     so the view does not swing when the body turns to the wall.
+///     camera drawn over the game camera (pattern from GunPowdered's freeCam) that FOLLOWS the player: the climb moves
+///     the player up to 4 m, a fixed camera loses him. The orbit is fixed to the way the player faced when the camera
+///     was made (azimuth 0 = behind, 90 = his right, 180 = front, 270 = his left), so the view does not swing when the
+///     body turns to the wall.
 /// </summary>
 internal static class ClimbCameraHooks
 {
@@ -64,7 +62,9 @@ internal static class ClimbCameraHooks
     }
 }
 
-/// <summary>Keeps the test camera on its orbit around the player's chest every frame (after the climb moved him).</summary>
+/// <summary>
+///     Keeps the test camera on its orbit around the player's chest every frame (after the climb moved him).
+/// </summary>
 internal sealed class ClimbCamFollow : MonoBehaviour
 {
     private float _azimuth;

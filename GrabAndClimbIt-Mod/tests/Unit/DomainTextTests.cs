@@ -3,10 +3,9 @@ using GrabAndClimbIt.Features.LedgeClimb.Domain;
 namespace GrabAndClimbIt.Tests.Unit;
 
 /// <summary>
-///     The texts the climb's DECISION / STATE log lines are built from (PROJECT_RULES 28: every value of a decision is in
-///     its log line). A text that
-///     lost a field would hide why a climb was refused, so each one is pinned down (Stryker: an emptied text survived
-///     every other test).
+///     The texts the climb's DECISION / STATE log lines are built from (PROJECT_RULES 28: every value of a decision is
+///     in its log line). A text that lost a field would hide why a climb was refused, so each one is pinned down
+///     (Stryker: an emptied text survived every other test).
 /// </summary>
 [SetCulture("en-US")]
 public class DomainTextTests
@@ -34,7 +33,8 @@ public class DomainTextTests
 
         Assert.That(text,
             Is.EqualTo(
-                "height=1.80..3.80m, groundReach<=3.00m, airReach=1.20..2.30m, wallDist<=0.80m, topNormalY>=0.70, forward>=0.50"));
+                "height=1.80..3.80m, groundReach<=3.00m, airReach=1.20..2.30m, wallDist<=0.80m, topNormalY>=0.70, " +
+                "forward>=0.50"));
     }
 
     [Test]

@@ -20,16 +20,18 @@ namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
 ///             grip: the body keeps the clip's height and distance to the ledge, so the palms meet the real edge on
 ///             every ledge height;
 ///         </item>
-///         <item>end: the feet land exactly on the top (the pose lifts them <see cref="ClimbPathFacts.FootLiftEnd" />);</item>
+///         <item>
+///             end: the feet land exactly on the top (the pose lifts them
+///             <see cref="ClimbPathFacts.FootLiftEnd" />);
+///         </item>
 ///         <item>
 ///             while the clip fades in / out, the game's own pose (feet at the root) is mixed in: the root is raised by
 ///             the faded share of the lift;
 ///         </item>
 ///         <item>
 ///             floor: on a ledge lower than the clip's, keeping the clip's hang would sink the feet into the ground, so
-///             the root never goes below
-///             <c>-weight * FootLiftStart</c> (feet on the ground); the palm IK then reaches down to the edge (Unity
-///             check: a 1.0 m ledge sank them 0.57 m).
+///             the root never goes below <c>-weight * FootLiftStart</c> (feet on the ground); the palm IK then reaches
+///             down to the edge (Unity check: a 1.0 m ledge sank them 0.57 m).
 ///         </item>
 ///     </list>
 ///     Pure, unit-tested (tests/Unit/ClimbPathTests.cs).
@@ -68,14 +70,12 @@ internal sealed class ClimbPath
     internal int SampleCount => _time.Length;
 
     /// <summary>
-    ///     How long the reach before the grip lasts (s, D-018): the clip's own reach (<see cref="ClimbPathFacts.GripStart" />)
-    ///     plus
-    ///     <paramref name="secondsPerMetre" /> for every metre the root must travel to bring the palms to this ledge (up from
-    ///     the start lift to the
-    ///     grip height, and toward the wall), at most <paramref name="maxSeconds" />. A ledge at the clip's own height and
-    ///     distance keeps the clip's
-    ///     time; a higher one gets a longer, visible reach instead of a snap. Expected outcome: GripStart..max(GripStart,
-    ///     maxSeconds).
+    ///     How long the reach before the grip lasts (s, D-018): the clip's own reach
+    ///     (<see cref="ClimbPathFacts.GripStart" />) plus <paramref name="secondsPerMetre" /> for every metre the root
+    ///     must travel to bring the palms to this ledge (up from the start lift to the grip height, and toward the
+    ///     wall), at most <paramref name="maxSeconds" />. A ledge at the clip's own height and distance keeps the
+    ///     clip's time; a higher one gets a longer, visible reach instead of a snap. Expected outcome:
+    ///     GripStart..max(GripStart, maxSeconds).
     /// </summary>
     internal float ReachSeconds(float rise, float wallDistance, float secondsPerMetre, float maxSeconds)
     {
@@ -87,19 +87,18 @@ internal sealed class ClimbPath
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose(
-                $"ClimbPath.ReachSeconds: returns {seconds:0.000}s - rise={rise:0.00}m, wall={wallDistance:0.00}m, travel={travel:0.00}m, {secondsPerMetre:0.00}s/m, max={maxSeconds:0.00}s");
+                $"ClimbPath.ReachSeconds: returns {seconds:0.000}s - rise={rise:0.00}m, wall={wallDistance:0.00}m, " +
+                $"travel={travel:0.00}m, {secondsPerMetre:0.00}s/m, max={maxSeconds:0.00}s");
         }
 
         return seconds;
     }
 
     /// <summary>
-    ///     When the climb ends (s) for a clip of <paramref name="clipLength" /> s: the shorter of the path and the clip. The
-    ///     playable's time stops at the
-    ///     clip's duration, and the path's last time is written rounded (1.967 for a 1.9667 s clip), so waiting for the path
-    ///     length alone never ended
-    ///     the 59-frame climb (TestLab climb3). Expected outcome: min(Length, clipLength), or Length when the clip length is
-    ///     not positive.
+    ///     When the climb ends (s) for a clip of <paramref name="clipLength" /> s: the shorter of the path and the
+    ///     clip. The playable's time stops at the clip's duration, and the path's last time is written rounded (1.967
+    ///     for a 1.9667 s clip), so waiting for the path length alone never ended the 59-frame climb (TestLab climb3).
+    ///     Expected outcome: min(Length, clipLength), or Length when the clip length is not positive.
     /// </summary>
     internal float EndTime(float clipLength)
     {
@@ -115,9 +114,8 @@ internal sealed class ClimbPath
 
     /// <summary>
     ///     Reads GrabClimbPath.json (<c>"samples":[[t,x,y,z],...]</c>, character space: y up, z forward, plus the fact
-    ///     numbers). Expected outcome:
-    ///     a path with at least two samples, rising times and a rise and forward travel above 1 cm; null otherwise, with the
-    ///     reason in <paramref name="error" />.
+    ///     numbers). Expected outcome: a path with at least two samples, rising times and a rise and forward travel
+    ///     above 1 cm; null otherwise, with the reason in <paramref name="error" />.
     /// </summary>
     internal static ClimbPath Parse(string json, out string error)
     {
@@ -130,21 +128,22 @@ internal sealed class ClimbPath
         ClimbPath path = rows == null ? null : Build(rows, json, ref error);
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose(
-                $"ClimbPath.Parse: returns {(path == null ? "<none>" : $"{path.SampleCount} samples, length={path.Length:0.###}s, rise={path.ClipRise:0.###}m, forward={path.ClipForward:0.###}m")}, error={error ?? "<none>"}");
+            string shown = path == null
+                ? "<none>"
+                : $"{path.SampleCount} samples, length={path.Length:0.###}s, rise={path.ClipRise:0.###}m, " +
+                  $"forward={path.ClipForward:0.###}m";
+            RuleLog.Verbose($"ClimbPath.Parse: returns {shown}, error={error ?? "<none>"}");
         }
 
         return path;
     }
 
     /// <summary>
-    ///     Where the player root is at <paramref name="time" /> (s, clamped to the clip), relative to where the climb started,
-    ///     for a ledge top
-    ///     <paramref name="rise" /> m above the start feet, a wall face <paramref name="wallDistance" /> m ahead and a final
-    ///     stand point
-    ///     <paramref name="standDistance" /> m ahead. <paramref name="clipWeight" /> is the clip's fade (0 = the game's own
-    ///     pose, 1 = the clip).
-    ///     Expected outcome: (0, 0) at the start and (rise, standDistance) at the end, both with the clip faded out.
+    ///     Where the player root is at <paramref name="time" /> (s, clamped to the clip), relative to where the climb
+    ///     started, for a ledge top <paramref name="rise" /> m above the start feet, a wall face
+    ///     <paramref name="wallDistance" /> m ahead and a final stand point <paramref name="standDistance" /> m ahead.
+    ///     <paramref name="clipWeight" /> is the clip's fade (0 = the game's own pose, 1 = the clip). Expected outcome:
+    ///     (0, 0) at the start and (rise, standDistance) at the end, both with the clip faded out.
     /// </summary>
     internal ClimbOffset OffsetAt(float time, float rise, float wallDistance, float standDistance, float clipWeight)
     {
@@ -181,7 +180,8 @@ internal sealed class ClimbPath
         if (RuleLog.IsOn())
         {
             RuleLog.Every("ClimbPath.OffsetAt", 2d,
-                $"ClimbPath.OffsetAt: returns {offset} - t={t:0.000}s, clip=({clipUp:0.000}, {clipForward:0.000})m, shift=({shiftUp:0.000}, {shiftForward:0.000})m, weight={clipWeight:0.00}");
+                $"ClimbPath.OffsetAt: returns {offset} - t={t:0.000}s, clip=({clipUp:0.000}, {clipForward:0.000})m, " +
+                $"shift=({shiftUp:0.000}, {shiftForward:0.000})m, weight={clipWeight:0.00}");
         }
 
         return offset;
@@ -221,7 +221,8 @@ internal sealed class ClimbPath
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose(
-                $"ClimbPath.Build: returns {(built == null ? "<none>" : built.SampleCount + " samples")}, error={error ?? "<none>"}");
+                $"ClimbPath.Build: returns {(built == null ? "<none>" : built.SampleCount + " samples")}, " +
+                $"error={error ?? "<none>"}");
         }
 
         return built;
@@ -292,7 +293,8 @@ internal sealed class ClimbPath
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose(
-                $"ClimbPath.ReadSamples: returns {(result == null ? "<none>" : result.Count + " rows")}, error={error ?? "<none>"}");
+                $"ClimbPath.ReadSamples: returns {(result == null ? "<none>" : result.Count + " rows")}, " +
+                $"error={error ?? "<none>"}");
         }
 
         return result;
@@ -319,7 +321,8 @@ internal sealed class ClimbPath
         if (RuleLog.IsOn())
         {
             RuleLog.Every("ClimbPath.ReadRow", 2d,
-                $"ClimbPath.ReadRow: returns {(result == null ? "<none>" : result.Length + " values")} - index={index}, error={error ?? "<none>"}");
+                $"ClimbPath.ReadRow: returns {(result == null ? "<none>" : result.Length + " values")} - " +
+                $"index={index}, error={error ?? "<none>"}");
         }
 
         return result;
@@ -327,7 +330,16 @@ internal sealed class ClimbPath
 
     private static float Clamp(float value, float min, float max)
     {
-        float clamped = value < min ? min : value > max ? max : value;
+        float clamped = value;
+        if (value < min)
+        {
+            clamped = min;
+        }
+        else if (value > max)
+        {
+            clamped = max;
+        }
+
         if (RuleLog.IsOn())
         {
             RuleLog.Every("ClimbPath.Clamp", 2d,

@@ -5,12 +5,10 @@ using KydlCore.Common;
 namespace GrabAndClimbIt.Configuration;
 
 /// <summary>
-///     The tag BepInEx's Configuration Manager (F1) reads: <c>Order</c> sets where a setting sits inside its category, a
-///     HIGHER number is HIGHER in
-///     the list (default 0). The KY hub settings tab (F6) lists a category in the order the entries are bound instead, so
-///     the same order is kept by
-///     binding them in that order (user 2026-11-17: [General] Enable Mod is the first setting of every mod, in both
-///     menus).
+///     The tag BepInEx's Configuration Manager (F1) reads: <c>Order</c> sets where a setting sits inside its category,
+///     a HIGHER number is HIGHER in the list (default 0). The KY hub settings tab (F6) lists a category in the order
+///     the entries are bound instead, so the same order is kept by binding them in that order (user 2026-11-17:
+///     [General] Enable Mod is the first setting of every mod, in both menus).
 /// </summary>
 internal sealed class ConfigurationManagerAttributes
 {

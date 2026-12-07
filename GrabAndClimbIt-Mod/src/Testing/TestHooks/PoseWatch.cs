@@ -1,4 +1,5 @@
-// kydl:test-only - checks the climber's skeleton every frame of a climb (after the palm IK) for crossing, backward knees and stretched bones
+// kydl:test-only - checks the climber's skeleton every frame of a climb (after the palm IK) for crossing, backward
+// knees and stretched bones
 
 using System;
 using GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
@@ -8,10 +9,9 @@ using UnityEngine;
 namespace GrabAndClimbIt.Testing.TestHooks;
 
 /// <summary>
-///     "The legs / hands / body must not get distorted or intertwine" (user 2026-12-07). Pictures only show the moments a
-///     test holds; this
-///     watcher reads the humanoid bones on EVERY frame while a climb runs, after the climb's own LateUpdate (palm IK), and
-///     keeps the worst value of:
+///     "The legs / hands / body must not get distorted or intertwine" (user 2026-12-07). Pictures only show the moments
+///     a test holds; this watcher reads the humanoid bones on EVERY frame while a climb runs, after the climb's own
+///     LateUpdate (palm IK), and keeps the worst value of:
 ///     <list type="bullet">
 ///         <item>
 ///             knee / foot / hand gap: left minus right along the body's left (below 0 = the limbs crossed to the other
@@ -19,22 +19,21 @@ namespace GrabAndClimbIt.Testing.TestHooks;
 ///             3 cm is reported as touching, not failed: in the game's own run pose the feet pass close);
 ///         </item>
 ///         <item>
-///             knee hinge: the angle of the shin against the thigh around the body's side axis, negative = the knee bent
-///             backward (a human knee
-///             only bends one way; views1: a hip-ankle-line test was undefined when the leg pointed straight ahead with
+///             knee hinge: the angle of the shin against the thigh around the body's side axis, negative = the knee
+///             bent backward (a human knee only bends one way; views1: a hip-ankle-line test was undefined when the leg
+///             pointed straight ahead with
 ///             the foot on the ledge);
 ///         </item>
 ///         <item>
-///             bone stretch: how much a thigh, shin, upper arm or forearm length changes from the first frame (more than
-///             2 cm fails).
+///             bone stretch: how much a thigh, shin, upper arm or forearm length changes from the first frame (more
+///             than 2 cm fails).
 ///         </item>
 ///     </list>
 ///     Only frames where the climb clip has full control (weight 1) are judged: during the fade in / out the game's own
-///     jump or run pose is
-///     mixed in (g16b-1: the vanilla jump pose crossed the feet by 2 cm at t=0.05 of a double jump); those frames are
-///     measured and reported as
-///     a note ("blend: ..."), not failed. The limits are in <see cref="Report" />; poseReport answers "pose ok (...)" or
-///     "pose BAD: ... (...)" with every worst value and its clip time.
+///     jump or run pose is mixed in (g16b-1: the vanilla jump pose crossed the feet by 2 cm at t=0.05 of a double
+///     jump); those frames are measured and reported as a note ("blend: ..."), not failed. The limits are in
+///     <see cref="Report" />; poseReport answers "pose ok (...)" or "pose BAD: ... (...)" with every worst value and
+///     its clip time.
 /// </summary>
 [DefaultExecutionOrder(10000)]
 internal sealed class PoseWatch : MonoBehaviour
@@ -112,7 +111,8 @@ internal sealed class PoseWatch : MonoBehaviour
             Vector3 hip = P(l ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg);
             Vector3 knee = P(l ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg);
             Vector3 ankle = P(l ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
-            // hinge: thigh x shin along the body's right is positive for a normally bent knee (shin turned back), negative when bent backward
+            // hinge: thigh x shin along the body's right is positive for a normally bent knee (shin turned back),
+            // negative when bent backward
             Vector3 thigh = (knee - hip).normalized, shin = (ankle - knee).normalized;
             float back = -Mathf.Asin(Mathf.Clamp(Vector3.Dot(Vector3.Cross(thigh, shin), root.right), -1f, 1f)) *
                          Mathf.Rad2Deg;
@@ -146,7 +146,9 @@ internal sealed class PoseWatch : MonoBehaviour
         _frames++;
     }
 
-    /// <summary>Starts a fresh watch on the local player. Expected outcome: "pose watch on"; "no player / animator".</summary>
+    /// <summary>
+    ///     Starts a fresh watch on the local player. Expected outcome: "pose watch on"; "no player / animator".
+    /// </summary>
     [TestHook("GrabAndClimbIt.poseWatch")]
     private static string Watch()
     {
@@ -172,8 +174,8 @@ internal sealed class PoseWatch : MonoBehaviour
     }
 
     /// <summary>
-    ///     Expected outcome: "pose ok (frames N, ...)" when every limit held on every climb frame; "pose BAD: what (...)"
-    ///     otherwise; "no climb frames" when nothing ran.
+    ///     Expected outcome: "pose ok (frames N, ...)" when every limit held on every climb frame; "pose BAD: what
+    ///     (...)" otherwise; "no climb frames" when nothing ran.
     /// </summary>
     [TestHook("GrabAndClimbIt.poseReport")]
     private static string Report()

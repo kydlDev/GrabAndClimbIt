@@ -6,9 +6,8 @@ using KydlCore.Common;
 namespace GrabAndClimbIt.Integrations.Harmony;
 
 /// <summary>
-///     A walk + jump press in front of a ledge becomes a climb instead of a jump (D-004). Only the local player, only an
-///     unforced jump
-///     (the game's own forced jumps stay vanilla), only while the feature runs.
+///     A walk + jump press in front of a ledge becomes a climb instead of a jump (D-004). Only the local player, only
+///     an unforced jump (the game's own forced jumps stay vanilla), only while the feature runs.
 /// </summary>
 [HarmonyPatch(typeof(Character), nameof(Character.Jump))]
 internal static class JumpToClimbPatch
@@ -27,7 +26,8 @@ internal static class JumpToClimbPatch
             if (RuleLog.IsOn())
             {
                 ModLog.Every("JumpToClimbPatch.Prefix:19", 2d,
-                    $"JumpToClimbPatch.Prefix: returns true (line 19) - inputs (__instance={__instance}, force={force})");
+                    $"JumpToClimbPatch.Prefix: returns true (line 19) - inputs (__instance={__instance}, " +
+                    $"force={force})");
             }
 
             return true;
@@ -47,9 +47,8 @@ internal static class JumpToClimbPatch
 }
 
 /// <summary>
-///     While climbing, the game's own movement (walking forces, gravity handling, turning) is skipped: the climb moves the
-///     body.
-///     Runs for every character every physics step, so it is one reference compare (rule 38).
+///     While climbing, the game's own movement (walking forces, gravity handling, turning) is skipped: the climb moves
+///     the body. Runs for every character every physics step, so it is one reference compare (rule 38).
 /// </summary>
 [HarmonyPatch(typeof(Character), "UpdateMotion")]
 internal static class SkipMotionWhileClimbingPatch
@@ -60,7 +59,8 @@ internal static class SkipMotionWhileClimbingPatch
         if (!runGameMotion && ModLog.IsDue("SkipMotionWhileClimbingPatch.Prefix", 2d))
         {
             ModLog.Every("SkipMotionWhileClimbingPatch.Prefix", 2d,
-                $"SkipMotionWhileClimbingPatch.Prefix: returns {runGameMotion} - the game's motion of {__instance.name} is skipped while it climbs");
+                $"SkipMotionWhileClimbingPatch.Prefix: returns {runGameMotion} - the game's motion " +
+                $"of {__instance.name} is skipped while it climbs");
         }
 
         return runGameMotion;

@@ -9,10 +9,9 @@ using System.Web.Script.Serialization;
 namespace GrabAndClimbIt.Tests.Integration;
 
 /// <summary>
-///     manifest.json, dependencies, version consistency and Hexium's package rules (https://hexium.gg/packaging; the user
-///     publishes on Hexium
-///     only). Plugin.ModVersion, manifest.json and the newest CHANGELOG heading must always agree (a mismatch breaks
-///     version checks between players).
+///     manifest.json, dependencies, version consistency and Hexium's package rules (https://hexium.gg/packaging; the
+///     user publishes on Hexium only). Plugin.ModVersion, manifest.json and the newest CHANGELOG heading must always
+///     agree (a mismatch breaks version checks between players).
 /// </summary>
 [TestFixture]
 public class ManifestTests
@@ -97,12 +96,13 @@ public class ManifestTests
         Assert.That(deps.Any(d => d.IndexOf("BepInExPack_Valheim", StringComparison.OrdinalIgnoreCase) >= 0), Is.True);
     }
 
-    /// The KydlCore version asked for by the plugin attribute: [BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "x.y.z")]
-    /// (or the GUID text).
+    /// The KydlCore version asked for by the plugin attribute: [BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid,
+    /// "x.y.z")] (or the GUID text).
     private static string PluginCoreDependencyVersion()
     {
         Match m = Regex.Match(File.ReadAllText(Path.Combine(TestPaths.Src, "Bootstrap", "Plugin.cs")),
-            @"\[BepInDependency\(\s*(KydlCore\.Bootstrap\.Plugin\.ModGuid|""com\.kydldev\.KydlCore"")\s*,\s*""(\d+\.\d+\.\d+)""");
+            @"\[BepInDependency\(\s*(KydlCore\.Bootstrap\.Plugin\.ModGuid|""com\.kydldev\.KydlCore"")\s*,\s*""(\d+\.\" +
+            @"d+\.\d+)""");
         return m.Success ? m.Groups[2].Value : null;
     }
 
@@ -111,7 +111,8 @@ public class ManifestTests
     {
         string attribute = PluginCoreDependencyVersion();
         Assert.That(attribute, Is.Not.Null,
-            "Plugin.cs needs [BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, \"x.y.z\")] (hard dependency with a minimum version, every KydlDev mod requires KydlCore)");
+            "Plugin.cs needs [BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, \"x.y.z\")] (hard dependency with a " +
+            "minimum version, every KydlDev mod requires KydlCore)");
         string dep = Dependencies().FirstOrDefault(d => d.StartsWith("KydlDev-KydlCore-", StringComparison.Ordinal));
         Assert.That(dep, Is.Not.Null, "manifest.json dependencies need KydlDev-KydlCore-x.y.z");
         Assert.That(dep.Substring("KydlDev-KydlCore-".Length), Is.EqualTo(attribute),
@@ -121,7 +122,8 @@ public class ManifestTests
     [Test]
     public void KydlCore_Dependency_IsNotNewerThanTheKydlCoreTheModIsBuiltAgainst()
     {
-        // the KydlCore project next to this one (..\KydlCore): its manifest.json version is the newest KydlCore there is (KydlCore.dll carries no file version)
+        // the KydlCore project next to this one (..\KydlCore): its manifest.json version is the newest KydlCore there
+        // is (KydlCore.dll carries no file version)
         string manifest = Environment.GetEnvironmentVariable("KYDL_CORE_MANIFEST") ??
                           Path.GetFullPath(Path.Combine(TestPaths.ProjectRoot, "..", "KydlCore", "KydlCore-Mod",
                               "manifest.json"));

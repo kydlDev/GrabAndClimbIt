@@ -5,9 +5,9 @@ using System.Diagnostics;
 namespace GrabAndClimbIt.Core;
 
 /// <summary>
-///     Debug logging for the pure code (Core and the features' Domain): PROJECT_RULES 8 "every method logs". The pure code
-///     is also compiled into the unit
-///     tests, which run without the game, BepInEx or KydlCore, so it cannot call ModLog itself. Plugin.Awake connects this
+///     Debug logging for the pure code (Core and the features' Domain): PROJECT_RULES 8 "every method logs". The pure
+///     code is also compiled into the unit tests, which run without the game, BepInEx or KydlCore, so it cannot call
+///     ModLog itself. Plugin.Awake connects this
 ///     to ModLog (Sink / DebugOn);
 ///     in the unit tests nothing is connected and every call does nothing.
 /// </summary>
@@ -23,8 +23,8 @@ public static class RuleLog
     public static Func<bool> DebugOn { get; set; }
 
     /// <summary>
-    ///     True when a line would be written: callers check it before building the text, so a game with debug logging off
-    ///     pays nothing.
+    ///     True when a line would be written: callers check it before building the text, so a game with debug logging
+    ///     off pays nothing.
     /// </summary>
     public static bool On => Sink != null && DebugOn != null && DebugOn();
 
@@ -38,8 +38,8 @@ public static class RuleLog
     }
 
     /// <summary>
-    ///     True when <see cref="Every" /> would write a line for this key now (nothing is recorded): per-frame code asks
-    ///     first and builds the text only then (PROJECT_RULES 38).
+    ///     True when <see cref="Every" /> would write a line for this key now (nothing is recorded): per-frame code
+    ///     asks first and builds the text only then (PROJECT_RULES 38).
     /// </summary>
     public static bool Due(string key, double seconds)
     {
@@ -92,10 +92,9 @@ public static class RuleLog
     }
 
     /// <summary>
-    ///     A value as one short log text: line breaks become " | ", at most 160 characters (then "... (N chars)"), and "CHECK
-    ///     OFF" is written "CHECK_OFF" -
-    ///     a logged value (a flight recorder dump, a log line passed on) must not count as a real failed check (rule log check
-    ///     common.no-check-off).
+    ///     A value as one short log text: line breaks become " | ", at most 160 characters (then "... (N chars)"), and
+    ///     "CHECK OFF" is written "CHECK_OFF" - a logged value (a flight recorder dump, a log line passed on) must not
+    ///     count as a real failed check (rule log check common.no-check-off).
     /// </summary>
     public static string Shown(object value)
     {

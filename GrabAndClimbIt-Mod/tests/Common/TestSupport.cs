@@ -4,7 +4,9 @@ using System.Reflection;
 
 namespace GrabAndClimbIt.Tests;
 
-/// <summary>Where things are, found by walking up from the test assembly to the folder that holds Directory.Build.props.</summary>
+/// <summary>
+///     Where things are, found by walking up from the test assembly to the folder that holds Directory.Build.props.
+/// </summary>
 internal static class TestPaths
 {
     private static string _testsRoot;
@@ -15,7 +17,9 @@ internal static class TestPaths
     /// </summary>
     public static string ModId { get; } = "GrabAndClimbIt";
 
-    /// <summary>KydlTools is the user's development mod, never released: a few release rules do not apply to it.</summary>
+    /// <summary>
+    ///     KydlTools is the user's development mod, never released: a few release rules do not apply to it.
+    /// </summary>
     public static bool IsKydlTools => string.Equals(ModId, "KydlTools", StringComparison.Ordinal);
 
     /// GrabAndClimbIt-Mod\tests
@@ -56,14 +60,16 @@ internal static class TestPaths
     /// The TestLab suite folder of this mod.
     public static string SuiteDir => Path.Combine(TestsRoot, "TestLab", "suites", "GrabAndClimbIt");
 
-    /// Game / BepInEx DLLs: the central ..\Claude\ref. KYDL_REF_DIR overrides (e.g. the installed game's Managed folder).
+    /// Game / BepInEx DLLs: the central ..\Claude\ref. KYDL_REF_DIR overrides (e.g. the installed game's Managed
+    /// folder).
     public static string RefDir =>
         Env("KYDL_REF_DIR") ?? Path.GetFullPath(Path.Combine(ProjectRoot, "..", "Claude", "ref"));
 
     /// The built mod (the copy in assets\ is the real one, MIGRATION_PLAN A8). KYDL_MOD_DLL overrides.
     public static string ModDll => Env("KYDL_MOD_DLL") ?? Path.Combine(ModDir, "assets", "GrabAndClimbIt.dll");
 
-    /// KydlCore.dll, which every mod requires: the built KydlCore next to this project (..\KydlCore). KYDL_CORE_DLL overrides.
+    /// KydlCore.dll, which every mod requires: the built KydlCore next to this project (..\KydlCore). KYDL_CORE_DLL
+    /// overrides.
     public static string CoreDll
     {
         get
@@ -92,8 +98,8 @@ internal static class TestPaths
 
 /// <summary>
 ///     Loads the built mod DLL and reaches its internal static members by reflection (the mod keeps its logic internal;
-///     production code is
-///     not changed for tests). Game assemblies are only loaded when a test touches a type that needs them.
+///     production code is not changed for tests). Game assemblies are only loaded when a test touches a type that needs
+///     them.
 /// </summary>
 internal static class ModAssembly
 {
@@ -222,8 +228,8 @@ internal static class ModAssembly
     }
 }
 
-/// Makes the test process find game / BepInEx assemblies in the ref folder, and KydlCore.dll in KydlCore's build folder,
-/// when something asks for them.
+/// Makes the test process find game / BepInEx assemblies in the ref folder, and KydlCore.dll in KydlCore's build
+/// folder, when something asks for them.
 [SetUpFixture]
 public sealed class GameAssemblyResolver
 {

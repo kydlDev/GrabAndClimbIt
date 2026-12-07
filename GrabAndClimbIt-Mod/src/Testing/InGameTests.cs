@@ -10,15 +10,11 @@ namespace GrabAndClimbIt.Testing;
 
 /// <summary>
 ///     In-game tests run by the user's Kydl.GameProbe (dev tool, never a dependency: it finds this class by its NAME
-///     `InGameTests`).
-///     Startup_*  run when the main menu is reached;   World_*  run 5 s after a world is loaded; both again on GameProbe's
-///     RetestKey (PageDown).
-///     Each method: static, no parameters, returns a text starting with PASS / FAIL / SKIP and the detail with numbers +
-///     units,
-///     e.g. "FAIL: coil radius 0.900 m, expected 0.180 m". null or an exception counts as FAIL. Results land in the
-///     session report.
-///     Keep them cheap and read-only: they also run in players' games when GameProbe is installed there (it never is for
-///     players).
+///     `InGameTests`). Startup_* run when the main menu is reached; World_* run 5 s after a world is loaded; both again
+///     on GameProbe's RetestKey (PageDown). Each method: static, no parameters, returns a text starting with PASS /
+///     FAIL / SKIP and the detail with numbers + units, e.g. "FAIL: coil radius 0.900 m, expected 0.180 m". null or an
+///     exception counts as FAIL. Results land in the session report. Keep them cheap and read-only: they also run in
+///     players' games when GameProbe is installed there (it never is for players).
 /// </summary>
 internal static class InGameTests
 {
@@ -61,7 +57,8 @@ internal static class InGameTests
             : "FAIL: " + Plugin.ModGuid + " is not loaded (this mod requires it)";
     }
 
-    /// The ledge climb feature started and found its clip + path in the bundle (D-004, D-013). Detail names what is missing.
+    /// The ledge climb feature started and found its clip + path in the bundle (D-004, D-013). Detail names what is
+    /// missing.
     private static string Startup_LedgeClimbAssetsLoaded()
     {
         LedgeClimbFeature f = LedgeClimbFeature.Instance;

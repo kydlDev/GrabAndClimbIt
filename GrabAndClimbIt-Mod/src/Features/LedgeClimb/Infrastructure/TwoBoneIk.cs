@@ -5,9 +5,9 @@ using UnityEngine;
 namespace GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
 
 /// <summary>
-///     Analytic two-bone IK (upper arm, forearm, hand) after Daniel Holden's "simple two joint IK": the elbow bends in the
-///     plane the animation already
-///     has, so the clip's elbow direction is kept. Runs on posed bones after the Animator (LateUpdate). Allocation-free.
+///     Analytic two-bone IK (upper arm, forearm, hand) after Daniel Holden's "simple two joint IK": the elbow bends in
+///     the plane the animation already has, so the clip's elbow direction is kept. Runs on posed bones after the
+///     Animator (LateUpdate). Allocation-free.
 /// </summary>
 internal static class TwoBoneIk
 {
@@ -15,8 +15,8 @@ internal static class TwoBoneIk
 
     /// <summary>
     ///     Moves <paramref name="end" /> toward <paramref name="target" /> by rotating <paramref name="upper" /> and
-    ///     <paramref name="lower" />.
-    ///     Expected outcome: the remaining distance (m) from the end bone to the target (0 when reachable).
+    ///     <paramref name="lower" />. Expected outcome: the remaining distance (m) from the end bone to the target (0
+    ///     when reachable).
     /// </summary>
     internal static float Solve(Transform upper, Transform lower, Transform end, Vector3 target)
     {

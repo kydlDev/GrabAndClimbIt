@@ -1,4 +1,5 @@
-// kydl:test-only - presses the game's own Jump button through DrakesTestLab's input injector; reads the last climb decision
+// kydl:test-only - presses the game's own Jump button through DrakesTestLab's input injector; reads the last climb
+// decision
 
 using System;
 using System.Collections;
@@ -13,13 +14,11 @@ namespace GrabAndClimbIt.Testing.TestHooks;
 
 /// <summary>
 ///     Real key input for the climb tests (user 2026-12-07: the first tests set the move direction and called Jump()
-///     themselves, so the path
-///     keyboard -> PlayerController -> SetControls -> Jump was never tested). A suite holds W with the built-in step
-///     <c>{"do":"pressKey","button":"Forward","frames":N}</c>; that step waits until every held key is up, so the Jump
-///     presses that must happen
-///     WHILE W is held are armed here first and fired through the same DrakesTestLab injector
-///     (DrakesTestLab.Automation.InputInjector.PressButton),
-///     which the game reads as a real button press.
+///     themselves, so the path keyboard -> PlayerController -> SetControls -> Jump was never tested). A suite holds W
+///     with the built-in step <c>{"do":"pressKey","button":"Forward","frames":N}</c>; that step waits until every held
+///     key is up, so the Jump presses that must happen WHILE W is held are armed here first and fired through the same
+///     DrakesTestLab injector (DrakesTestLab.Automation.InputInjector.PressButton), which the game reads as a real
+///     button press.
 /// </summary>
 internal static class ClimbInputHooks
 {
@@ -33,9 +32,9 @@ internal static class ClimbInputHooks
         ?.GetMethod("PressButton", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic));
 
     /// <summary>
-    ///     Arms a Jump press <paramref name="seconds" /> s from now and, when <paramref name="again" /> &gt; 0, a second one
-    ///     that many s later (the
-    ///     wall-contact double jump). Seconds, not frames: the lab runs at ~150 fps. Expected outcome: "jump armed at +S s
+    ///     Arms a Jump press <paramref name="seconds" /> s from now and, when <paramref name="again" /> &gt; 0, a
+    ///     second one that many s later (the wall-contact double jump). Seconds, not frames: the lab runs at ~150 fps.
+    ///     Expected outcome: "jump armed at +S s
     ///     (and +T s)";
     ///     "no input injector" without DrakesTestLab.
     /// </summary>
@@ -78,8 +77,8 @@ internal static class ClimbInputHooks
     private static void Fire(int n)
     {
         Player p = Player.m_localPlayer;
-        // held ~0.08 s like a real key: the game reads Jump in its 50 Hz physics step (PlayerController.FixedUpdate, held-now-not-before), a 2-frame
-        // press at ~150 fps fell between two steps and was lost (TestLab reach1)
+        // held ~0.08 s like a real key: the game reads Jump in its 50 Hz physics step (PlayerController.FixedUpdate,
+        // held-now-not-before), a 2-frame press at ~150 fps fell between two steps and was lost (TestLab reach1)
         int hold = Mathf.Max(4, Mathf.CeilToInt(0.08f / Mathf.Max(0.001f, Time.unscaledDeltaTime)));
         Press.Invoke(null, new object[] { "Jump", hold });
         ModLog.Info("ClimbInputHooks: Jump press " + n + " at frame " + Time.frameCount + " held " + hold + " frames" +
@@ -90,8 +89,8 @@ internal static class ClimbInputHooks
     }
 
     /// <summary>
-    ///     Forgets the last decision, so a press that never reaches the game reads "&lt;none&gt;" instead of the previous
-    ///     test's answer.
+    ///     Forgets the last decision, so a press that never reaches the game reads "&lt;none&gt;" instead of the
+    ///     previous test's answer.
     /// </summary>
     [TestHook("GrabAndClimbIt.clearDecision")]
     private static string ClearDecision()
@@ -118,10 +117,9 @@ internal static class ClimbInputHooks
     }
 
     /// <summary>
-    ///     Checks the last press's top against the world without the probe: a ray straight down at the same spot from 10 m
-    ///     above. Expected outcome:
-    ///     "top matches (probe Y, world Y, off D m)" within 0.1 m; "top OFF ..." otherwise; "no top" when the press found
-    ///     none.
+    ///     Checks the last press's top against the world without the probe: a ray straight down at the same spot from
+    ///     10 m above. Expected outcome: "top matches (probe Y, world Y, off D m)" within 0.1 m; "top OFF ..."
+    ///     otherwise; "no top" when the press found none.
     /// </summary>
     [TestHook("GrabAndClimbIt.lastTopCheck")]
     private static string LastTopCheck()
@@ -177,7 +175,9 @@ internal static class ClimbInputHooks
         }
     }
 
-    /// <summary>Stops recording. Expected outcome: "feet rose R m" (the highest point above where the recording started).</summary>
+    /// <summary>
+    ///     Stops recording. Expected outcome: "feet rose R m" (the highest point above where the recording started).
+    /// </summary>
     [TestHook("GrabAndClimbIt.trackedHeight")]
     private static string TrackedHeight()
     {
