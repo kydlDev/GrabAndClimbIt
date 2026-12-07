@@ -100,47 +100,57 @@ internal static class ModSettings
     /// the first of the given (section, key, section, key, ...) pairs that holds a bool; true when there is none.
     private static bool Old(ConfigFile c, params string[] sectionAndKey)
     {
+        IDictionary dict = Orphans(c);
+        bool found = false;
+        bool value = true;
+        for (int i = 0; dict != null && !found && i + 1 < sectionAndKey.Length; i += SectionKeyPair)
+        {
+            found = OrphanBool(dict, new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]), out bool b);
+            value = found ? b : value;
+        }
+
         if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"ModSettings.Old(c={RuleLog.Shown(c)})");
+            ModLog.Verbose(
+                $"ModSettings.Old: returns {value} - found={found} in {sectionAndKey.Length / SectionKeyPair} " +
+                $"section/key pair(s), orphans {(dict != null ? dict.Count : 0)} (no orphan holding a bool = true)");
         }
 
+        return value;
+    }
+
+    /// <summary>
+    ///     Expected outcome: the config file's orphaned entries (moved or removed settings still in the file), or null
+    ///     when this BepInEx build does not have them.
+    /// </summary>
+    private static IDictionary Orphans(ConfigFile c)
+    {
         // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same
-#pragma warning disable S3011 // D-030: OrphanedEntries has no public accessor
         // way)
+#pragma warning disable S3011 // D-030: OrphanedEntries has no public accessor
         PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries",
-#pragma warning restore S3011
             BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+#pragma warning restore S3011
         IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
-        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += SectionKeyPair)
+        if (RuleLog.IsOn())
         {
-            var def = new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]);
-            bool b;
-            if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out b))
-            {
-                {
-                    bool returnedAt50 = b;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose($"ModSettings.Old: returns {RuleLog.Shown(returnedAt50)} (line 50)");
-                    }
-
-                    return returnedAt50;
-                }
-            }
+            ModLog.Verbose($"ModSettings.Orphans: returns {(dict != null ? dict.Count + " entries" : "<none>")}");
         }
 
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose(
-                    $"ModSettings.Old: no orphaned entry holds a bool for " +
-                    $"the {sectionAndKey.Length / SectionKeyPair} given " +
-                    $"section/key pairs (orphans {(dict != null ? dict.Count : 0)}) - returns the default true");
-            }
+        return dict;
+    }
 
-            return true;
+    /// <summary>Expected outcome: true when the orphan <paramref name="def" /> holds a bool, given in value.</summary>
+    private static bool OrphanBool(IDictionary dict, ConfigDefinition def, out bool value)
+    {
+        value = false;
+        bool found = dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out value);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ModSettings.OrphanBool: returns {found} - [{def.Section}] {def.Key} = {value}");
         }
+
+        return found;
     }
 
     /// Expected outcome: every player entry is bound (returns that check).
