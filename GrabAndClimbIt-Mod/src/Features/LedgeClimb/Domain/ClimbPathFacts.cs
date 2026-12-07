@@ -11,7 +11,7 @@ namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
 ///     GrabClimbPath.json (D-015): foot lift at the first / last frame, the ledge height and wall distance the gripping
 ///     wrists define, and the grip window. Pure.
 /// </summary>
-internal readonly struct ClimbPathFacts
+internal readonly struct ClimbPathFacts : IEquatable<ClimbPathFacts>
 {
     internal ClimbPathFacts(float footLiftStart, float footLiftEnd, float ledgeHeight, float wallDistance,
         float gripStart, float gripEnd)
@@ -116,5 +116,67 @@ internal readonly struct ClimbPathFacts
         }
 
         return value;
+    }
+
+    /// <summary>Same values in every property (value equality, S3898).</summary>
+    public bool Equals(ClimbPathFacts other)
+    {
+        bool same = (FootLiftStart, FootLiftEnd, LedgeHeight, WallDistance, GripStart, GripEnd).Equals((
+            other.FootLiftStart, other.FootLiftEnd, other.LedgeHeight, other.WallDistance, other.GripStart,
+            other.GripEnd));
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("ClimbPathFacts.Equals", RuleLog.DetailSeconds, $"ClimbPathFacts.Equals: returns {same}");
+        }
+
+        return same;
+    }
+
+    public override bool Equals(object obj)
+    {
+        bool same = obj is ClimbPathFacts other && Equals(other);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("ClimbPathFacts.Equals(object)", RuleLog.DetailSeconds,
+                $"ClimbPathFacts.Equals(object): returns {same}");
+        }
+
+        return same;
+    }
+
+    public override int GetHashCode()
+    {
+        int hash = (FootLiftStart, FootLiftEnd, LedgeHeight, WallDistance, GripStart, GripEnd).GetHashCode();
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("ClimbPathFacts.GetHashCode", RuleLog.DetailSeconds,
+                $"ClimbPathFacts.GetHashCode: returns {hash}");
+        }
+
+        return hash;
+    }
+
+    public static bool operator ==(ClimbPathFacts left, ClimbPathFacts right)
+    {
+        bool same = left.Equals(right);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("ClimbPathFacts.operator==", RuleLog.DetailSeconds,
+                $"ClimbPathFacts.operator==: returns {same}");
+        }
+
+        return same;
+    }
+
+    public static bool operator !=(ClimbPathFacts left, ClimbPathFacts right)
+    {
+        bool differ = !left.Equals(right);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("ClimbPathFacts.operator!=", RuleLog.DetailSeconds,
+                $"ClimbPathFacts.operator!=: returns {differ}");
+        }
+
+        return differ;
     }
 }

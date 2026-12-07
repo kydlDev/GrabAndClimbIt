@@ -1,5 +1,6 @@
 // LedgeShape.cs - what the physics probe found in front of the player, as pure data.
 
+using System;
 using GrabAndClimbIt.Core;
 
 namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
@@ -9,7 +10,7 @@ namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
 ///     <see cref="LedgeRules" /> stays unit-testable. Heights are measured from the player's feet, distances along the
 ///     probe direction, all in metres.
 /// </summary>
-internal readonly struct LedgeShape
+internal readonly struct LedgeShape : IEquatable<LedgeShape>
 {
     internal LedgeShape(bool wallHit, float wallDistance, float topHeight, float topNormalY, bool headroomFree)
     {
@@ -56,5 +57,63 @@ internal readonly struct LedgeShape
         }
 
         return text;
+    }
+
+    /// <summary>Same values in every property (value equality, S3898).</summary>
+    public bool Equals(LedgeShape other)
+    {
+        bool same = (WallHit, WallDistance, TopHeight, TopNormalY, HeadroomFree).Equals((other.WallHit,
+            other.WallDistance, other.TopHeight, other.TopNormalY, other.HeadroomFree));
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("LedgeShape.Equals", RuleLog.DetailSeconds, $"LedgeShape.Equals: returns {same}");
+        }
+
+        return same;
+    }
+
+    public override bool Equals(object obj)
+    {
+        bool same = obj is LedgeShape other && Equals(other);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("LedgeShape.Equals(object)", RuleLog.DetailSeconds,
+                $"LedgeShape.Equals(object): returns {same}");
+        }
+
+        return same;
+    }
+
+    public override int GetHashCode()
+    {
+        int hash = (WallHit, WallDistance, TopHeight, TopNormalY, HeadroomFree).GetHashCode();
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("LedgeShape.GetHashCode", RuleLog.DetailSeconds, $"LedgeShape.GetHashCode: returns {hash}");
+        }
+
+        return hash;
+    }
+
+    public static bool operator ==(LedgeShape left, LedgeShape right)
+    {
+        bool same = left.Equals(right);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("LedgeShape.operator==", RuleLog.DetailSeconds, $"LedgeShape.operator==: returns {same}");
+        }
+
+        return same;
+    }
+
+    public static bool operator !=(LedgeShape left, LedgeShape right)
+    {
+        bool differ = !left.Equals(right);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("LedgeShape.operator!=", RuleLog.DetailSeconds, $"LedgeShape.operator!=: returns {differ}");
+        }
+
+        return differ;
     }
 }

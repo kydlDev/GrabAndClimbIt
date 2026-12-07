@@ -185,6 +185,7 @@ internal sealed class ModelViewerRig : IModelScene
             axis = "Z";
         }
 
+        // X is the longest axis: the model already lies along it
         _model.transform.localRotation = lay;
         Bounds laid = WorldBounds(_model);
         // the model's centre on the pivot (the orbit's centre)

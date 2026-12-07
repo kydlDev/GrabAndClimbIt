@@ -1,5 +1,6 @@
 // LedgeGeometry.cs - the world positions of a probed ledge: wall hit, facing and top point.
 
+using System;
 using GrabAndClimbIt.Core;
 using KydlCore.Common;
 using UnityEngine;
@@ -10,7 +11,7 @@ namespace GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
 ///     World positions of a probed ledge: where the wall was hit, which way it faces, and the top point the player
 ///     climbs onto.
 /// </summary>
-internal readonly struct LedgeGeometry
+internal readonly struct LedgeGeometry : IEquatable<LedgeGeometry>
 {
     internal LedgeGeometry(Vector3 wallPoint, Vector3 wallNormal, Vector3 topPoint)
     {
@@ -48,5 +49,65 @@ internal readonly struct LedgeGeometry
         }
 
         return text;
+    }
+
+    /// <summary>Same values in every property (value equality, S3898).</summary>
+    public bool Equals(LedgeGeometry other)
+    {
+        bool same = (WallPoint, WallNormal, TopPoint).Equals((other.WallPoint, other.WallNormal, other.TopPoint));
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("LedgeGeometry.Equals", RuleLog.DetailSeconds, $"LedgeGeometry.Equals: returns {same}");
+        }
+
+        return same;
+    }
+
+    public override bool Equals(object obj)
+    {
+        bool same = obj is LedgeGeometry other && Equals(other);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("LedgeGeometry.Equals(object)", RuleLog.DetailSeconds,
+                $"LedgeGeometry.Equals(object): returns {same}");
+        }
+
+        return same;
+    }
+
+    public override int GetHashCode()
+    {
+        int hash = (WallPoint, WallNormal, TopPoint).GetHashCode();
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("LedgeGeometry.GetHashCode", RuleLog.DetailSeconds,
+                $"LedgeGeometry.GetHashCode: returns {hash}");
+        }
+
+        return hash;
+    }
+
+    public static bool operator ==(LedgeGeometry left, LedgeGeometry right)
+    {
+        bool same = left.Equals(right);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("LedgeGeometry.operator==", RuleLog.DetailSeconds,
+                $"LedgeGeometry.operator==: returns {same}");
+        }
+
+        return same;
+    }
+
+    public static bool operator !=(LedgeGeometry left, LedgeGeometry right)
+    {
+        bool differ = !left.Equals(right);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("LedgeGeometry.operator!=", RuleLog.DetailSeconds,
+                $"LedgeGeometry.operator!=: returns {differ}");
+        }
+
+        return differ;
     }
 }

@@ -264,6 +264,7 @@ internal sealed class LedgeClimbFeature : IFeature
             problem = $"path '{PathAsset}' unreadable: {parseError}";
         }
 
+        // clip and path are loaded: no problem
         ModLog.Verbose($"LedgeClimbFeature.AssetProblem: returns {problem ?? "<none>"}");
         return problem;
     }

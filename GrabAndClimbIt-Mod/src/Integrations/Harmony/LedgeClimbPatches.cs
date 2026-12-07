@@ -14,7 +14,7 @@ namespace GrabAndClimbIt.Integrations.Harmony;
 [HarmonyPatch(typeof(Character), nameof(Character.Jump))]
 internal static class JumpToClimbPatch
 {
-    private static bool Prefix(Character __instance, bool force)
+    internal static bool Prefix(Character __instance, bool force)
     {
         if (RuleLog.IsOn())
         {
@@ -55,7 +55,7 @@ internal static class JumpToClimbPatch
 [HarmonyPatch(typeof(Character), "UpdateMotion")]
 internal static class SkipMotionWhileClimbingPatch
 {
-    private static bool Prefix(Character __instance)
+    internal static bool Prefix(Character __instance)
     {
         bool runGameMotion = !ReferenceEquals(__instance, ClimbController.Active);
         if (!runGameMotion && ModLog.IsDue("SkipMotionWhileClimbingPatch.Prefix", RuleLog.StatusSeconds))
@@ -73,7 +73,7 @@ internal static class SkipMotionWhileClimbingPatch
 [HarmonyPatch(typeof(Player), "TakeInput")]
 internal static class NoInputWhileClimbingPatch
 {
-    private static void Postfix(Player __instance, ref bool __result)
+    internal static void Postfix(Player __instance, ref bool __result)
     {
         if (RuleLog.IsOn())
         {

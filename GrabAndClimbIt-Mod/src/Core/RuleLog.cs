@@ -16,22 +16,22 @@ namespace GrabAndClimbIt.Core;
 public static class RuleLog
 {
     /// <summary>Seconds between two status lines of one key: the usual pace of per-call and per-frame lines.</summary>
-    public const double StatusSeconds = 2d;
+    internal const double StatusSeconds = 2d;
 
     /// <summary>Seconds between two detail lines of one key (ToString and other chatty helpers).</summary>
-    public const double DetailSeconds = 5d;
+    internal const double DetailSeconds = 5d;
 
     /// <summary>Seconds between two lines of code that runs every frame of a climb.</summary>
-    public const double FrameSeconds = 0.5d;
+    internal const double FrameSeconds = 0.5d;
 
     /// <summary>Seconds between two lines of the climb's own per-frame status (the busiest key).</summary>
-    public const double FastFrameSeconds = 0.25d;
+    internal const double FastFrameSeconds = 0.25d;
 
     /// <summary>The longest text <see cref="Shown" /> returns before it cuts the value.</summary>
-    public const int MaxShownLength = 160;
+    internal const int MaxShownLength = 160;
 
     /// <summary>Log lines show small lengths in centimetres: metres times this.</summary>
-    public const float CentimetresPerMetre = 100f;
+    internal const float CentimetresPerMetre = 100f;
 
     private const double MillisecondsPerSecond = 1000d;
     private static readonly Dictionary<string, long> LastWritten = new();

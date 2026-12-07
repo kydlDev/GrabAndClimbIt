@@ -73,6 +73,7 @@ internal sealed class CodeText
             depth--;
         }
 
+        // any other character leaves the depth as it is
         bool closing = depth < 0;
         bool format = depth == 0 && c == ':' && !InsideBrackets();
         while (format && _i < _text.Length && _text[_i] != '}')
@@ -186,8 +187,10 @@ internal sealed class CodeText
         }
 
         Blank(); // opening quote
-        while (_i < _text.Length && !StringStep(interpolated, verbatim))
+        bool closed = false;
+        while (_i < _text.Length && !closed)
         {
+            closed = StringStep(interpolated, verbatim);
         }
     }
 

@@ -170,6 +170,7 @@ public class LoggingRulesTests
                     args.Add(text.Substring(argStart, i - argStart));
                     argStart = i + 1;
                 }
+                // any other character belongs to the current argument
             }
 
             args.Add(text.Substring(argStart, Math.Max(0, i - 1 - argStart)));

@@ -21,7 +21,7 @@ namespace GrabAndClimbIt.Testing;
 internal static class InGameTests
 {
     /// The player config is bound and the mod is switched on.
-    private static string Startup_ConfigBound()
+    internal static string Startup_ConfigBound()
     {
         if (ModSettings.EnableMod == null)
         {
@@ -32,7 +32,7 @@ internal static class InGameTests
     }
 
     /// The installer ran and the feature registry holds the mod's features (each started per its Enable switch).
-    private static string Startup_FeaturesInstalled()
+    internal static string Startup_FeaturesInstalled()
     {
         ModInstaller inst = ModInstaller.Current;
         if (inst == null)
@@ -50,7 +50,7 @@ internal static class InGameTests
     }
 
     /// KydlCore (hard dependency, T-070) is loaded: it owns the KY hub (F6) with this mod's tabs.
-    private static string Startup_CoreLoaded()
+    internal static string Startup_CoreLoaded()
     {
         bool loaded = Chainloader.PluginInfos.ContainsKey(Plugin.ModGuid);
         ModLog.Verbose("InGameTests: Startup_CoreLoaded " + loaded);
@@ -61,7 +61,7 @@ internal static class InGameTests
 
     /// The ledge climb feature started and found its clip + path in the bundle (D-004, D-013). Detail names what is
     /// missing.
-    private static string Startup_LedgeClimbAssetsLoaded()
+    internal static string Startup_LedgeClimbAssetsLoaded()
     {
         LedgeClimbFeature f = LedgeClimbFeature.Instance;
         if (f == null)
@@ -81,7 +81,7 @@ internal static class InGameTests
     }
 
     /// The local player exists once a world is loaded (example of a World_ test; replace with the mod's own checks).
-    private static string World_PlayerPresent()
+    internal static string World_PlayerPresent()
     {
         Player p = Player.m_localPlayer;
         ModLog.Verbose("InGameTests: World_PlayerPresent player " + (p != null ? p.GetPlayerName() : "null"));

@@ -34,9 +34,18 @@ internal static class LedgeProbe
     ///     Solid world layers, as Valheim's own ground ray uses them, without characters (the player's capsule must not
     ///     count).
     /// </summary>
-    private static int Mask => s_mask != 0
-        ? s_mask
-        : s_mask = LayerMask.GetMask("Default", "static_solid", "Default_small", "piece", "terrain", "vehicle");
+    private static int Mask
+    {
+        get
+        {
+            if (s_mask == 0)
+            {
+                s_mask = LayerMask.GetMask("Default", "static_solid", "Default_small", "piece", "terrain", "vehicle");
+            }
+
+            return s_mask;
+        }
+    }
 
     /// <summary>
     ///     Expected outcome: how far the feet are above the solid ground below them (m); 0 standing;

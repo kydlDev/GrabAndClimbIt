@@ -1,5 +1,6 @@
 // Plugin.cs - the BepInEx entry point of GrabAndClimbIt (log, config, texts, features, Harmony).
 
+using System;
 using System.IO;
 using System.Reflection;
 using BepInEx;
@@ -24,7 +25,7 @@ namespace GrabAndClimbIt.Bootstrap;
 // mod needs a newer KydlCore.
 [BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.0")]
 // Network compatibility (exact version on every player) comes from KydlCore's ServerSync, see ModSync.cs.
-public class Plugin : BaseUnityPlugin
+public class Plugin : BaseUnityPlugin, IDisposable
 {
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG
     // heading (tests check it).
@@ -33,13 +34,13 @@ public class Plugin : BaseUnityPlugin
     public const string ModVersion = "1.0.0";
     public const string BundleName = "grabandclimbit";
 
-    internal static Plugin Instance;
-
-    /// This mod's AssetBundle (null while the mod has none yet: Unity has not built one).
-    internal static AssetBundle Bundle;
-
     private ConfigReloader _cfgWatcher;
     private ModInstaller _installer;
+
+    internal static Plugin Instance { get; private set; }
+
+    /// This mod's AssetBundle (null while the mod has none yet: Unity has not built one).
+    internal static AssetBundle Bundle { get; private set; }
 
     private void Awake()
     {
@@ -48,7 +49,7 @@ public class Plugin : BaseUnityPlugin
         RuleLog.Sink = ModLog.Verbose; // the pure code logs through ModLog (PROJECT_RULES 8)
         RuleLog.DebugOn = () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value;
         ModLog.Info(ModName + " " + ModVersion + " loaded (dll built " +
-                    File.GetLastWriteTime(Assembly.GetExecutingAssembly().Location).ToString("yyyy-MM-dd HH:mm:ss") +
+                    File.GetLastWriteTime(typeof(Plugin).Assembly.Location).ToString("yyyy-MM-dd HH:mm:ss") +
                     ")");
 
         // the UI kit, its log, the input lock and the F6 hub belong to KydlCore: this mod sets no log sink / owner /
@@ -62,7 +63,7 @@ public class Plugin : BaseUnityPlugin
         Bundle = LoadBundle();
         // Harmony patches live in src/Integrations/Harmony (MIGRATION_PLAN A5); each one asks the FeatureRegistry
         // whether its feature runs
-        new Harmony(ModGuid).PatchAll(Assembly.GetExecutingAssembly());
+        new Harmony(ModGuid).PatchAll(typeof(Plugin).Assembly);
         _installer = new ModInstaller(Config);
         bool installed =
             _installer.Install(); // features + the mod's KY hub page (F6), started per their Enable switches
@@ -97,16 +98,24 @@ public class Plugin : BaseUnityPlugin
             _installer = null;
         }
 
+        Dispose();
+        ModLog.Verbose(
+            $"Plugin: destroyed - config listener removed, " +
+            $"installer {(hadInstaller ? "uninstalled" : "was never installed")}, config " +
+            $"watcher {(hadWatcher ? "disposed" : "was never created")}");
+    }
+
+    /// <summary>Stops the config file watcher (called from OnDestroy; safe to call twice).</summary>
+    public void Dispose()
+    {
+        bool hadWatcher = _cfgWatcher != null;
         if (_cfgWatcher != null)
         {
             _cfgWatcher.Dispose();
             _cfgWatcher = null;
         }
 
-        ModLog.Verbose(
-            $"Plugin: destroyed - config listener removed, " +
-            $"installer {(hadInstaller ? "uninstalled" : "was never installed")}, config " +
-            $"watcher {(hadWatcher ? "disposed" : "was never created")}");
+        ModLog.Verbose("Plugin.Dispose: config watcher " + (hadWatcher ? "disposed" : "was already gone"));
     }
 
     private void OnSettingChanged(object sender, SettingChangedEventArgs e)
@@ -125,7 +134,7 @@ public class Plugin : BaseUnityPlugin
     //    new mod.
     private static AssetBundle LoadBundle()
     {
-        var asm = Assembly.GetExecutingAssembly();
+        Assembly asm = typeof(Plugin).Assembly;
         foreach (string res in asm.GetManifestResourceNames())
         {
             if (res != BundleName && !res.EndsWith("." + BundleName))
