@@ -20,17 +20,17 @@ public class DomainTextTests
     [Test]
     public void ClimberState_ToString_NamesEveryClimberValue()
     {
-        string text = new ClimberState(true, false, true, 0.75f).ToString();
+        string text = new ClimberState(true, false, true, 0.75f, 1.25f).ToString();
 
-        Assert.That(text, Is.EqualTo("onGround=True, encumbered=False, busy=True, forward=0.75"));
+        Assert.That(text, Is.EqualTo("onGround=True, encumbered=False, busy=True, forward=0.75, aboveGround=1.25m"));
     }
 
     [Test]
     public void LedgeLimits_ToString_NamesEveryLimit()
     {
-        string text = new LedgeLimits(1.0f, 2.2f, 0.8f, 0.7f, 0.5f).ToString();
+        string text = new LedgeLimits(1.8f, 3.8f, 3.0f, 2.3f, 1.2f, 0.8f, 0.7f, 0.5f).ToString();
 
-        Assert.That(text, Is.EqualTo("height=1.00..2.20m, wallDist<=0.80m, topNormalY>=0.70, forward>=0.50"));
+        Assert.That(text, Is.EqualTo("height=1.80..3.80m, groundReach<=3.00m, airReach=1.20..2.30m, wallDist<=0.80m, topNormalY>=0.70, forward>=0.50"));
     }
 
     [Test]

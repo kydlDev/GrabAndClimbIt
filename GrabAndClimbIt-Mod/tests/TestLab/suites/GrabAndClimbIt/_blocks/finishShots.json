@@ -1,0 +1,28 @@
+{
+  "params": {},
+  "steps": [
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.climbResume",
+      "expect": true,
+      "label": "let the climb finish"
+    },
+    {
+      "do": "use",
+      "block": "climbedOnTop"
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.freeCamOff",
+      "label": "remove the test camera"
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.removeWall",
+      "label": "remove the test wall"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ]
+}

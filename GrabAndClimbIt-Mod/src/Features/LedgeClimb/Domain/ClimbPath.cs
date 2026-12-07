@@ -50,6 +50,23 @@ internal sealed class ClimbPath
     internal int SampleCount => _time.Length;
 
     /// <summary>
+    /// How long the reach before the grip lasts (s, D-018): the clip's own reach (<see cref="ClimbPathFacts.GripStart"/>) plus
+    /// <paramref name="secondsPerMetre"/> for every metre the root must travel to bring the palms to this ledge (up from the start lift to the
+    /// grip height, and toward the wall), at most <paramref name="maxSeconds"/>. A ledge at the clip's own height and distance keeps the clip's
+    /// time; a higher one gets a longer, visible reach instead of a snap. Expected outcome: GripStart..max(GripStart, maxSeconds).
+    /// </summary>
+    internal float ReachSeconds(float rise, float wallDistance, float secondsPerMetre, float maxSeconds)
+    {
+        ClimbPathFacts f = Facts;
+        float up = rise - f.LedgeHeight + f.FootLiftStart;
+        float toWall = wallDistance - f.WallDistance;
+        float travel = (float)Math.Sqrt((up * up) + (toWall * toWall));
+        float seconds = Clamp(f.GripStart + (travel * secondsPerMetre), f.GripStart, Math.Max(f.GripStart, maxSeconds));
+        if (RuleLog.IsOn()) RuleLog.Verbose($"ClimbPath.ReachSeconds: returns {seconds:0.000}s - rise={rise:0.00}m, wall={wallDistance:0.00}m, travel={travel:0.00}m, {secondsPerMetre:0.00}s/m, max={maxSeconds:0.00}s");
+        return seconds;
+    }
+
+    /// <summary>
     /// When the climb ends (s) for a clip of <paramref name="clipLength"/> s: the shorter of the path and the clip. The playable's time stops at the
     /// clip's duration, and the path's last time is written rounded (1.967 for a 1.9667 s clip), so waiting for the path length alone never ended
     /// the 59-frame climb (TestLab climb3). Expected outcome: min(Length, clipLength), or Length when the clip length is not positive.

@@ -1,0 +1,52 @@
+{
+  "name": "hill3-steepest",
+  "description": "D-018 slopes: W + Space (real keys) at the foot of kydlFlat hill 3 on a ~steepest slope: the probe's top matches the world; a cliff may be climbed when its top is in range",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.hillSpot",
+      "args": {
+        "index": 3,
+        "degrees": 90
+      },
+      "contains": "hill 3:",
+      "label": "stand at the foot of hill 3, slope ahead ~steepest, facing uphill",
+      "stop": true
+    },
+    {
+      "do": "use",
+      "block": "hillPress"
+    },
+    {
+      "do": "invoke",
+      "method": "Kydl.GameProbe.ProbeApi.Screenshot",
+      "label": "picture: hill 3 steepest"
+    },
+    {
+      "do": "use",
+      "block": "hillEnd"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "GrabAndClimbIt"
+    }
+  ]
+}

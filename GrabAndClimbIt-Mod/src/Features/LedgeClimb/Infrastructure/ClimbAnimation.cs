@@ -57,6 +57,18 @@ internal sealed class ClimbAnimation : IDisposable
         if (RuleLog.IsOn()) ModLog.Verbose($"ClimbAnimation.Freeze: clip held at t={time:0.00}s");
     }
 
+    /// <summary>Playback speed of the clip (1 = as authored; below 1 during a long reach, D-018). Ignored while a test holds the clip.</summary>
+    internal void SetSpeed(float speed)
+    {
+        if (!_graph.IsValid() || _clip.GetSpeed() == 0d)
+        {
+            if (RuleLog.IsOn()) ModLog.Verbose($"ClimbAnimation.SetSpeed: returns without a change - graphValid={_graph.IsValid()}, speed={speed:0.00}");
+            return;
+        }
+        _clip.SetSpeed(speed);
+        if (RuleLog.IsOn()) ModLog.Verbose($"ClimbAnimation.SetSpeed: speed={speed:0.00}");
+    }
+
     /// <summary>TestLab only: lets a frozen clip play on at normal speed.</summary>
     internal void Resume()
     {

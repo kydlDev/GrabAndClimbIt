@@ -1,0 +1,23 @@
+{
+  "params": {
+    "height": 2.0,
+    "distance": 0.6
+  },
+  "steps": [
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.wallAhead",
+      "args": {
+        "distance": "{{distance}}",
+        "height": "{{height}}"
+      },
+      "contains": "wall at",
+      "label": "wall {{height}} m high, face {{distance}} m ahead (real top height in the answer)",
+      "stop": true
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    }
+  ]
+}

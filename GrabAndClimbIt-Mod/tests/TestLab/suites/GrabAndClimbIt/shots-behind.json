@@ -1,0 +1,136 @@
+{
+  "name": "shots-behind",
+  "description": "Pictures for the animation review: the climb onto a 2.5 m wall held at 9 clip times, test camera behind of the climber (GameProbe shots in the _testruns session); then the climb finishes on the top",
+  "timeout": 120,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "wall",
+      "args": {
+        "height": 2.5,
+        "distance": 0.6
+      }
+    },
+    {
+      "do": "use",
+      "block": "walkJump",
+      "args": {
+        "jumpAt": 0.12,
+        "again": 0,
+        "hold": 30
+      }
+    },
+    {
+      "do": "use",
+      "block": "decision",
+      "args": {
+        "label": "climb started",
+        "regex": "^climb:"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.freeCam",
+      "args": {
+        "azimuth": 0,
+        "elevation": 8,
+        "metres": 3.4
+      },
+      "contains": "camera at",
+      "label": "test camera behind of the climber"
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 0.1,
+        "view": "behind"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 0.25,
+        "view": "behind"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 0.6,
+        "view": "behind"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 0.93,
+        "view": "behind"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 1.13,
+        "view": "behind"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 1.27,
+        "view": "behind"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 1.4,
+        "view": "behind"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 1.53,
+        "view": "behind"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 1.8,
+        "view": "behind"
+      }
+    },
+    {
+      "do": "use",
+      "block": "finishShots"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "GrabAndClimbIt"
+    }
+  ]
+}

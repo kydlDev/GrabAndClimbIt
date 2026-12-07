@@ -1,0 +1,53 @@
+{
+  "name": "jump-reach",
+  "description": "D-018 measurement: how high a normal jump lifts the feet (the ground reach of 3.0 m = this rise + the arms' reach). Reports the rise; fails below 0.5 m (the jump did not happen)",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.trackHeight",
+      "contains": "tracking",
+      "label": "record the feet height"
+    },
+    {
+      "do": "pressKey",
+      "button": "Jump",
+      "frames": 2,
+      "label": "press Space"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.trackedHeight",
+      "regex": "feet rose (0\\.[5-9]|[1-9])",
+      "label": "the jump lifted the feet at least 0.5 m"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "GrabAndClimbIt"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "params": {},
+  "steps": [
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "use",
+      "block": "walkJump"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.lastDecision",
+      "regex": "^(climb|vanilla jump)",
+      "label": "the press was decided (all inputs in the answer)"
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.lastTopCheck",
+      "regex": "^(top matches|no top)",
+      "label": "any top the probe found is the real ground there (<= 0.1 m)"
+    }
+  ]
+}

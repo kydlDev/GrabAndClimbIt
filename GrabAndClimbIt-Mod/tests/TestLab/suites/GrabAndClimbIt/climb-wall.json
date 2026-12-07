@@ -1,6 +1,6 @@
 {
   "name": "climb-wall",
-  "description": "D-004/D-005/D-014: walk + jump in front of a 2 m stone wall (stone_wall_4x2, 4 x 2 x 1 m) climbs onto it: the probe accepts it, the climb starts instead of the jump, ends standing on the top, palms on the edge mid-grip (<= 5 cm)",
+  "description": "D-004/D-014/D-018: W + Space (real key presses) in front of a 2 m wall climbs onto it: the climb starts instead of the jump, ends standing on the top, palms on the edge mid-grip, the probe's top is the real top",
   "timeout": 60,
   "steps": [
     {
@@ -10,53 +10,33 @@
       "label": "start on the arena spot"
     },
     {
-      "do": "hook",
-      "name": "GrabAndClimbIt.wallAhead",
+      "do": "use",
+      "block": "wall",
       "args": {
+        "height": 2.0,
         "distance": 0.6
-      },
-      "contains": "wall at",
-      "label": "stone_wall_4x2 placed 0.6 m in front (bounds in the answer)",
-      "stop": true
+      }
     },
     {
-      "do": "wait",
-      "seconds": 1
+      "do": "use",
+      "block": "walkJump",
+      "args": {
+        "jumpAt": 0.12,
+        "again": 0,
+        "hold": 60
+      }
     },
     {
-      "do": "hook",
-      "name": "GrabAndClimbIt.probe",
-      "contains": "climb:",
-      "label": "probe accepts the wall (on failure the answer lists every input)",
-      "stop": true
+      "do": "use",
+      "block": "decision",
+      "args": {
+        "label": "walk + jump started a climb",
+        "regex": "^climb:"
+      }
     },
     {
-      "do": "hook",
-      "name": "GrabAndClimbIt.walkJump",
-      "expect": true,
-      "label": "walk + jump starts a climb",
-      "stop": true
-    },
-    {
-      "do": "wait",
-      "until": {
-        "check": "hook",
-        "name": "GrabAndClimbIt.climbing",
-        "expect": false
-      },
-      "timeout": 8
-    },
-    {
-      "do": "hook",
-      "name": "GrabAndClimbIt.lastClimb",
-      "contains": "done ontop=True",
-      "label": "climb finished standing on the top"
-    },
-    {
-      "do": "hook",
-      "name": "GrabAndClimbIt.lastClimb",
-      "contains": "palmsOk=True",
-      "label": "palms on the edge mid-grip"
+      "do": "use",
+      "block": "climbedOnTop"
     },
     {
       "do": "hook",

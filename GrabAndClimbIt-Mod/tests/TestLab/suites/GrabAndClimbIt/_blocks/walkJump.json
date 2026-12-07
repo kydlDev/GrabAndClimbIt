@@ -1,0 +1,26 @@
+{
+  "params": {
+    "jumpAt": 0.12,
+    "again": 0,
+    "hold": 60
+  },
+  "steps": [
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.jumpAfter",
+      "args": {
+        "seconds": "{{jumpAt}}",
+        "again": "{{again}}"
+      },
+      "contains": "jump armed",
+      "label": "Jump armed {{jumpAt}} s into the walk (second press after {{again}} s more, 0 = none)",
+      "stop": true
+    },
+    {
+      "do": "pressKey",
+      "button": "Forward",
+      "frames": "{{hold}}",
+      "label": "hold W (Forward) for {{hold}} frames while Jump is pressed"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "params": {},
+  "steps": [
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "GrabAndClimbIt.climbing",
+        "expect": false
+      },
+      "timeout": 8
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.lastClimb",
+      "contains": "done ontop=True",
+      "label": "climb finished standing on the top"
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.lastClimb",
+      "contains": "palmsOk=True",
+      "label": "palms on the edge mid-grip (<= 5 cm)"
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.lastTopCheck",
+      "contains": "top matches",
+      "label": "the probe's top is the real top (<= 0.1 m)"
+    }
+  ]
+}

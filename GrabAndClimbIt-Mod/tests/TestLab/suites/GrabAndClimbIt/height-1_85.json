@@ -1,0 +1,61 @@
+{
+  "name": "height-1_85",
+  "description": "D-018 height matrix, real keys: a 1.85 m wall - 1.85 m: lowest climbable",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "wall",
+      "args": {
+        "height": 1.85,
+        "distance": 0.6
+      }
+    },
+    {
+      "do": "use",
+      "block": "walkJump",
+      "args": {
+        "jumpAt": 0.12,
+        "again": 0,
+        "hold": 60
+      }
+    },
+    {
+      "do": "use",
+      "block": "decision",
+      "args": {
+        "label": "1.85 m: lowest climbable",
+        "regex": "^climb:"
+      }
+    },
+    {
+      "do": "use",
+      "block": "climbedOnTop"
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.removeWall",
+      "label": "remove the test wall"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "GrabAndClimbIt"
+    }
+  ]
+}
