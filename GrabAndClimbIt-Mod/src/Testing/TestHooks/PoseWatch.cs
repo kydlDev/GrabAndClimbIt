@@ -3,6 +3,7 @@
 // knees and stretched bones
 
 using System;
+using GrabAndClimbIt.Core;
 using GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
 using KydlCore.Common;
 using UnityEngine;
@@ -78,65 +79,86 @@ internal sealed class PoseWatch : MonoBehaviour
         Transform root = _player.transform;
         if (ClimbController.ActiveWeight < FullClipWeight)
         {
-            Animator a = _animator;
-
-            Vector3 B(HumanBodyBones b)
-            {
-                Transform x = a.GetBoneTransform(b);
-                return x != null ? x.position : root.position;
-            }
-
-            _blendKneeGap = Mathf.Min(_blendKneeGap,
-                Vector3.Dot(B(HumanBodyBones.LeftLowerLeg) - B(HumanBodyBones.RightLowerLeg), -root.right));
-            _blendFootGap = Mathf.Min(_blendFootGap,
-                Vector3.Dot(B(HumanBodyBones.LeftFoot) - B(HumanBodyBones.RightFoot), -root.right));
-            _blendFrames++;
+            WatchBlend(root);
             return;
         }
 
-        Vector3 left = -root.right;
+        TrackGaps(-root.right, t);
+        TrackKnees(root, t);
+        TrackStretch(t);
+        _frames++;
+    }
 
-        Vector3 P(HumanBodyBones b)
+    /// <summary>The bone's position, the root's when the rig has no such bone.</summary>
+    private Vector3 Bone(HumanBodyBones b)
+    {
+        Transform x = _animator.GetBoneTransform(b);
+        return x != null ? x.position : _player.transform.position;
+    }
+
+    /// <summary>
+    ///     How far <paramref name="a" /> is to the left of <paramref name="b" /> (m; negative = crossed).
+    /// </summary>
+    private float Gap(HumanBodyBones a, HumanBodyBones b, Vector3 left)
+    {
+        return Vector3.Dot(Bone(a) - Bone(b), left);
+    }
+
+    /// <summary>A fade frame (clip weight below 1): only noted, not judged.</summary>
+    private void WatchBlend(Transform root)
+    {
+        _blendKneeGap = Mathf.Min(_blendKneeGap,
+            Gap(HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, -root.right));
+        _blendFootGap = Mathf.Min(_blendFootGap, Gap(HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, -root.right));
+        _blendFrames++;
+    }
+
+    private void TrackGaps(Vector3 left, float t)
+    {
+        Track(ref _kneeGap, ref _kneeGapT, Gap(HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, left), t);
+        Track(ref _footGap, ref _footGapT, Gap(HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, left), t);
+        Track(ref _handGap, ref _handGapT, Gap(HumanBodyBones.LeftHand, HumanBodyBones.RightHand, left), t);
+    }
+
+    private void TrackKnees(Transform root, float t)
+    {
+        TrackKnee(HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, root, t);
+        TrackKnee(HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, root, t);
+    }
+
+    private void TrackKnee(HumanBodyBones hipBone, HumanBodyBones kneeBone, HumanBodyBones ankleBone, Transform root,
+        float t)
+    {
+        Vector3 hip = Bone(hipBone);
+        Vector3 knee = Bone(kneeBone);
+        Vector3 ankle = Bone(ankleBone);
+        // hinge: thigh x shin along the body's right is positive for a normally bent knee (shin turned back), negative
+        // when bent backward
+        Vector3 thigh = (knee - hip).normalized;
+        Vector3 shin = (ankle - knee).normalized;
+        float back = -Mathf.Asin(Mathf.Clamp(Vector3.Dot(Vector3.Cross(thigh, shin), root.right), -1f, 1f)) *
+                     Mathf.Rad2Deg;
+        if (back > _kneeBack)
         {
-            Transform x = _animator.GetBoneTransform(b);
-            return x != null ? x.position : root.position;
+            _kneeBack = back;
+            _kneeBackT = t;
         }
+    }
 
-        Track(ref _kneeGap, ref _kneeGapT,
-            Vector3.Dot(P(HumanBodyBones.LeftLowerLeg) - P(HumanBodyBones.RightLowerLeg), left), t);
-        Track(ref _footGap, ref _footGapT, Vector3.Dot(P(HumanBodyBones.LeftFoot) - P(HumanBodyBones.RightFoot), left),
-            t);
-        Track(ref _handGap, ref _handGapT, Vector3.Dot(P(HumanBodyBones.LeftHand) - P(HumanBodyBones.RightHand), left),
-            t);
-        foreach (bool l in new[] { true, false })
-        {
-            Vector3 hip = P(l ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg);
-            Vector3 knee = P(l ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg);
-            Vector3 ankle = P(l ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
-            // hinge: thigh x shin along the body's right is positive for a normally bent knee (shin turned back),
-            // negative when bent backward
-            Vector3 thigh = (knee - hip).normalized, shin = (ankle - knee).normalized;
-            float back = -Mathf.Asin(Mathf.Clamp(Vector3.Dot(Vector3.Cross(thigh, shin), root.right), -1f, 1f)) *
-                         Mathf.Rad2Deg;
-            if (back > _kneeBack)
-            {
-                _kneeBack = back;
-                _kneeBackT = t;
-            }
-        }
-
+    private void TrackStretch(float t)
+    {
         if (_rest == null)
         {
             _rest = new float[Bones.Length];
             for (int i = 0; i < Bones.Length; i++)
             {
-                _rest[i] = Vector3.Distance(P(Bones[i].a), P(Bones[i].b));
+                _rest[i] = Vector3.Distance(Bone(Bones[i].a), Bone(Bones[i].b));
             }
         }
 
         for (int i = 0; i < Bones.Length; i++)
         {
-            float d = Math.Abs(Vector3.Distance(P(Bones[i].a), P(Bones[i].b)) - _rest[i]);
+            float d = Math.Abs(Vector3.Distance(Bone(Bones[i].a), Bone(Bones[i].b)) - _rest[i]);
             if (d > _stretch)
             {
                 _stretch = d;
@@ -144,8 +166,6 @@ internal sealed class PoseWatch : MonoBehaviour
                 _stretchBone = Bones[i].name;
             }
         }
-
-        _frames++;
     }
 
     /// <summary>
@@ -191,52 +211,43 @@ internal sealed class PoseWatch : MonoBehaviour
         }
 
         PoseWatch w = s_watch;
-        string bad = "";
-        if (w._kneeGap < Crossed)
-        {
-            bad += "knees crossed; ";
-        }
-
-        if (w._footGap < Crossed)
-        {
-            bad += "feet crossed; ";
-        }
-
-        if (w._handGap < Crossed)
-        {
-            bad += "hands crossed; ";
-        }
-
-        string touch = (w._kneeGap < Touch ? " knees touched;" : "") + (w._footGap < Touch ? " feet touched;" : "") +
-                       (w._handGap < Touch ? " hands touched;" : "");
-        if (w._kneeBack > MaxKneeBack)
-        {
-            bad += "knee bends backward; ";
-        }
-
-        if (w._stretch > MaxStretch)
-        {
-            bad += "bone stretched; ";
-        }
-
-        string values = "frames " + w._frames + ", knee gap min " + w._kneeGap.ToString("0.00") + " m at t=" +
-                        w._kneeGapT.ToString("0.00")
-                        + ", foot gap min " + w._footGap.ToString("0.00") + " m at t=" + w._footGapT.ToString("0.00")
-                        + ", hand gap min " + w._handGap.ToString("0.00") + " m at t=" + w._handGapT.ToString("0.00")
-                        + ", knee bent backward max " + w._kneeBack.ToString("0") + " deg at t=" +
-                        w._kneeBackT.ToString("0.00")
-                        + ", stretch max " + (w._stretch * 100f).ToString("0.0") + " cm (" + w._stretchBone +
-                        ") at t=" + w._stretchT.ToString("0.00");
-        values += touch.Length > 0 ? ", note:" + touch : "";
-        if (w._blendFrames > 0)
-        {
-            values += ", blend (fade frames, not judged): " + w._blendFrames + " frames, knee gap min " +
-                      w._blendKneeGap.ToString("0.00") + " m, foot gap min " + w._blendFootGap.ToString("0.00") + " m";
-        }
-
+        string bad = w.Problems();
+        string values = w.Values();
         string r = bad.Length == 0 ? "pose ok (" + values + ")" : "pose BAD: " + bad + "(" + values + ")";
         ModLog.Info("PoseWatch: " + r);
         return r;
+    }
+
+    /// <summary>Every limit that failed on some climb frame ("" when all held).</summary>
+    private string Problems()
+    {
+        string bad = (_kneeGap < Crossed ? "knees crossed; " : "") + (_footGap < Crossed ? "feet crossed; " : "") +
+                     (_handGap < Crossed ? "hands crossed; " : "");
+        bad += (_kneeBack > MaxKneeBack ? "knee bends backward; " : "") +
+               (_stretch > MaxStretch ? "bone stretched; " : "");
+        return bad;
+    }
+
+    /// <summary>The measured extremes with their clip times, the touches and the fade frames.</summary>
+    private string Values()
+    {
+        string touch = (_kneeGap < Touch ? " knees touched;" : "") + (_footGap < Touch ? " feet touched;" : "") +
+                       (_handGap < Touch ? " hands touched;" : "");
+        string values = "frames " + _frames + ", knee gap min " + _kneeGap.ToString("0.00") + " m at t=" +
+                        _kneeGapT.ToString("0.00") + ", foot gap min " + _footGap.ToString("0.00") + " m at t=" +
+                        _footGapT.ToString("0.00") + ", hand gap min " + _handGap.ToString("0.00") + " m at t=" +
+                        _handGapT.ToString("0.00") + ", knee bent backward max " + _kneeBack.ToString("0") +
+                        " deg at t=" + _kneeBackT.ToString("0.00") + ", stretch max " +
+                        (_stretch * RuleLog.CentimetresPerMetre).ToString("0.0") + " cm (" + _stretchBone +
+                        ") at t=" + _stretchT.ToString("0.00");
+        values += touch.Length > 0 ? ", note:" + touch : "";
+        if (_blendFrames > 0)
+        {
+            values += ", blend (fade frames, not judged): " + _blendFrames + " frames, knee gap min " +
+                      _blendKneeGap.ToString("0.00") + " m, foot gap min " + _blendFootGap.ToString("0.00") + " m";
+        }
+
+        return values;
     }
 
     private static void Track(ref float min, ref float at, float value, float t)

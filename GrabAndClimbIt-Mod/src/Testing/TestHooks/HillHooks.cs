@@ -56,8 +56,11 @@ internal static class HillHooks
             y = ZoneSystem.instance.GetGroundHeight(new Vector3(x, 0f, z));
             from = "zone system";
         }
+        else
+        {
+            // no ray hit and no zone system: the player height stays
+        }
 
-        // no ray hit and no zone system: the player height stays
         ModLog.Verbose($"HillHooks.GroundOrFallback: returns {y:0.00}m from the {from} - x={x:0.0}, z={z:0.0}");
         return y;
     }

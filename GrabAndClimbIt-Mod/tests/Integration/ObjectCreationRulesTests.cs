@@ -98,7 +98,10 @@ public class ObjectCreationRulesTests
                     return code.Substring(i + 1).Trim();
                 }
             }
-            // any other character leaves the depth as it is
+            else
+            {
+                // any other character leaves the depth as it is
+            }
         }
 
         return "";

@@ -269,8 +269,11 @@ internal sealed class ClimbPath
         {
             error = $"clip facts missing: {missing}";
         }
+        else
+        {
+            // the path is usable: error stays null
+        }
 
-        // the path is usable: error stays null
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"ClimbPath.UsableError: returns {error ?? "<none>"}");
@@ -407,8 +410,11 @@ internal sealed class ClimbPath
         {
             clamped = max;
         }
+        else
+        {
+            // inside the range: the value is kept
+        }
 
-        // inside the range: the value is kept
         if (RuleLog.IsOn())
         {
             RuleLog.Every("ClimbPath.Clamp", RuleLog.StatusSeconds,

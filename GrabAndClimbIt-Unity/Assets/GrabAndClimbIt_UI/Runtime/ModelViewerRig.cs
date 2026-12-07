@@ -184,8 +184,11 @@ internal sealed class ModelViewerRig : IModelScene
             lay = Quaternion.Euler(0f, QuarterTurn, 0f);
             axis = "Z";
         }
+        else
+        {
+            // X is the longest axis: the model already lies along it
+        }
 
-        // X is the longest axis: the model already lies along it
         _model.transform.localRotation = lay;
         Bounds laid = WorldBounds(_model);
         // the model's centre on the pivot (the orbit's centre)

@@ -130,7 +130,10 @@ public class PatchTargetsTests
             {
                 t.Kind = Convert.ToInt32(arg.Value);
             }
-            // other attribute arguments do not name the target
+            else
+            {
+                // other attribute arguments do not name the target
+            }
         }
 
         if (strings.Count == 1)
@@ -143,8 +146,11 @@ public class PatchTargetsTests
             t.Type = t.Type ?? new TypeReference("", strings[0], null, null);
             t.Method = strings[1];
         }
+        else
+        {
+            // no string arguments: type and method come from typeof / MethodType
+        }
 
-        // no string arguments: type and method come from typeof / MethodType
         return t;
     }
 
