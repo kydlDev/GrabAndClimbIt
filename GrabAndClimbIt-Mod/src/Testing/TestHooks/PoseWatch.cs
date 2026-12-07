@@ -185,7 +185,9 @@ internal sealed class PoseWatch : MonoBehaviour
         if (s_watch == null || s_watch._frames == 0)
         {
             ModLog.Warn("PoseWatch: report - no climb frames watched");
+#pragma warning disable S4055 // D-030: a TestLab hook result, not player text
             return "no climb frames";
+#pragma warning restore S4055
         }
 
         PoseWatch w = s_watch;

@@ -106,8 +106,10 @@ internal static class ModSettings
         }
 
         // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same
+#pragma warning disable S3011 // D-030: OrphanedEntries has no public accessor
         // way)
         PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries",
+#pragma warning restore S3011
             BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
         IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
         for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += SectionKeyPair)

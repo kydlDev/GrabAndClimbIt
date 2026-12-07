@@ -31,8 +31,10 @@ internal static class ClimbInputHooks
     private static float s_maxY;
     private static bool s_tracking;
 
+#pragma warning disable S3011 // D-030: the DrakesTestLab injector has no public API
     private static MethodInfo Press => s_press ?? (s_press = AccessTools.TypeByName(InjectorType)
         ?.GetMethod("PressButton", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic));
+#pragma warning restore S3011
 
     /// <summary>
     ///     Arms a Jump press <paramref name="seconds" /> s from now and, when <paramref name="again" /> &gt; 0, a
@@ -100,7 +102,9 @@ internal static class ClimbInputHooks
     {
         LedgeClimbFeature.ResetLastDecision();
         ModLog.Info("ClimbInputHooks: last decision cleared");
+#pragma warning disable S4055 // D-030: a TestLab hook result, not player text
         return "cleared";
+#pragma warning restore S4055
     }
 
     /// <summary>
@@ -131,7 +135,9 @@ internal static class ClimbInputHooks
         if (top == Vector3.zero)
         {
             ModLog.Info("ClimbInputHooks: last top check - no top");
+#pragma warning disable S4055 // D-030: a TestLab hook result, not player text
             return "no top";
+#pragma warning restore S4055
         }
 
         int mask = LayerMask.GetMask("Default", "static_solid", "Default_small", "piece", "terrain", "vehicle");

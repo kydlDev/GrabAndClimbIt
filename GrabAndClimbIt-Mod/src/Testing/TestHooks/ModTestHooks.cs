@@ -197,7 +197,9 @@ internal static class ModTestHooks
 
         s_wall = null;
         ModLog.Info("ModTestHooks: test wall removed");
+#pragma warning disable S4055 // D-030: a TestLab hook result, not player text
         return "removed";
+#pragma warning restore S4055
     }
 
     /// Turns the player's view `degrees` to the right (90 = looking along the wall): the third-person camera then sits
