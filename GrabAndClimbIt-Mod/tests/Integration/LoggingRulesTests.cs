@@ -96,27 +96,42 @@ public class LoggingRulesTests
         for (int i = 0; i + 1 < lines.Length; i++)
         {
             Match m = Signature.Match(lines[i]);
-            if (!m.Success || lines[i + 1].Trim() != "{" || NotMethods.Contains(m.Groups[2].Value) ||
-                NotMethods.Contains(m.Groups[1].Value) || m.Groups[1].Value.Contains("="))
+            if (IsMethodStart(m, lines[i + 1]))
             {
-                continue;
+                int close = BlockEnd(lines, i + 1);
+                found.Add(new Method { File = file, Name = m.Groups[2].Value, Open = i + 1, Close = close });
             }
-
-            int depth = 0, j = i + 1;
-            for (; j < lines.Length; j++)
-            {
-                string code = Code(lines[j]);
-                depth += code.Count(c => c == '{') - code.Count(c => c == '}');
-                if (depth == 0)
-                {
-                    break;
-                }
-            }
-
-            found.Add(new Method { File = file, Name = m.Groups[2].Value, Open = i + 1, Close = j });
         }
 
         return found;
+    }
+
+    /// <summary>A block-bodied method: a signature match, its opening brace on the next line, not a keyword.</summary>
+    private static bool IsMethodStart(Match m, string next)
+    {
+        bool block = m.Success && next.Trim() == "{";
+        return block && !NotMethods.Contains(m.Groups[2].Value) && !NotMethods.Contains(m.Groups[1].Value) &&
+               !m.Groups[1].Value.Contains("=");
+    }
+
+    /// <summary>The line on which the block that opens at or after <paramref name="open" /> closes again.</summary>
+    private static int BlockEnd(string[] lines, int open)
+    {
+        int depth = 0;
+        bool opened = false;
+        int j = open;
+        for (; j < lines.Length; j++)
+        {
+            string code = Code(lines[j]);
+            depth += code.Count(c => c == '{') - code.Count(c => c == '}');
+            opened = opened || code.Contains("{");
+            if (opened && depth <= 0)
+            {
+                break;
+            }
+        }
+
+        return Math.Min(j, lines.Length - 1);
     }
 
     private static string Code(string line)
@@ -140,43 +155,7 @@ public class LoggingRulesTests
         var found = new List<LogStatement>();
         foreach (Match m in LogCall.Matches(text))
         {
-            int i = m.Index + m.Length, depth = 1, argStart = i;
-            bool inString = false;
-            var args = new List<string>();
-            for (; i < text.Length && depth > 0; i++)
-            {
-                char c = text[i];
-                if (c == '"' && (i == 0 || text[i - 1] != '\\'))
-                {
-                    inString = !inString;
-                    continue;
-                }
-
-                if (inString)
-                {
-                    continue;
-                }
-
-                if (c == '(' || c == '[')
-                {
-                    depth++;
-                }
-                else if (c == ')' || c == ']')
-                {
-                    depth--;
-                }
-                else if (c == ',' && depth == 1)
-                {
-                    args.Add(text.Substring(argStart, i - argStart));
-                    argStart = i + 1;
-                }
-                else
-                {
-                    // any other character belongs to the current argument
-                }
-            }
-
-            args.Add(text.Substring(argStart, Math.Max(0, i - 1 - argStart)));
+            List<string> args = Arguments(text, m.Index + m.Length, out int i);
             string kind = m.Groups[1].Value;
             string message = kind == "Every" ? args.Last().Trim() : args[0].Trim();
             found.Add(new LogStatement
@@ -189,6 +168,62 @@ public class LoggingRulesTests
         }
 
         return found;
+    }
+
+    /// <summary>
+    ///     The top-level arguments of the call whose argument list starts at <paramref name="start" /> (parentheses,
+    ///     brackets and commas count outside string literals only); <paramref name="end" /> is just past its ')'.
+    /// </summary>
+    private static List<string> Arguments(string text, int start, out int end)
+    {
+        var args = new List<string>();
+        int depth = 1, argStart = start, i = start;
+        bool inString = false;
+        for (; i < text.Length && depth > 0; i++)
+        {
+            char c = text[i];
+            if (c == '"' && (i == 0 || text[i - 1] != '\\'))
+            {
+                inString = !inString;
+            }
+            else if (!inString)
+            {
+                depth += Bracket(c);
+                if (c == ',' && depth == 1)
+                {
+                    args.Add(text.Substring(argStart, i - argStart));
+                    argStart = i + 1;
+                }
+            }
+            else
+            {
+                // inside a string literal: nothing counts
+            }
+        }
+
+        args.Add(text.Substring(argStart, Math.Max(0, i - 1 - argStart)));
+        end = i;
+        return args;
+    }
+
+    /// <summary>+1 for an opening, -1 for a closing parenthesis or bracket, 0 otherwise.</summary>
+    private static int Bracket(char c)
+    {
+        int step = 0;
+        if (c == '(' || c == '[')
+        {
+            step = 1;
+        }
+        else if (c == ')' || c == ']')
+        {
+            step = -1;
+        }
+        else
+        {
+            // any other character belongs to the current argument
+        }
+
+        return step;
     }
 
     /// <summary>
@@ -273,30 +308,34 @@ public class LoggingRulesTests
             List<LogStatement> logs = LogStatements(lines);
             foreach (Method m in Methods(f, lines))
             {
-                for (int k = m.Open + 1; k < m.Close; k++)
-                {
-                    string code = Code(lines[k]);
-                    if (!Return.IsMatch(code) || code.Contains("yield") || code.Contains("=>"))
-                    {
-                        continue;
-                    }
-
-                    // a meaningful log call on the return's line or ending on the code line above it (D-022, user
-                    // 2026-12-07: blank lines and the closing brace of a guard such as `if (RuleLog.IsOn()) { ... }`
-                    // are skipped - the Rider cleanup puts the guarded log in braces and a blank line before the
-                    // return)
-                    int above = PreviousCodeLine(lines, k);
-                    if (!logs.Any(s => Meaningful(s) && (s.Last == k || s.Last == above)))
-                    {
-                        silent.Add(Path.GetFileName(f) + ":" + (k + 1) + " in " + m.Name);
-                    }
-                }
+                silent.AddRange(SilentReturns(lines, logs, m)
+                    .Select(k => Path.GetFileName(f) + ":" + (k + 1) + " in " + m.Name));
             }
         }
 
         Assert.That(silent, Is.Empty,
             "returns without a log call that names a value, on the line or right above it (PROJECT_RULES 8: no " +
             "method stops silently; say what is returned and why)");
+    }
+
+    /// <summary>
+    ///     The lines of <paramref name="m" /> with a return that has no meaningful log call on it or ending on the code
+    ///     line above it (D-022, user 2026-12-07: blank lines and the closing brace of a guard such as `if
+    ///     (RuleLog.IsOn()) { ... }` are skipped - the Rider cleanup puts the guarded log in braces and a blank line
+    ///     before the return).
+    /// </summary>
+    private static IEnumerable<int> SilentReturns(string[] lines, List<LogStatement> logs, Method m)
+    {
+        for (int k = m.Open + 1; k < m.Close; k++)
+        {
+            string code = Code(lines[k]);
+            bool plainReturn = Return.IsMatch(code) && !code.Contains("yield") && !code.Contains("=>");
+            int above = PreviousCodeLine(lines, k);
+            if (plainReturn && !logs.Any(s => Meaningful(s) && (s.Last == k || s.Last == above)))
+            {
+                yield return k;
+            }
+        }
     }
 
     /// <summary>
@@ -333,32 +372,10 @@ public class LoggingRulesTests
                     continue;
                 }
 
-                string variable = c.Groups[2].Value;
-                int depth = 0, end = i;
-                bool opened = false;
-                for (int j = i; j < lines.Length; j++)
+                string problem = CatchProblem(lines, logs, i, c.Groups[2].Value);
+                if (problem != null)
                 {
-                    string body = Code(lines[j]);
-                    depth += body.Count(ch => ch == '{') - body.Count(ch => ch == '}');
-                    if (body.Contains("{"))
-                    {
-                        opened = true;
-                    }
-
-                    end = j;
-                    if (opened && depth <= 0)
-                    {
-                        break;
-                    }
-                }
-
-                bool logsIt = variable.Length > 0 && logs.Any(s => s.First >= i && s.First <= end
-                    && string.Join("\n", lines.Skip(s.First).Take(s.Last - s.First + 1)).Contains(variable));
-                if (!logsIt)
-                {
-                    bad.Add(Path.GetFileName(f) + ":" + (i + 1) + (variable.Length == 0
-                        ? " catch without a variable"
-                        : " catch (" + variable + ") does not log it"));
+                    bad.Add(Path.GetFileName(f) + ":" + (i + 1) + problem);
                 }
             }
         }
@@ -366,5 +383,33 @@ public class LoggingRulesTests
         Assert.That(bad, Is.Empty,
             "a catch must log the exception: catch (SpecificException ex) -> ModLog line with ex.GetType().FullName " +
             "/ ex.Message, what the code was doing and what it does instead (DIAGNOSTIC_LOGGING.md 2)");
+    }
+
+    /// <summary>
+    ///     What is wrong with the catch on line <paramref name="i" /> that names <paramref name="variable" />: no
+    ///     variable, or no log call inside its block that mentions it; null when it logs the exception.
+    /// </summary>
+    private static string CatchProblem(string[] lines, List<LogStatement> logs, int i, string variable)
+    {
+        int end = BlockEnd(lines, i);
+        bool logsIt = variable.Length > 0 && logs.Any(s => s.First >= i && s.First <= end &&
+                                                           string.Join("\n",
+                                                                   lines.Skip(s.First).Take(s.Last - s.First + 1))
+                                                               .Contains(variable));
+        string problem = null;
+        if (variable.Length == 0)
+        {
+            problem = " catch without a variable";
+        }
+        else if (!logsIt)
+        {
+            problem = " catch (" + variable + ") does not log it";
+        }
+        else
+        {
+            // the catch logs the exception it caught
+        }
+
+        return problem;
     }
 }

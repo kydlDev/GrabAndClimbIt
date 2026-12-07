@@ -124,14 +124,7 @@ internal sealed class ModelViewerRig : IModelScene
             return false;
         }
 
-        // inactive now: Destroy only happens at the frame's end
-        if (_model != null)
-        {
-            _model.SetActive(false);
-            Object.Destroy(_model);
-            _model = null;
-        }
-
+        DropModel();
         _modelId = modelId;
         if (string.IsNullOrEmpty(modelId))
         {
@@ -139,17 +132,7 @@ internal sealed class ModelViewerRig : IModelScene
             return false;
         }
 
-        GameObject model = null;
-        Log("ModelViewerRig: making the model '" + modelId + "'");
-        try
-        {
-            model = _makeModel != null ? _makeModel(modelId) : null;
-        }
-        catch (Exception e)
-        {
-            Log("ModelViewerRig: making the model '" + modelId + "' failed: " + e.GetType().Name + ": " + e.Message);
-        }
-
+        GameObject model = MakeModel(modelId);
         if (model == null)
         {
             Log("ModelViewerRig: no model for '" + modelId + "' (model maker gave null)");
@@ -308,6 +291,34 @@ internal sealed class ModelViewerRig : IModelScene
         Log("ModelViewerRig: disposed after " + _renders + " render(s)");
     }
 
+    /// The shown model goes away (inactive now: Destroy only happens at the frame's end).
+    private void DropModel()
+    {
+        if (_model != null)
+        {
+            _model.SetActive(false);
+            Object.Destroy(_model);
+            _model = null;
+        }
+    }
+
+    /// Expected outcome: the model the maker built for `modelId`, null when there is no maker or it failed.
+    private GameObject MakeModel(string modelId)
+    {
+        GameObject model = null;
+        Log("ModelViewerRig: making the model '" + modelId + "'");
+        try
+        {
+            model = _makeModel != null ? _makeModel(modelId) : null;
+        }
+        catch (Exception e)
+        {
+            Log("ModelViewerRig: making the model '" + modelId + "' failed: " + e.GetType().Name + ": " + e.Message);
+        }
+
+        return model;
+    }
+
     private void AddLight(Transform parent, string name, Vector3 euler, float intensity)
     {
         var go = new GameObject(name);
@@ -389,23 +400,9 @@ internal sealed class ModelViewerRig : IModelScene
         try
         {
             // intensities read every render: ViewerSettings can change while the view is open (Tunables in game)
-            if (_lights.Count > 0 && _lights[0] != null)
-            {
-                _lights[0].intensity = _settings.KeyLight;
-            }
-
-            if (_lights.Count > 1 && _lights[1] != null)
-            {
-                _lights[1].intensity = _settings.FillLight;
-            }
-
-            for (int i = 0; i < _lights.Count; i++)
-            {
-                if (_lights[i] != null)
-                {
-                    _lights[i].enabled = true;
-                }
-            }
+            SetIntensity(0, _settings.KeyLight);
+            SetIntensity(1, _settings.FillLight);
+            SwitchLights(true);
 
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight =
@@ -416,18 +413,7 @@ internal sealed class ModelViewerRig : IModelScene
         }
         finally
         {
-            int stillOn = 0;
-            for (int i = 0; i < _lights.Count; i++)
-            {
-                if (_lights[i] != null)
-                {
-                    _lights[i].enabled = false;
-                    if (_lights[i].enabled)
-                    {
-                        stillOn++;
-                    }
-                }
-            }
+            int stillOn = SwitchLights(false);
 
             float now = Time.realtimeSinceStartup;
             if (now - _lastLightLog >= LightLogEverySeconds)
@@ -443,6 +429,30 @@ internal sealed class ModelViewerRig : IModelScene
             RenderSettings.ambientIntensity = intensity;
             RenderSettings.fog = fog;
         }
+    }
+
+    private void SetIntensity(int index, float intensity)
+    {
+        if (index < _lights.Count && _lights[index] != null)
+        {
+            _lights[index].intensity = intensity;
+        }
+    }
+
+    /// Switches every light on or off. Expected outcome: how many lights are on afterwards.
+    private int SwitchLights(bool on)
+    {
+        int lit = 0;
+        foreach (Light light in _lights)
+        {
+            if (light != null)
+            {
+                light.enabled = on;
+                lit += light.enabled ? 1 : 0;
+            }
+        }
+
+        return lit;
     }
 
     private static string F(float v)

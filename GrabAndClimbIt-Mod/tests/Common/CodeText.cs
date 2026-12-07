@@ -144,7 +144,8 @@ internal sealed class CodeText
     private bool StringPrefix(char c)
     {
         char next = At(_i + 1);
-        return (c == '$' || c == '@') && (next == '"' || next == '$' || next == '@');
+        bool prefix = c == '$' || c == '@';
+        return prefix && (next == '"' || next == '$' || next == '@');
     }
 
     private void BlankUntil(string end, bool includeEnd)
@@ -197,11 +198,17 @@ internal sealed class CodeText
         }
     }
 
+    /// <summary>"" in a verbatim string or {{ in an interpolated one: an escaped character, not an end.</summary>
+    private bool Doubled(bool applies, char c, char doubledChar)
+    {
+        return applies && c == doubledChar && At(_i + 1) == doubledChar;
+    }
+
     /// <summary>One step inside a string; true when the closing quote was passed.</summary>
     private bool StringStep(bool interpolated, bool verbatim)
     {
         char c = _text[_i];
-        bool doubled = (verbatim && c == '"' && At(_i + 1) == '"') || (interpolated && c == '{' && At(_i + 1) == '{');
+        bool doubled = Doubled(verbatim, c, '"') || Doubled(interpolated, c, '{');
         if ((!verbatim && c == '\\') || doubled)
         {
             Blank();

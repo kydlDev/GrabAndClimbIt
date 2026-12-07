@@ -219,30 +219,7 @@ public class PatchTargetsTests
 
         for (TypeDefinition ty = type; ty != null; ty = Resolve(ty.BaseType))
         {
-            List<MethodDefinition> hits;
-            switch (t.Kind)
-            {
-                case 1:
-                    hits = ty.Properties.Where(p => p.Name == t.Method && p.GetMethod != null).Select(p => p.GetMethod)
-                        .ToList();
-                    break;
-                case 2:
-                    hits = ty.Properties.Where(p => p.Name == t.Method && p.SetMethod != null).Select(p => p.SetMethod)
-                        .ToList();
-                    break;
-                case 3:
-                    hits = ty.Methods.Where(m =>
-                            m.IsConstructor && !m.IsStatic && SameArgs(m, t.Args ?? new List<TypeReference>()))
-                        .ToList();
-                    break;
-                case 4:
-                    hits = ty.Methods.Where(m => m.IsConstructor && m.IsStatic).ToList();
-                    break;
-                default:
-                    hits = ty.Methods.Where(m => m.Name == t.Method && SameArgs(m, t.Args)).ToList();
-                    break;
-            }
-
+            List<MethodDefinition> hits = Hits(ty, t);
             if (hits.Count > 1 && t.Args == null && t.Kind == 0)
             {
                 error = "ambiguous (" + hits.Count + " overloads, give the argument types): " + t;
@@ -262,6 +239,38 @@ public class PatchTargetsTests
 
         error = "game method not found: " + t;
         return null;
+    }
+
+    /// <summary>
+    ///     The members of <paramref name="ty" /> itself that match the target's kind, name and arguments.
+    /// </summary>
+    private static List<MethodDefinition> Hits(TypeDefinition ty, Target t)
+    {
+        List<MethodDefinition> hits;
+        switch (t.Kind)
+        {
+            case 1:
+                hits = ty.Properties.Where(p => p.Name == t.Method && p.GetMethod != null).Select(p => p.GetMethod)
+                    .ToList();
+                break;
+            case 2:
+                hits = ty.Properties.Where(p => p.Name == t.Method && p.SetMethod != null).Select(p => p.SetMethod)
+                    .ToList();
+                break;
+            case 3:
+                hits = ty.Methods.Where(m =>
+                        m.IsConstructor && !m.IsStatic && SameArgs(m, t.Args ?? new List<TypeReference>()))
+                    .ToList();
+                break;
+            case 4:
+                hits = ty.Methods.Where(m => m.IsConstructor && m.IsStatic).ToList();
+                break;
+            default:
+                hits = ty.Methods.Where(m => m.Name == t.Method && SameArgs(m, t.Args)).ToList();
+                break;
+        }
+
+        return hits;
     }
 
     private static bool HasField(TypeDefinition type, string name)
@@ -290,52 +299,91 @@ public class PatchTargetsTests
                        original.Name + ": ";
         foreach (ParameterDefinition p in patch.Parameters)
         {
-            if (p.CustomAttributes.Any(a => Harmony(a, "HarmonyArgument")))
+            string problem = p.CustomAttributes.Any(a => Harmony(a, "HarmonyArgument"))
+                ? null
+                : ParameterProblem(p.Name, original);
+            if (problem != null)
             {
-                continue;
+                errors.Add(where + problem);
             }
+        }
+    }
 
-            string n = p.Name;
-            if (n == "__instance")
+    /// <summary>
+    ///     Why Harmony cannot inject the patch parameter <paramref name="n" /> into <paramref name="original" />, or
+    ///     null when it can (__instance, __result and the other injected names, ___field, __N, a parameter name).
+    /// </summary>
+    private static string ParameterProblem(string n, MethodDefinition original)
+    {
+        string problem = null;
+        if (n == "__instance")
+        {
+            problem = original.IsStatic ? "__instance on a static method" : null;
+        }
+        else if (Injected.Contains(n))
+        {
+            // __result, __state, __runOriginal, ...: always there
+        }
+        else if (n.StartsWith("___"))
+        {
+            problem = HasField(original.DeclaringType, n.Substring(3))
+                ? null
+                : "field '" + n.Substring(3) + "' not found on " + original.DeclaringType.FullName;
+        }
+        else if (n.StartsWith("__") && int.TryParse(n.Substring(2), out int index))
+        {
+            problem = index < original.Parameters.Count
+                ? null
+                : n + " but the method has " + original.Parameters.Count + " parameter(s)";
+        }
+        else if (original.Parameters.All(o => o.Name != n))
+        {
+            problem = "parameter '" + n + "' not found (has: " +
+                      string.Join(", ", original.Parameters.Select(o => o.Name)) + ")";
+        }
+        else
+        {
+            // a parameter of the original by name
+        }
+
+        return problem;
+    }
+
+    /// <summary>
+    ///     The class finds its targets in code (TargetMethod / TargetMethods): its targets cannot be read here.
+    /// </summary>
+    private static bool HasTargetMethod(TypeDefinition c)
+    {
+        return c.Methods.Any(m => m.IsStatic && (m.Name == "TargetMethod" || m.Name == "TargetMethods" ||
+                                                 m.CustomAttributes.Any(a =>
+                                                     Harmony(a, "HarmonyTargetMethod") ||
+                                                     Harmony(a, "HarmonyTargetMethods"))));
+    }
+
+    /// <summary>Checks every patch method of the [HarmonyPatch] class <paramref name="c" /> against the game.</summary>
+    private static void CheckClass(TypeDefinition c, List<string> errors, List<string> ok)
+    {
+        Target classTarget = Merged(c.CustomAttributes);
+        var patches = c.Methods.Where(m =>
+            m.IsStatic && (PatchNames.Contains(m.Name) ||
+                           m.CustomAttributes.Any(a => PatchNames.Any(n => Harmony(a, "Harmony" + n))))).ToList();
+        if (patches.Count == 0)
+        {
+            errors.Add(c.FullName + ": [HarmonyPatch] class without Prefix / Postfix / Transpiler / Finalizer");
+        }
+
+        foreach (MethodDefinition p in patches)
+        {
+            Target target = classTarget.Merge(Merged(p.CustomAttributes));
+            MethodDefinition original = Find(target, out string error);
+            if (original == null)
             {
-                if (original.IsStatic)
-                {
-                    errors.Add(where + "__instance on a static method");
-                }
-
-                continue;
+                errors.Add(c.FullName + "." + p.Name + ": " + error);
             }
-
-            if (Injected.Contains(n))
+            else
             {
-                continue;
-            }
-
-            if (n.StartsWith("___"))
-            {
-                if (!HasField(original.DeclaringType, n.Substring(3)))
-                {
-                    errors.Add(where + "field '" + n.Substring(3) + "' not found on " +
-                               original.DeclaringType.FullName);
-                }
-
-                continue;
-            }
-
-            if (n.StartsWith("__") && int.TryParse(n.Substring(2), out int index))
-            {
-                if (index >= original.Parameters.Count)
-                {
-                    errors.Add(where + n + " but the method has " + original.Parameters.Count + " parameter(s)");
-                }
-
-                continue;
-            }
-
-            if (original.Parameters.All(o => o.Name != n))
-            {
-                errors.Add(where + "parameter '" + n + "' not found (has: " +
-                           string.Join(", ", original.Parameters.Select(o => o.Name)) + ")");
+                CheckParameters(p, original, errors);
+                ok.Add(c.Name + "." + p.Name + " -> " + target);
             }
         }
     }
@@ -355,37 +403,13 @@ public class PatchTargetsTests
         var notChecked = new List<string>();
         foreach (TypeDefinition c in classes)
         {
-            if (c.Methods.Any(m => m.IsStatic && (m.Name == "TargetMethod" || m.Name == "TargetMethods" ||
-                                                  m.CustomAttributes.Any(a =>
-                                                      Harmony(a, "HarmonyTargetMethod") ||
-                                                      Harmony(a, "HarmonyTargetMethods")))))
+            if (HasTargetMethod(c))
             {
                 notChecked.Add(c.FullName + " (TargetMethod(s): list its targets in ManualTargets)");
-                continue;
             }
-
-            Target classTarget = Merged(c.CustomAttributes);
-            var patches = c.Methods.Where(m =>
-                m.IsStatic && (PatchNames.Contains(m.Name) ||
-                               m.CustomAttributes.Any(a => PatchNames.Any(n => Harmony(a, "Harmony" + n))))).ToList();
-            if (patches.Count == 0)
+            else
             {
-                errors.Add(c.FullName + ": [HarmonyPatch] class without Prefix / Postfix / Transpiler / Finalizer");
-                continue;
-            }
-
-            foreach (MethodDefinition p in patches)
-            {
-                Target target = classTarget.Merge(Merged(p.CustomAttributes));
-                MethodDefinition original = Find(target, out string error);
-                if (original == null)
-                {
-                    errors.Add(c.FullName + "." + p.Name + ": " + error);
-                    continue;
-                }
-
-                CheckParameters(p, original, errors);
-                ok.Add(c.Name + "." + p.Name + " -> " + target);
+                CheckClass(c, errors, ok);
             }
         }
 

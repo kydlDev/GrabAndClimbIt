@@ -23,36 +23,39 @@ internal static class DetailsView
         var box = new VisualElement { name = "kydl-details" };
         box.style.flexShrink = 0;
         int rows = 0;
-        if (groups != null)
+        foreach (DetailGroup g in groups ?? new List<DetailGroup>())
         {
-            foreach (DetailGroup g in groups)
-            {
-                box.Add(UiControls.Heading(g.Title));
-                bool hasMax = false;
-                foreach (DetailRow r in g.Rows)
-                {
-                    if (r.HasMax)
-                    {
-                        hasMax = true;
-                        break;
-                    }
-                }
-
-                if (hasMax)
-                {
-                    box.Add(ColumnHeader(qualityHeader, maxQualityHeader));
-                }
-
-                foreach (DetailRow r in g.Rows)
-                {
-                    box.Add(StatRow(r, hasMax));
-                    rows++;
-                }
-            }
+            rows += AddGroup(box, g, qualityHeader, maxQualityHeader);
         }
 
         UiLog.Verbose("DetailsView: " + (groups != null ? groups.Count : 0) + " group(s), " + rows + " row(s)");
         return box;
+    }
+
+    /// One group: its heading, the column header when a row has a max-quality value, its rows. Expected outcome: the
+    /// number of rows added.
+    private static int AddGroup(VisualElement box, DetailGroup g, string qualityHeader, string maxQualityHeader)
+    {
+        box.Add(UiControls.Heading(g.Title));
+        bool hasMax = false;
+        foreach (DetailRow r in g.Rows)
+        {
+            hasMax = hasMax || r.HasMax;
+        }
+
+        if (hasMax)
+        {
+            box.Add(ColumnHeader(qualityHeader, maxQualityHeader));
+        }
+
+        int rows = 0;
+        foreach (DetailRow r in g.Rows)
+        {
+            box.Add(StatRow(r, hasMax));
+            rows++;
+        }
+
+        return rows;
     }
 
     private static VisualElement ColumnHeader(string q, string max)
