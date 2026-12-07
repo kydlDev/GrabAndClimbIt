@@ -19,6 +19,9 @@ internal sealed class HillGrid
     // A hill needs this many grid cells above / below the flat ground around it.
     private const int MinHillCells = 4;
 
+    // The median of the sorted heights sits at Count / Halves.
+    private const int Halves = 2;
+
     private static readonly (int, int)[] Neighbours = { (1, 0), (-1, 0), (0, 1), (0, -1) };
 
     private readonly Vector3 _centre;
@@ -32,7 +35,7 @@ internal sealed class HillGrid
     {
         _centre = centre;
         _half = half;
-        _size = 2 * half + 1;
+        _size = half + half + 1; // half cells each side of the centre cell
         _step = step;
         _height = new float?[_size, _size];
         _seen = new bool[_size, _size];
@@ -47,7 +50,7 @@ internal sealed class HillGrid
 
         Hits = all.Count;
         all.Sort();
-        Flat = all.Count > 0 ? all[all.Count / 2] : 0f;
+        Flat = all.Count > 0 ? all[all.Count / Halves] : 0f; // the median
         ModLog.Verbose($"HillGrid: {_size}x{_size} cells of {step:0.0}m around {centre:F0}, {Hits} hits, " +
                        $"flat ground {Flat:0.0}m");
     }

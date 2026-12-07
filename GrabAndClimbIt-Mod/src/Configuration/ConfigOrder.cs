@@ -14,7 +14,7 @@ namespace GrabAndClimbIt.Configuration;
 /// </summary>
 public sealed class ConfigurationManagerAttributes
 {
-    public int? Order;
+    public int? Order { get; set; }
 }
 
 /// <summary>

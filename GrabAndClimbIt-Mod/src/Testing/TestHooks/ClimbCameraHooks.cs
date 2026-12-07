@@ -58,8 +58,8 @@ internal static class ClimbCameraHooks
         }
 
         Object.Destroy(go);
+#pragma warning disable S4055 // D-030: log and TestLab hook text, not player text
         ModLog.Info("ClimbCameraHooks: camera removed");
-#pragma warning disable S4055 // D-030: a TestLab hook result, not player text
         return "camera removed";
 #pragma warning restore S4055
     }
