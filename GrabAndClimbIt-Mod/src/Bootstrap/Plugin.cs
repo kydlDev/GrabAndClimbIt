@@ -29,10 +29,10 @@ public class Plugin : BaseUnityPlugin, IDisposable
 {
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG
     // heading (tests check it).
-    public const string ModGuid = "com.kydldev.GrabAndClimbIt";
-    public const string ModName = "GrabAndClimbIt";
-    public const string ModVersion = "1.0.0";
-    public const string BundleName = "grabandclimbit";
+    internal const string ModGuid = "com.kydldev.GrabAndClimbIt";
+    internal const string ModName = "GrabAndClimbIt";
+    internal const string ModVersion = "1.0.0";
+    internal const string BundleName = "grabandclimbit";
 
     private ConfigReloader _cfgWatcher;
     private ModInstaller _installer;

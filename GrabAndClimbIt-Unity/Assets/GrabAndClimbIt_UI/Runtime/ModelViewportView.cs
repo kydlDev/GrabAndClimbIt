@@ -126,8 +126,10 @@ internal static class ModelViewportView
             buttons.style.right = ButtonsRight;
             buttons.style.bottom = ButtonsBottom;
             buttons.style.flexDirection = FlexDirection.Row;
+#pragma warning disable S4055 // D-030: zoom glyphs, not words
             buttons.Add(UiControls.Button("+", () => Changed(_orbit.StepZoom(1f), "zoom in button")));
             buttons.Add(UiControls.Button("-", () => Changed(_orbit.StepZoom(-1f), "zoom out button")));
+#pragma warning restore S4055
             buttons.Add(UiControls.Button(reset ?? "Reset", () => Changed(_orbit.Reset(), "reset button")));
             frame.Add(buttons);
 
