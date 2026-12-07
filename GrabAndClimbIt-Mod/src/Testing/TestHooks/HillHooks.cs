@@ -29,54 +29,64 @@ namespace GrabAndClimbIt.Testing.TestHooks
         }
 
         /// <summary>
-        /// Expected outcome: "N hills: #0 (x, z) top Y, prominence P m, steepest S deg; ..." (most prominent first, at most 8), remembered for hillSpot.
+        /// Finds the hills (and pits) around the player as connected areas of ground more than <paramref name="minRise"/> m above (below) the flat
+        /// ground (the median height of the scan) - kydlFlat's hills are long plateaus and ramps, a local-maximum search listed one plateau three
+        /// times and missed another (reach3). Expected outcome: "N hills: #0 (x, z) top Y, rise R m, steepest S deg, A cells; ..." (biggest rise
+        /// first, at most 8; a pit shows a negative rise), remembered for hillSpot.
         /// </summary>
         [TestHook("GrabAndClimbIt.findHills")]
-        static string FindHills(double radius = 200, double step = 4, double minProminence = 2.5)
+        static string FindHills(double radius = 200, double step = 4, double minRise = 2)
         {
-            if (RuleLog.IsOn()) ModLog.Verbose($"HillHooks.FindHills(radius={radius}, step={step}, minProminence={minProminence})");
+            if (RuleLog.IsOn()) ModLog.Verbose($"HillHooks.FindHills(radius={radius}, step={step}, minRise={minRise})");
             Player p = Player.m_localPlayer;
             if (p == null) return "no player";
             Vector3 c = p.transform.position;
-            int n = (int)(radius / step);
-            var h = new float?[(2 * n) + 1, (2 * n) + 1];
-            for (int i = -n; i <= n; i++)
-                for (int j = -n; j <= n; j++)
-                    if (Ground(c.x + (i * (float)step), c.z + (j * (float)step), out float y)) h[i + n, j + n] = y;
-            int win = Math.Max(2, (int)(12 / step));
-            int far = Math.Max(win + 1, (int)(30 / step));
-            var found = new List<(Vector3 pos, float prom, float steep)>();
-            for (int i = far; i < (2 * n) + 1 - far; i++)
-                for (int j = far; j < (2 * n) + 1 - far; j++)
+            int n = (int)(radius / step), size = (2 * n) + 1;
+            var h = new float?[size, size];
+            var all = new List<float>();
+            for (int i = 0; i < size; i++)
+                for (int j = 0; j < size; j++)
+                    if (Ground(c.x + ((i - n) * (float)step), c.z + ((j - n) * (float)step), out float y)) { h[i, j] = y; all.Add(y); }
+            if (all.Count == 0) return "0 hills: no terrain hit around " + c.ToString("F0");
+            all.Sort();
+            float flat = all[all.Count / 2];
+            var seen = new bool[size, size];
+            var found = new List<(Vector3 centre, float rise, float steep, int cells)>();
+            for (int i = 0; i < size; i++)
+                for (int j = 0; j < size; j++)
                 {
-                    if (h[i, j] == null) continue;
-                    float y = h[i, j].Value;
-                    bool top = true;
-                    float low = y, steep = 0f;
-                    for (int a = -far; a <= far && top; a++)
-                        for (int b = -far; b <= far; b++)
+                    if (seen[i, j] || h[i, j] == null || Math.Abs(h[i, j].Value - flat) < minRise) continue;
+                    int sign = h[i, j].Value > flat ? 1 : -1;
+                    var queue = new Queue<(int, int)>();
+                    queue.Enqueue((i, j));
+                    seen[i, j] = true;
+                    int cells = 0;
+                    float sx = 0f, sz = 0f, extreme = flat, steep = 0f;
+                    while (queue.Count > 0)
+                    {
+                        (int a, int b) = queue.Dequeue();
+                        float y = h[a, b].Value;
+                        cells++;
+                        sx += c.x + ((a - n) * (float)step);
+                        sz += c.z + ((b - n) * (float)step);
+                        extreme = sign > 0 ? Math.Max(extreme, y) : Math.Min(extreme, y);
+                        foreach ((int da, int db) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
                         {
-                            float? v = h[i + a, j + b];
-                            if (v == null) continue;
-                            if (Math.Abs(a) <= win && Math.Abs(b) <= win && v.Value > y) { top = false; break; }
-                            low = Math.Min(low, v.Value);
+                            int na = a + da, nb = b + db;
+                            if (na < 0 || nb < 0 || na >= size || nb >= size || h[na, nb] == null) continue;
+                            steep = Math.Max(steep, Mathf.Atan(Math.Abs(h[na, nb].Value - y) / (float)step) * Mathf.Rad2Deg);
+                            if (seen[na, nb] || (h[na, nb].Value - flat) * sign < minRise) continue;
+                            seen[na, nb] = true;
+                            queue.Enqueue((na, nb));
                         }
-                    if (!top || y - low < minProminence) continue;
-                    for (int a = -far; a < far; a++)
-                        for (int b = -far; b <= far; b++)
-                        {
-                            float? v0 = h[i + a, j + b], v1 = h[i + a + 1, j + b];
-                            if (v0 != null && v1 != null) steep = Math.Max(steep, Mathf.Atan(Math.Abs(v1.Value - v0.Value) / (float)step) * Mathf.Rad2Deg);
-                        }
-                    var pos = new Vector3(c.x + ((i - n) * (float)step), y, c.z + ((j - n) * (float)step));
-                    if (found.Any(f => Vector3.Distance(f.pos, pos) < 40f)) continue;   // a plateau is one hill, not many
-                    found.Add((pos, y - low, steep));
+                    }
+                    if (cells >= 4) found.Add((new Vector3(sx / cells, extreme, sz / cells), extreme - flat, steep, cells));
                 }
             s_hills.Clear();
-            var best = found.OrderByDescending(f => f.prom).Take(8).ToList();
-            s_hills.AddRange(best.Select(f => f.pos));
-            string r = best.Count + " hills: " + string.Join("; ", best.Select((f, k) => "#" + k + " (" + f.pos.x.ToString("0") + ", " + f.pos.z.ToString("0") + ") top " + f.pos.y.ToString("0.0") + ", prominence " + f.prom.ToString("0.0") + " m, steepest " + f.steep.ToString("0") + " deg"));
-            ModLog.Info("HillHooks: scanned " + ((2 * n) + 1) * ((2 * n) + 1) + " points around " + c.ToString("F0") + " - " + r);
+            var best = found.OrderByDescending(f => Math.Abs(f.rise)).Take(8).ToList();
+            s_hills.AddRange(best.Select(f => f.centre));
+            string r = best.Count + " hills: " + string.Join("; ", best.Select((f, k) => "#" + k + " (" + f.centre.x.ToString("0") + ", " + f.centre.z.ToString("0") + ") top " + f.centre.y.ToString("0.0") + ", rise " + f.rise.ToString("0.0") + " m, steepest " + f.steep.ToString("0") + " deg, " + f.cells + " cells"));
+            ModLog.Info("HillHooks: scanned " + all.Count + " points around " + c.ToString("F0") + ", flat ground " + flat.ToString("0.0") + " - " + r);
             return r;
         }
 
@@ -154,13 +164,17 @@ namespace GrabAndClimbIt.Testing.TestHooks
             for (int d = 0; d < 36; d++)
             {
                 Vector3 outward = Quaternion.AngleAxis(d * 10f, Vector3.up) * Vector3.forward;
-                for (float r = 2f; r < 45f; r += 0.5f)
+                for (float r = 2f; r < 70f; r += 0.5f)   // a long plateau's centre is up to ~55 m from its faces
                 {
                     Vector3 at = c + (outward * r);
                     if (!Ground(at.x, at.z, out float y0) || !Ground(at.x - outward.x, at.z - outward.z, out float y1)) continue;
-                    float angle = Mathf.Atan(y1 - y0) * Mathf.Rad2Deg;   // rise over the next 1 m toward the top
+                    // rise over the next 1 m toward the centre; a pit rises away from it: face whichever way goes up
+                    float rise = y1 - y0;
+                    Vector3 up = rise >= 0f ? -outward : outward;
+                    Vector3 from = rise >= 0f ? new Vector3(at.x, y0, at.z) : new Vector3(at.x - outward.x, y1, at.z - outward.z);
+                    float angle = Mathf.Atan(Math.Abs(rise)) * Mathf.Rad2Deg;
                     float err = Math.Abs(angle - (float)degrees);
-                    if (err < bestErr) { bestErr = err; bestAngle = angle; bestAt = new Vector3(at.x, y0, at.z); bestDir = -outward; }
+                    if (err < bestErr) { bestErr = err; bestAngle = angle; bestAt = from; bestDir = up; }
                 }
             }
             Vector3 stand = bestAt - (bestDir * 0.6f);
