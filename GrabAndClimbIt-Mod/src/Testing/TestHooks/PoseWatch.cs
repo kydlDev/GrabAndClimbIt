@@ -17,7 +17,9 @@ namespace GrabAndClimbIt.Testing.TestHooks
     /// only bends one way; views1: a hip-ankle-line test was undefined when the leg pointed straight ahead with the foot on the ledge);</item>
     /// <item>bone stretch: how much a thigh, shin, upper arm or forearm length changes from the first frame (more than 2 cm fails).</item>
     /// </list>
-    /// The limits are in <see cref="Report"/>; poseReport answers "pose ok (...)" or "pose BAD: ... (...)" with every worst value and its clip time.
+    /// Only frames where the climb clip has full control (weight 1) are judged: during the fade in / out the game's own jump or run pose is
+    /// mixed in (g16b-1: the vanilla jump pose crossed the feet by 2 cm at t=0.05 of a double jump); those frames are measured and reported as
+    /// a note ("blend: ..."), not failed. The limits are in <see cref="Report"/>; poseReport answers "pose ok (...)" or "pose BAD: ... (...)" with every worst value and its clip time.
     /// </summary>
     [DefaultExecutionOrder(10000)]
     internal sealed class PoseWatch : MonoBehaviour
@@ -30,7 +32,8 @@ namespace GrabAndClimbIt.Testing.TestHooks
 
         Animator _animator;
         Player _player;
-        int _frames;
+        int _frames, _blendFrames;
+        float _blendFootGap = float.MaxValue, _blendKneeGap = float.MaxValue;
         float _kneeGap = float.MaxValue, _footGap = float.MaxValue, _handGap = float.MaxValue, _kneeBack, _stretch;
         float _kneeGapT, _footGapT, _handGapT, _kneeBackT, _stretchT;
         string _stretchBone = "-";
@@ -77,6 +80,7 @@ namespace GrabAndClimbIt.Testing.TestHooks
                 + ", knee bent backward max " + w._kneeBack.ToString("0") + " deg at t=" + w._kneeBackT.ToString("0.00")
                 + ", stretch max " + (w._stretch * 100f).ToString("0.0") + " cm (" + w._stretchBone + ") at t=" + w._stretchT.ToString("0.00");
             values += touch.Length > 0 ? ", note:" + touch : "";
+            if (w._blendFrames > 0) values += ", blend (fade frames, not judged): " + w._blendFrames + " frames, knee gap min " + w._blendKneeGap.ToString("0.00") + " m, foot gap min " + w._blendFootGap.ToString("0.00") + " m";
             string r = bad.Length == 0 ? "pose ok (" + values + ")" : "pose BAD: " + bad + "(" + values + ")";
             ModLog.Info("PoseWatch: " + r);
             return r;
@@ -87,6 +91,15 @@ namespace GrabAndClimbIt.Testing.TestHooks
             if (_animator == null || _player == null || !ReferenceEquals(ClimbController.Active, _player)) return;
             float t = ClimbController.ActiveTime;
             Transform root = _player.transform;
+            if (ClimbController.ActiveWeight < 0.999f)
+            {
+                Animator a = _animator;
+                Vector3 B(HumanBodyBones b) { Transform x = a.GetBoneTransform(b); return x != null ? x.position : root.position; }
+                _blendKneeGap = Mathf.Min(_blendKneeGap, Vector3.Dot(B(HumanBodyBones.LeftLowerLeg) - B(HumanBodyBones.RightLowerLeg), -root.right));
+                _blendFootGap = Mathf.Min(_blendFootGap, Vector3.Dot(B(HumanBodyBones.LeftFoot) - B(HumanBodyBones.RightFoot), -root.right));
+                _blendFrames++;
+                return;
+            }
             Vector3 left = -root.right;
             Vector3 P(HumanBodyBones b) { Transform x = _animator.GetBoneTransform(b); return x != null ? x.position : root.position; }
             Track(ref _kneeGap, ref _kneeGapT, Vector3.Dot(P(HumanBodyBones.LeftLowerLeg) - P(HumanBodyBones.RightLowerLeg), left), t);

@@ -51,6 +51,9 @@ internal sealed class ClimbController : MonoBehaviour
     /// <summary>Clip time (s) of the running climb, for diagnostics (TestLab pose watch); the last value after a climb ended.</summary>
     internal static float ActiveTime { get; private set; }
 
+    /// <summary>Weight of the climb clip of the running climb (0 = the game's own animation, 1 = the clip), for diagnostics.</summary>
+    internal static float ActiveWeight { get; private set; }
+
     /// <summary>The outcome of the last climb, for TestLab: "done ontop=True palmsOk=True rise=2.00m climbed=2.00m palm=1.2cm" or "aborted ..."; "<none>" before the first.</summary>
     internal static string LastResult { get; private set; } = "<none>";
 
@@ -168,6 +171,7 @@ internal sealed class ClimbController : MonoBehaviour
         ClimbOffset offset = _path.OffsetAt(t, _rise, _wallDistance, _standDistance, _clipWeight);
         Place(offset);
         _anim.SetWeight(_clipWeight);
+        ActiveWeight = _clipWeight;
         CheckInPlaceOnce(t);
         if (RuleLog.IsOn()) ModLog.Every("LedgeClimb.Update", 0.25d, $"LedgeClimb: climbing - t={t:0.00}s/{_end:0.00}s, {offset}, pos={_player.transform.position:F2}");
     }
