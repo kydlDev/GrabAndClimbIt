@@ -1,4 +1,4 @@
-﻿"""Renders the mod icon's subject (GrabAndClimbIt-Blender/GrabAndClimbIt.blend, run after author_climb_blocking.py has baked GrabClimb):
+"""Renders the mod icon's subject (GrabAndClimbIt-Blender/GrabAndClimbIt.blend, run after author_climb_blocking.py has baked GrabClimb):
 the climber hanging from the ledge proxy, palms on the edge, side view, as flat KydlCore-palette shapes on a transparent background.
 blender -b GrabAndClimbIt.blend --python scripts/render_icon.py -- <out.png> [frame]
 The 256x256 icon.png is composed from this render (frame + plate) by _agent/lab/anim/compose_icon.ps1. Nothing is saved into the .blend."""
