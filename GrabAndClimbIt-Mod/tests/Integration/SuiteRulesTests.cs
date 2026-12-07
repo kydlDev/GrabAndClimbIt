@@ -121,10 +121,12 @@ public class SuiteRulesTests
                 Regex.Matches(File.ReadAllText(f), @"\[TestHook\(""(?<n>[^""]+)""\)\]").Cast<Match>()
                     .Select(m => m.Groups["n"].Value)));
         foreach (string f in TestFiles())
-        foreach (Match m in Regex.Matches(File.ReadAllText(f), @"""name""\s*:\s*""(?<n>GrabAndClimbIt\.[^""]+)"""))
         {
-            Assert.That(declared, Does.Contain(m.Groups["n"].Value),
-                Path.GetFileName(f) + " calls a hook that does not exist");
+            foreach (Match m in Regex.Matches(File.ReadAllText(f), @"""name""\s*:\s*""(?<n>GrabAndClimbIt\.[^""]+)"""))
+            {
+                Assert.That(declared, Does.Contain(m.Groups["n"].Value),
+                    Path.GetFileName(f) + " calls a hook that does not exist");
+            }
         }
     }
 }

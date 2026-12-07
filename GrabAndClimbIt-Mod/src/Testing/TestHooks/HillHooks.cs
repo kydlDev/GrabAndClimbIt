@@ -115,7 +115,8 @@ internal static class HillHooks
                             continue;
                         }
 
-                        steep = Math.Max(steep, Mathf.Atan(Math.Abs(h[na, nb].Value - y) / (float)step) * Mathf.Rad2Deg);
+                        steep = Math.Max(steep,
+                            Mathf.Atan(Math.Abs(h[na, nb].Value - y) / (float)step) * Mathf.Rad2Deg);
                         if (seen[na, nb] || (h[na, nb].Value - flat) * sign < minRise)
                         {
                             continue;

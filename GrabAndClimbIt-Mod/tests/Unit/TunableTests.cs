@@ -122,10 +122,10 @@ public class TunableTests
     public void Property_RangedValue_IsAlwaysInsideTheRange()
     {
         Gen<int[]> gen = from v in Small
-            from a in Small
-            from b in Small
-            from set in Small
-            select new[] { v, a, b, set };
+                         from a in Small
+                         from b in Small
+                         from set in Small
+                         select new[] { v, a, b, set };
         Props.Check(Prop.ForAll(gen.ToArbitrary(), x =>
         {
             int lo = Math.Min(x[1], x[2]), hi = Math.Max(x[1], x[2]);
@@ -140,10 +140,10 @@ public class TunableTests
     public void Property_Reset_GoesBackToTheFixedValue_AndSaysSo()
     {
         Gen<int[]> gen = from v in Small
-            from a in Small
-            from b in Small
-            from set in Small
-            select new[] { v, a, b, set };
+                         from a in Small
+                         from b in Small
+                         from set in Small
+                         select new[] { v, a, b, set };
         Props.Check(Prop.ForAll(gen.ToArbitrary(), x =>
         {
             Tun t = Ranged(x[0], x[1], x[2]);

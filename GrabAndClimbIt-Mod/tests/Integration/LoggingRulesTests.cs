@@ -243,11 +243,13 @@ public class LoggingRulesTests
     {
         var empty = new List<string>();
         foreach (string f in SourceFiles())
-        foreach (LogStatement s in LogStatements(File.ReadAllLines(f)))
         {
-            if (!Meaningful(s))
+            foreach (LogStatement s in LogStatements(File.ReadAllLines(f)))
             {
-                empty.Add(Path.GetFileName(f) + ":" + (s.First + 1) + " " + s.Kind + "(" + s.Message + ")");
+                if (!Meaningful(s))
+                {
+                    empty.Add(Path.GetFileName(f) + ":" + (s.First + 1) + " " + s.Kind + "(" + s.Message + ")");
+                }
             }
         }
 

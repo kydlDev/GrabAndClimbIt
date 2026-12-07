@@ -48,7 +48,8 @@ public static class RuleLog
         {
             lock (LastWritten)
             {
-                due = !LastWritten.TryGetValue(key, out long last) || Clock.ElapsedMilliseconds - last >= seconds * 1000d;
+                due = !LastWritten.TryGetValue(key, out long last) ||
+                      Clock.ElapsedMilliseconds - last >= seconds * 1000d;
             }
         }
 

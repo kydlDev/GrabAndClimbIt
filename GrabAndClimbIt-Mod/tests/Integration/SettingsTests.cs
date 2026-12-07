@@ -36,10 +36,12 @@ public class SettingsTests
     public void Tunables_HaveTheMembersKydlToolsReads()
     {
         foreach (object t in Tunables())
-        foreach (string p in new[] { "Section", "Name", "Description", "Default", "Value", "External" })
         {
-            Assert.That(t.GetType().GetProperty(p), Is.Not.Null,
-                "Tunable property " + p + " missing (KydlTools reads it)");
+            foreach (string p in new[] { "Section", "Name", "Description", "Default", "Value", "External" })
+            {
+                Assert.That(t.GetType().GetProperty(p), Is.Not.Null,
+                    "Tunable property " + p + " missing (KydlTools reads it)");
+            }
         }
     }
 
