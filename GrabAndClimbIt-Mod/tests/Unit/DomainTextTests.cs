@@ -31,7 +31,7 @@ public class DomainTextTests
     [Test]
     public void LedgeLimits_ToString_NamesEveryLimit()
     {
-        string text = new LedgeLimits(1.8f, 3.8f, 3.0f, 2.3f, 1.2f, 0.8f, 0.7f, 0.5f).ToString();
+        string text = new LedgeLimits(1.8f, 3.8f, new LedgeReach(3.0f, 2.3f, 1.2f), 0.8f, 0.7f, 0.5f).ToString();
 
         Assert.That(text,
             Is.EqualTo(

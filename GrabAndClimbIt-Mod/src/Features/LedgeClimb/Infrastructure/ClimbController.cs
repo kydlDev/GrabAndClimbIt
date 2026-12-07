@@ -188,8 +188,7 @@ internal sealed class ClimbController : MonoBehaviour
     ///     Expected outcome: true when the climb started (body kinematic, clip playing, <see cref="Active" /> set).
     /// </summary>
     internal bool Begin(Player player, ClimbPath path, AnimationClip clip, in LedgeGeometry ledge,
-        float standBeyondEdge, float blendSeconds,
-        float reachSecondsPerMetre, float maxReachSeconds)
+        float standBeyondEdge, float blendSeconds, in ReachTiming timing)
     {
         _player = player;
         _body = player.GetComponent<Rigidbody>();
@@ -224,7 +223,7 @@ internal sealed class ClimbController : MonoBehaviour
         _anim = ClimbAnimation.Play(_animator, clip);
         // D-018: the reach before the grip lasts as long as the way to this ledge needs; the clip's reach frames are
         // slowed to fill it
-        _reachSeconds = path.ReachSeconds(_rise, _wallDistance, reachSecondsPerMetre, maxReachSeconds);
+        _reachSeconds = path.ReachSeconds(_rise, _wallDistance, timing.SecondsPerMetre, timing.MaxSeconds);
         _reachSpeed = path.Facts.GripStart > 0f ? Mathf.Clamp01(path.Facts.GripStart / _reachSeconds) : 1f;
         _anim.SetSpeed(_reachSpeed);
         Active = player;

@@ -11,8 +11,7 @@ namespace GrabAndClimbIt.Tests.Unit;
 /// </summary>
 public class LedgeRulesTests
 {
-    private static readonly LedgeLimits Limits = new(1.8f, 3.8f, 3.0f, 2.5f,
-        1.2f, 0.8f, 0.7f, 0.5f);
+    private static readonly LedgeLimits Limits = new(1.8f, 3.8f, new LedgeReach(3.0f, 2.5f, 1.2f), 0.8f, 0.7f, 0.5f);
 
     private static readonly LedgeShape GoodLedge = new(true, 0.4f, 2.4f, 1f, true);
     private static readonly ClimberState Ready = new(true, false, false, 1f);

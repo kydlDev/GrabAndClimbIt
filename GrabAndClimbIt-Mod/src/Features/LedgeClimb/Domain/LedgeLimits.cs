@@ -13,24 +13,20 @@ namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
 /// </summary>
 internal readonly struct LedgeLimits : IEquatable<LedgeLimits>
 {
-    internal LedgeLimits(float minHeight, float maxHeight, float maxGroundReach, float maxAirReach, float minAirReach,
-        float maxWallDistance,
+    internal LedgeLimits(float minHeight, float maxHeight, in LedgeReach reach, float maxWallDistance,
         float minTopNormalY, float minForwardInput)
     {
         if (RuleLog.IsOn())
         {
             RuleLog.Every("LedgeLimits.LedgeLimits", RuleLog.StatusSeconds,
-                $"LedgeLimits.LedgeLimits(minHeight={minHeight}, maxHeight={maxHeight}, " +
-                $"maxGroundReach={maxGroundReach}, maxAirReach={maxAirReach}, minAirReach={minAirReach}, " +
+                $"LedgeLimits.LedgeLimits(minHeight={minHeight}, maxHeight={maxHeight}, reach=[{reach}], " +
                 $"maxWallDistance={maxWallDistance}, minTopNormalY={minTopNormalY}, " +
                 $"minForwardInput={minForwardInput})");
         }
 
         MinHeight = minHeight;
         MaxHeight = maxHeight;
-        MaxGroundReach = maxGroundReach;
-        MaxAirReach = maxAirReach;
-        MinAirReach = minAirReach;
+        Reach = reach;
         MaxWallDistance = maxWallDistance;
         MinTopNormalY = minTopNormalY;
         MinForwardInput = minForwardInput;
@@ -42,14 +38,17 @@ internal readonly struct LedgeLimits : IEquatable<LedgeLimits>
     /// <summary>Highest top that can be grabbed at all (m above the ground).</summary>
     internal float MaxHeight { get; }
 
+    /// <summary>How high above the feet the hands reach, from the ground and in the air.</summary>
+    internal LedgeReach Reach { get; }
+
     /// <summary>From the ground: highest top a normal jump brings the palms to (m above the feet).</summary>
-    internal float MaxGroundReach { get; }
+    internal float MaxGroundReach => Reach.MaxGround;
 
     /// <summary>In the air: highest top the palms reach from where the feet are now (m above the feet).</summary>
-    internal float MaxAirReach { get; }
+    internal float MaxAirReach => Reach.MaxAir;
 
     /// <summary>In the air: a top lower than this above the feet is landed on, not grabbed (m).</summary>
-    internal float MinAirReach { get; }
+    internal float MinAirReach => Reach.MinAir;
 
     /// <summary>Farthest wall the player can grab from (m).</summary>
     internal float MaxWallDistance { get; }
