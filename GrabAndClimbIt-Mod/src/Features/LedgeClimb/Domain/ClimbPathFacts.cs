@@ -13,6 +13,9 @@ namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
 /// </summary>
 internal readonly struct ClimbPathFacts : IEquatable<ClimbPathFacts>
 {
+    /// <summary>The characters that end a value in the clip's JSON.</summary>
+    private static readonly char[] ValueEnds = { ',', '}' };
+
     internal ClimbPathFacts(float footLiftStart, float footLiftEnd, float ledgeHeight, float wallDistance,
         float gripStart, float gripEnd)
     {
@@ -93,18 +96,10 @@ internal readonly struct ClimbPathFacts : IEquatable<ClimbPathFacts>
                 $"missing={missing})");
         }
 
-        string marker = $"\"{key}\":";
-        int at = json?.IndexOf(marker, StringComparison.Ordinal) ?? -1;
-        int start = at + marker.Length;
-        int end = start;
-        while (at >= 0 && end < json.Length && json[end] != ',' && json[end] != '}')
-        {
-            end++;
-        }
-
+        string text = ValueText(json, key);
         float value = 0f;
-        bool found = at >= 0 && float.TryParse(json.Substring(start, end - start), NumberStyles.Float,
-            CultureInfo.InvariantCulture, out value);
+        bool found = text != null &&
+                     float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
         if (!found)
         {
             missing = missing.Length == 0 ? key : $"{missing}, {key}";
@@ -116,6 +111,31 @@ internal readonly struct ClimbPathFacts : IEquatable<ClimbPathFacts>
         }
 
         return value;
+    }
+
+    /// <summary>
+    ///     Expected outcome: the raw text after <c>"key":</c> up to the next comma or closing brace, or null when the
+    ///     key is not in <paramref name="json" />.
+    /// </summary>
+    private static string ValueText(string json, string key)
+    {
+        string marker = $"\"{key}\":";
+        int at = json?.IndexOf(marker, StringComparison.Ordinal) ?? -1;
+        string text = null;
+        if (at >= 0)
+        {
+            int start = at + marker.Length;
+            int end = json.IndexOfAny(ValueEnds, start);
+            text = json.Substring(start, (end < 0 ? json.Length : end) - start);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("ClimbPathFacts.ValueText", RuleLog.StatusSeconds,
+                $"ClimbPathFacts.ValueText: returns {text ?? "<null: key missing>"} - key={key}");
+        }
+
+        return text;
     }
 
     /// <summary>Same values in every property (value equality, S3898).</summary>

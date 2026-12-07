@@ -25,6 +25,9 @@ internal static class LedgeProbe
     private const float StandHeight = 1.8f;
     private const float SkinAboveTop = 0.05f;
     private const float LipBelowTop = 0.08f;
+
+    // how far past the top point the lip ray still looks (m)
+    private const float LipMargin = 0.1f;
     private const float MaxGroundDrop = 6f;
     private const QueryTriggerInteraction NoTriggers = QueryTriggerInteraction.Ignore;
     private static readonly float[] TopDepths = { 0.25f, 0.4f, 0.55f, 0.7f, 0.85f, 1.0f };
@@ -64,6 +67,48 @@ internal static class LedgeProbe
         }
 
         return height;
+    }
+
+    /// <summary>
+    ///     The lip the palms grab: the face just below the top, seen from the player (on a slanted face it is deeper
+    ///     than the knee hit). Expected outcome: the lip point (the knee hit when the face is not found);
+    ///     <paramref name="normal" /> becomes the lip's facing when found.
+    /// </summary>
+    private static Vector3 Lip(Vector3 feet, Vector3 topPoint, Vector3 inward, Vector3 kneeHit, ref Vector3 normal)
+    {
+        var lipStart = new Vector3(feet.x, topPoint.y - LipBelowTop, feet.z);
+        float lipReach = Vector3.Dot(topPoint - lipStart, inward) + LipMargin;
+        Vector3 lipPoint = kneeHit;
+        if (lipReach > 0f && Physics.Raycast(lipStart, inward, out RaycastHit lip, lipReach, Mask, NoTriggers))
+        {
+            lipPoint = lip.point;
+            normal = Flat(lip.normal, normal);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("LedgeProbe.Lip", RuleLog.StatusSeconds,
+                $"LedgeProbe.Lip: returns {lipPoint:F2} - knee hit {kneeHit:F2}, reach {lipReach:0.00}m");
+        }
+
+        return lipPoint;
+    }
+
+    /// <summary>Expected outcome: true when a standing player fits on <paramref name="top" />.</summary>
+    private static bool HeadroomFree(RaycastHit top)
+    {
+        float clearance = LedgeRules.StandClearance(top.normal.y, StandRadius, SkinAboveTop);
+        bool free = !Physics.CheckCapsule(
+            top.point + Vector3.up * (StandRadius + clearance),
+            top.point + Vector3.up * (StandHeight - StandRadius + clearance),
+            StandRadius, Mask, NoTriggers);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("LedgeProbe.HeadroomFree", RuleLog.StatusSeconds,
+                $"LedgeProbe.HeadroomFree: returns {free} - top {top.point:F2}, clearance {clearance:0.00}m");
+        }
+
+        return free;
     }
 
     /// <summary>
@@ -125,30 +170,16 @@ internal static class LedgeProbe
             return shape;
         }
 
-        // the lip the palms grab: the face just below the top, seen from the player (on a slanted face it is deeper
-        // than the knee hit)
-        var lipStart = new Vector3(feet.x, top.point.y - LipBelowTop, feet.z);
-        float lipReach = Vector3.Dot(top.point - lipStart, inward) + 0.1f;
-        Vector3 lipPoint = wall.point;
-        if (lipReach > 0f && Physics.Raycast(lipStart, inward, out RaycastHit lip, lipReach, Mask, NoTriggers))
-        {
-            lipPoint = lip.point;
-            normal = Flat(lip.normal, normal);
-        }
-
+        Vector3 lipPoint = Lip(feet, top.point, inward, wall.point, ref normal);
         float lipDistance = Mathf.Max(wallDistance, Vector3.Dot(lipPoint - feet, inward));
-        float clearance = LedgeRules.StandClearance(top.normal.y, StandRadius, SkinAboveTop);
-        bool headroom = !Physics.CheckCapsule(
-            top.point + Vector3.up * (StandRadius + clearance),
-            top.point + Vector3.up * (StandHeight - StandRadius + clearance),
-            StandRadius, Mask, NoTriggers);
+        bool headroom = HeadroomFree(top);
         geometry = new LedgeGeometry(lipPoint, normal, top.point);
         var found = new LedgeShape(true, lipDistance, top.point.y - feet.y, top.normal.y, headroom);
         if (RuleLog.IsOn())
         {
             ModLog.Every("LedgeProbe.Read:found", RuleLog.StatusSeconds,
                 $"LedgeProbe.Read: returns {found} - top at depth {depth:0.00}m, lip {lipPoint:F2}, knee " +
-                $"wall {wallDistance:0.00}m, clearance {clearance:0.00}m");
+                $"wall {wallDistance:0.00}m, headroom {headroom}");
         }
 
         return found;
