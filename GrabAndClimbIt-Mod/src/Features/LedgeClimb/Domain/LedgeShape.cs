@@ -4,8 +4,8 @@ namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
 
 /// <summary>
 ///     What the physics probe found in front of the player at a jump press. Pure data (no Unity types) so
-///     <see cref="LedgeRules" /> stays unit-testable.
-///     Heights are measured from the player's feet, distances along the probe direction, all in metres.
+///     <see cref="LedgeRules" /> stays unit-testable. Heights are measured from the player's feet, distances along the
+///     probe direction, all in metres.
 /// </summary>
 internal readonly struct LedgeShape
 {
@@ -14,7 +14,8 @@ internal readonly struct LedgeShape
         if (RuleLog.IsOn())
         {
             RuleLog.Every("LedgeShape.LedgeShape", 2d,
-                $"LedgeShape.LedgeShape(wallHit={wallHit}, wallDistance={wallDistance}, topHeight={topHeight}, topNormalY={topNormalY}, headroomFree={headroomFree})");
+                $"LedgeShape.LedgeShape(wallHit={wallHit}, wallDistance={wallDistance}, topHeight={topHeight}, " +
+                $"topNormalY={topNormalY}, headroomFree={headroomFree})");
         }
 
         WallHit = wallHit;
@@ -45,7 +46,8 @@ internal readonly struct LedgeShape
     public override string ToString()
     {
         string text =
-            $"wall={WallHit}, wallDist={WallDistance:0.00}m, top={TopHeight:0.00}m, topNormalY={TopNormalY:0.00}, headroom={HeadroomFree}";
+            $"wall={WallHit}, wallDist={WallDistance:0.00}m, top={TopHeight:0.00}m, topNormalY={TopNormalY:0.00}, " +
+            $"headroom={HeadroomFree}";
         if (RuleLog.Due("LedgeShape.ToString", 5d))
         {
             RuleLog.Every("LedgeShape.ToString", 5d, $"LedgeShape.ToString: returns {text}");

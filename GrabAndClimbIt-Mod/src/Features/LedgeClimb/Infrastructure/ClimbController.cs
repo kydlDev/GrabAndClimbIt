@@ -10,10 +10,9 @@ namespace GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
 
 /// <summary>
 ///     Runs one climb on the local player (D-004): the body is kinematic, the clip plays through
-///     <see cref="ClimbAnimation" /> (in place: Valheim's
-///     CharacterAnimEvent consumes the root motion) and the player is moved along <see cref="ClimbPath" /> scaled to the
-///     probed ledge. Hand items are
-///     put away at the start and the same ones drawn again at the end (D-008). Only the climber sees the clip (D-009).
+///     <see cref="ClimbAnimation" /> (in place: Valheim's CharacterAnimEvent consumes the root motion) and the player
+///     is moved along <see cref="ClimbPath" /> scaled to the probed ledge. Hand items are put away at the start and the
+///     same ones drawn again at the end (D-008). Only the climber sees the clip (D-009).
 /// </summary>
 internal sealed class ClimbController : MonoBehaviour
 {
@@ -58,15 +57,20 @@ internal sealed class ClimbController : MonoBehaviour
     /// </summary>
     internal static Character Active { get; private set; }
 
-    /// <summary>Clip time (s) of the running climb, for diagnostics (TestLab pose watch); the last value after a climb ended.</summary>
+    /// <summary>
+    ///     Clip time (s) of the running climb, for diagnostics (TestLab pose watch); the last value after a climb
+    ///     ended.
+    /// </summary>
     internal static float ActiveTime { get; private set; }
 
-    /// <summary>Weight of the climb clip of the running climb (0 = the game's own animation, 1 = the clip), for diagnostics.</summary>
+    /// <summary>
+    ///     Weight of the climb clip of the running climb (0 = the game's own animation, 1 = the clip), for diagnostics.
+    /// </summary>
     internal static float ActiveWeight { get; private set; }
 
     /// <summary>
-    ///     The outcome of the last climb, for TestLab: "done ontop=True palmsOk=True rise=2.00m climbed=2.00m palm=1.2cm"
-    ///     or "aborted ..."; "<none>" before the first.
+    ///     The outcome of the last climb, for TestLab: "done ontop=True palmsOk=True rise=2.00m climbed=2.00m
+    ///     palm=1.2cm" or "aborted ..."; "<none>" before the first.
     /// </summary>
     internal static string LastResult { get; private set; } = "<none>";
 
@@ -78,7 +82,8 @@ internal sealed class ClimbController : MonoBehaviour
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClimbController.Update:93", 2d,
-                    $"ClimbController.Update: idle, disabled - active={(Active != null ? Active.name : "<none>")}, enabled={enabled}");
+                    $"ClimbController.Update: idle, disabled - active={(Active != null ? Active.name : "<none>")}, " +
+                    $"enabled={enabled}");
             }
 
             return;
@@ -87,12 +92,14 @@ internal sealed class ClimbController : MonoBehaviour
         if (_player.IsDead() || _player.IsTeleporting() || _anim == null || !_anim.IsValid)
         {
             Finish(false,
-                $"dead={_player.IsDead()}, teleporting={_player.IsTeleporting()}, graph={(_anim != null && _anim.IsValid ? "valid" : "<none>")}");
+                $"dead={_player.IsDead()}, teleporting={_player.IsTeleporting()}, " +
+                $"graph={(_anim != null && _anim.IsValid ? "valid" : "<none>")}");
             {
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose(
-                        $"ClimbController.Update: returns after abort - active={(Active != null ? Active.name : "<none>")}");
+                        $"ClimbController.Update: returns after abort - " +
+                        $"active={(Active != null ? Active.name : "<none>")}");
                 }
 
                 return;
@@ -108,7 +115,8 @@ internal sealed class ClimbController : MonoBehaviour
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose(
-                        $"ClimbController.Update: returns after the clip ended - t={t:0.00}s, active={(Active != null ? Active.name : "<none>")}");
+                        $"ClimbController.Update: returns after the clip ended - t={t:0.00}s, " +
+                        $"active={(Active != null ? Active.name : "<none>")}");
                 }
 
                 return;
@@ -136,7 +144,9 @@ internal sealed class ClimbController : MonoBehaviour
         }
     }
 
-    /// <summary>After the Animator and Valheim's foot IK: the palms onto the edge while the clip grips it (D-014).</summary>
+    /// <summary>
+    ///     After the Animator and Valheim's foot IK: the palms onto the edge while the clip grips it (D-014).
+    /// </summary>
     private void LateUpdate()
     {
         if (_palms == null || _anim == null || !ReferenceEquals(Active, _player))
@@ -144,7 +154,8 @@ internal sealed class ClimbController : MonoBehaviour
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClimbController.LateUpdate:skip", 2d,
-                    $"ClimbController.LateUpdate: no palm IK - palms={(_palms != null ? "ready" : "<none>")}, climbing={ReferenceEquals(Active, _player)}");
+                    $"ClimbController.LateUpdate: no palm IK - palms={(_palms != null ? "ready" : "<none>")}, " +
+                    $"climbing={ReferenceEquals(Active, _player)}");
             }
 
             return;
@@ -168,7 +179,9 @@ internal sealed class ClimbController : MonoBehaviour
         }
     }
 
-    /// <summary>Expected outcome: true when the climb started (body kinematic, clip playing, <see cref="Active" /> set).</summary>
+    /// <summary>
+    ///     Expected outcome: true when the climb started (body kinematic, clip playing, <see cref="Active" /> set).
+    /// </summary>
     internal bool Begin(Player player, ClimbPath path, AnimationClip clip, in LedgeGeometry ledge,
         float standBeyondEdge, float blendSeconds,
         float reachSecondsPerMetre, float maxReachSeconds)
@@ -179,7 +192,8 @@ internal sealed class ClimbController : MonoBehaviour
         if (_body == null || _animator == null)
         {
             ModLog.Warn(
-                $"LedgeClimb: climb not started - body={(_body != null ? "found" : "<none>")}, animator={(_animator != null ? "found" : "<none>")}");
+                $"LedgeClimb: climb not started - body={(_body != null ? "found" : "<none>")}, " +
+                $"animator={(_animator != null ? "found" : "<none>")}");
             return false;
         }
 
@@ -203,16 +217,21 @@ internal sealed class ClimbController : MonoBehaviour
         _body.isKinematic = true;
         _hidItems = player.HideHandItems();
         _anim = ClimbAnimation.Play(_animator, clip);
-        // D-018: the reach before the grip lasts as long as the way to this ledge needs; the clip's reach frames are slowed to fill it
+        // D-018: the reach before the grip lasts as long as the way to this ledge needs; the clip's reach frames are
+        // slowed to fill it
         _reachSeconds = path.ReachSeconds(_rise, _wallDistance, reachSecondsPerMetre, maxReachSeconds);
         _reachSpeed = path.Facts.GripStart > 0f ? Mathf.Clamp01(path.Facts.GripStart / _reachSeconds) : 1f;
         _anim.SetSpeed(_reachSpeed);
         Active = player;
         enabled = true;
-        // PROJECT_RULES 28: the mod drives the player during a climb, so the flight recorder keeps its story (dumped on a failure)
+        // PROJECT_RULES 28: the mod drives the player during a climb, so the flight recorder keeps its story (dumped on
+        // a failure)
         FlightRecorder.Track(player, "GrabAndClimbIt climber", ClimbFacts);
         ModLog.State("ledge climb", "idle", "climbing",
-            $"ledge [{ledge}], rise={_rise:0.00}m, wall={_wallDistance:0.00}m, stand={_standDistance:0.00}m, palm IK={(_palms != null ? "on" : "<off>")}, clip={clip.name} {clip.length:0.00}s, reach={_reachSeconds:0.00}s (clip speed {_reachSpeed:0.00} until the grip), start above ground={LedgeProbe.HeightAboveGround(_start):0.00}m, items hidden={_hidItems}");
+            $"ledge [{ledge}], rise={_rise:0.00}m, wall={_wallDistance:0.00}m, stand={_standDistance:0.00}m, palm " +
+            $"IK={(_palms != null ? "on" : "<off>")}, clip={clip.name} {clip.length:0.00}s, " +
+            $"reach={_reachSeconds:0.00}s (clip speed {_reachSpeed:0.00} until the grip), start above " +
+            $"ground={LedgeProbe.HeightAboveGround(_start):0.00}m, items hidden={_hidItems}");
         {
             bool returnedAt69 = Active == player && _anim.IsValid;
             if (RuleLog.IsOn())
@@ -295,10 +314,13 @@ internal sealed class ClimbController : MonoBehaviour
         float climbed = _player != null ? _player.transform.position.y - _start.y : 0f;
         bool onTop = completed && Mathf.Abs(climbed - _rise) <= OnTopTolerance;
         bool palmsOk = _midGripResidual >= 0f && _midGripResidual <= PalmResidualMax;
+        string palm = _midGripResidual >= 0f ? $"{_midGripResidual * 100f:0.0}cm" : "<not measured>";
         LastResult =
-            $"{(completed ? "done" : "aborted")} ontop={onTop} palmsOk={palmsOk} rise={_rise:0.00}m climbed={climbed:0.00}m palm={(_midGripResidual >= 0f ? (_midGripResidual * 100f).ToString("0.0") + "cm" : "<not measured>")}";
+            $"{(completed ? "done" : "aborted")} ontop={onTop} palmsOk={palmsOk} rise={_rise:0.00}m " +
+            $"climbed={climbed:0.00}m palm={palm}";
         ModLog.State("ledge climb", "climbing", completed ? "done" : "aborted",
-            $"{why}, at {(_player != null ? _player.transform.position.ToString("F2") : "<no player>")}, items drawn again={_hidItems}, {LastResult}");
+            $"{why}, at {(_player != null ? _player.transform.position.ToString("F2") : "<no player>")}, items drawn " +
+            $"again={_hidItems}, {LastResult}");
         {
             bool returnedAt88 = Active == null;
             if (RuleLog.IsOn())
@@ -312,8 +334,8 @@ internal sealed class ClimbController : MonoBehaviour
     }
 
     /// <summary>
-    ///     In the middle of the grip the palms should be on the edge: a residual above 5 cm means the edge was out of the
-    ///     arms' reach.
+    ///     In the middle of the grip the palms should be on the edge: a residual above 5 cm means the edge was out of
+    ///     the arms' reach.
     /// </summary>
     private void CheckPalmsOnce(float t, float residual)
     {
@@ -330,14 +352,18 @@ internal sealed class ClimbController : MonoBehaviour
         if (RuleLog.IsOn())
         {
             ModLog.Every("ClimbController.CheckPalmsOnce", 2d,
-                $"ClimbController.CheckPalmsOnce: t={t:0.00}s, residual={residual * 100f:0.0}cm, checked={_palmsChecked}, due now={due}");
+                $"ClimbController.CheckPalmsOnce: t={t:0.00}s, residual={residual * 100f:0.0}cm, " +
+                $"checked={_palmsChecked}, due now={due}");
         }
     }
 
     private string ClimbFacts()
     {
+        float clipTime = _anim != null ? _anim.Time : 0f;
         string facts = ReferenceEquals(Active, _player)
-            ? $"climbing t={(_anim != null ? _anim.Time : 0f):0.00}s, rise={_rise:0.00}m, wall={_wallDistance:0.00}m, weight={_clipWeight:0.00}, kinematic={_body != null && _body.isKinematic}"
+            ? $"climbing t={clipTime:0.00}s, rise={_rise:0.00}m, wall={_wallDistance:0.00}m, " +
+              $"weight={_clipWeight:0.00}, " +
+              $"kinematic={_body != null && _body.isKinematic}"
             : "not climbing";
         if (ModLog.IsDue("ClimbController.ClimbFacts", 5d))
         {
@@ -360,9 +386,9 @@ internal sealed class ClimbController : MonoBehaviour
     }
 
     /// <summary>
-    ///     The design relies on the clip playing in place (root motion consumed by Valheim). If the body travelled with the
-    ///     clip as well,
-    ///     the hips would end up to 1.7 m above the player root: this check makes that visible in the first run.
+    ///     The design relies on the clip playing in place (root motion consumed by Valheim). If the body travelled with
+    ///     the clip as well, the hips would end up to 1.7 m above the player root: this check makes that visible in the
+    ///     first run.
     /// </summary>
     private void CheckInPlaceOnce(float t)
     {

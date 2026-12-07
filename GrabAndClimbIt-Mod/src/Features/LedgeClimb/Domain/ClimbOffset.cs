@@ -2,7 +2,9 @@ using GrabAndClimbIt.Core;
 
 namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
 
-/// <summary>Where the player stands at one moment of the climb, relative to where it started: up and toward the wall (m).</summary>
+/// <summary>
+///     Where the player stands at one moment of the climb, relative to where it started: up and toward the wall (m).
+/// </summary>
 internal readonly struct ClimbOffset
 {
     internal ClimbOffset(float up, float forward)

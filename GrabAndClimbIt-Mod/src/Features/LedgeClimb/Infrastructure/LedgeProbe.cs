@@ -9,13 +9,10 @@ namespace GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
 ///     Reads the world in front of the player into a <see cref="LedgeShape" /> (runs only on a jump press, never per
 ///     frame; D-006 every solid surface):
 ///     1) a knee-height ray toward the movement finds the wall, 2) a ray above the reach tells whether the wall goes on
-///     higher, 3) downward rays at
-///     growing depths behind the wall find the first top flat enough to stand on (a slanted rock face is skipped, not
-///     taken for the top), 4) a ray
-///     just below that top finds the lip the palms grab, 5) a capsule on the top, lifted by the slope, checks that a
-///     standing player fits.
-///     <see cref="HeightAboveGround" /> measures the ground under the feet, so heights are right in the middle of a jump
-///     (D-018).
+///     higher, 3) downward rays at growing depths behind the wall find the first top flat enough to stand on (a slanted
+///     rock face is skipped, not taken for the top), 4) a ray just below that top finds the lip the palms grab, 5) a
+///     capsule on the top, lifted by the slope, checks that a standing player fits. <see cref="HeightAboveGround" />
+///     measures the ground under the feet, so heights are right in the middle of a jump (D-018).
 /// </summary>
 internal static class LedgeProbe
 {
@@ -59,9 +56,9 @@ internal static class LedgeProbe
     }
 
     /// <summary>
-    ///     Expected outcome: the shape found along <paramref name="direction" /> within <paramref name="reachAboveFeet" /> m
-    ///     above the feet; geometry
-    ///     (lip, facing, top) is filled when a wall and a top were hit.
+    ///     Expected outcome: the shape found along <paramref name="direction" /> within
+    ///     <paramref name="reachAboveFeet" /> m above the feet; geometry (lip, facing, top) is filled when a wall and a
+    ///     top were hit.
     /// </summary>
     internal static LedgeShape Read(Vector3 feet, Vector3 direction, float reachAboveFeet, in LedgeLimits limits,
         out LedgeGeometry geometry)
@@ -69,7 +66,8 @@ internal static class LedgeProbe
         if (RuleLog.IsOn())
         {
             ModLog.Every("LedgeProbe.Read", 2d,
-                $"LedgeProbe.Read(feet={feet:F2}, direction={direction:F2}, reach={reachAboveFeet:0.00}m, limits={limits})");
+                $"LedgeProbe.Read(feet={feet:F2}, direction={direction:F2}, reach={reachAboveFeet:0.00}m, " +
+                $"limits={limits})");
         }
 
         geometry = default;
@@ -116,7 +114,8 @@ internal static class LedgeProbe
             return shape;
         }
 
-        // the lip the palms grab: the face just below the top, seen from the player (on a slanted face it is deeper than the knee hit)
+        // the lip the palms grab: the face just below the top, seen from the player (on a slanted face it is deeper
+        // than the knee hit)
         var lipStart = new Vector3(feet.x, top.point.y - LipBelowTop, feet.z);
         float lipReach = Vector3.Dot(top.point - lipStart, inward) + 0.1f;
         Vector3 lipPoint = wall.point;
@@ -137,16 +136,16 @@ internal static class LedgeProbe
         if (RuleLog.IsOn())
         {
             ModLog.Every("LedgeProbe.Read:found", 2d,
-                $"LedgeProbe.Read: returns {found} - top at depth {depth:0.00}m, lip {lipPoint:F2}, knee wall {wallDistance:0.00}m, clearance {clearance:0.00}m");
+                $"LedgeProbe.Read: returns {found} - top at depth {depth:0.00}m, lip {lipPoint:F2}, knee " +
+                $"wall {wallDistance:0.00}m, clearance {clearance:0.00}m");
         }
 
         return found;
     }
 
     /// <summary>
-    ///     Downward rays at growing depths behind the wall; the first top flat enough to stand on wins, else the first top hit
-    ///     (it is then too steep).
-    ///     Expected outcome: true with the hit and its depth when any top was hit.
+    ///     Downward rays at growing depths behind the wall; the first top flat enough to stand on wins, else the first
+    ///     top hit (it is then too steep). Expected outcome: true with the hit and its depth when any top was hit.
     /// </summary>
     private static bool FindTop(Vector3 wallPoint, Vector3 inward, float fromY, float length, float minNormalY,
         out RaycastHit top, out float depth)
@@ -181,7 +180,8 @@ internal static class LedgeProbe
         if (RuleLog.IsOn())
         {
             ModLog.Every("LedgeProbe.FindTop", 2d,
-                $"LedgeProbe.FindTop: returns {any} - top={(any ? top.point.ToString("F2") : "<none>")}, normalY={(any ? top.normal.y.ToString("0.00") : "-")}, depth={depth:0.00}m");
+                $"LedgeProbe.FindTop: returns {any} - top={(any ? top.point.ToString("F2") : "<none>")}, " +
+                $"normalY={(any ? top.normal.y.ToString("0.00") : "-")}, depth={depth:0.00}m");
         }
 
         return any;

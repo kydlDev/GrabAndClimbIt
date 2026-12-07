@@ -1,14 +1,16 @@
 using System;
 using FsCheck;
+// an alias, not a plain "Configuration": the mod has a namespace called Configuration, and the Rider cleanup removes a
+// qualifier it thinks is redundant
+using CheckConfig = FsCheck.Configuration;
 
 namespace GrabAndClimbIt.Tests;
 
 /// <summary>
-///     Property-based tests (Claude\testing\TEST_QUALITY.md). A property is a rule that must hold for EVERY input; FsCheck
-///     tries `runs`
-///     generated inputs and, on a failure, shrinks it to the smallest input that still breaks the rule and prints it with
-///     the seed to replay.
-///     Use:  Props.Check(Prop.ForAll(MyGen.ToArbitrary(), x => rule(x)));
+///     Property-based tests (Claude\testing\TEST_QUALITY.md). A property is a rule that must hold for EVERY input;
+///     FsCheck tries `runs` generated inputs and, on a failure, shrinks it to the smallest input that still breaks the
+///     rule and prints it with the seed to replay.
+///     Use: Props.Check(Prop.ForAll(MyGen.ToArbitrary(), x => rule(x)));
 ///     Write the rule from the documented behaviour (a round trip, a limit that always holds, "never throws"), never by
 ///     copying the code's formula.
 /// </summary>
@@ -18,9 +20,7 @@ internal static class Props
 
     public static void Check(Property property, int runs = DefaultRuns)
     {
-        Configuration
-            config = Configuration
-                .QuickThrowOnFailure; // qualified: a mod namespace called Configuration would shadow it
+        CheckConfig config = CheckConfig.QuickThrowOnFailure;
         config.MaxNbOfTest = runs;
         config.QuietOnSuccess = true;
         property.Check(config);

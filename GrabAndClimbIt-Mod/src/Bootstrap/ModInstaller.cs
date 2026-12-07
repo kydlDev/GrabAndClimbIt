@@ -8,11 +8,12 @@ using KydlCore.Core;
 namespace GrabAndClimbIt.Bootstrap;
 
 /// <summary>
-///     The composition root (spec "Bootstrap"): builds the shared services (<see cref="DependencyRegistry" />), the mod's
-///     KY hub page and every
-///     feature, and hands the features to the <see cref="FeatureRegistry" /> (MIGRATION_PLAN A4), which starts / stops
-///     each one live by
-///     its Enable switch. A new feature = one <c>Add(new XFeature(...))</c> line here.
+///     The composition root (spec "Bootstrap"): builds the shared services (<see cref="DependencyRegistry" />), the
+///     mod's KY hub page and every feature, and hands the features to the <see cref="FeatureRegistry" />
+///     (MIGRATION_PLAN A4), which starts / stops each one live by its Enable switch. A new feature = one <c>
+///         Add(new XFeature(...))
+///     </c>
+///     line here.
 /// </summary>
 internal sealed class ModInstaller
 {
@@ -30,7 +31,8 @@ internal sealed class ModInstaller
         Features = new FeatureRegistry(Deps.Trace);
     }
 
-    /// The running installer (test hooks and Harmony patches ask it which features run). Null before Awake / after unload.
+    /// The running installer (test hooks and Harmony patches ask it which features run). Null before Awake / after
+    /// unload.
     internal static ModInstaller Current { get; private set; }
 
     internal DependencyRegistry Deps { get; }

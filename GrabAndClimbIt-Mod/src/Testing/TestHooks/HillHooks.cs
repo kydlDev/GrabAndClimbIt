@@ -14,12 +14,10 @@ namespace GrabAndClimbIt.Testing.TestHooks;
 
 /// <summary>
 ///     Slope tests on the kydlFlat world's hills (user 2026-12-07: "the height of the object is correctly checked" on
-///     every kind of slope).
-///     findHills raycasts the loaded terrain around the player in a grid and keeps the prominent local highs; hillSpot
-///     stands the player at the
-///     foot of hill N on the spot whose uphill slope (over the next metre) is closest to the asked angle, facing uphill.
-///     The tests then press
-///     W + Space for real and compare the probe's top with the world (ClimbInputHooks.lastTopCheck).
+///     every kind of slope). findHills raycasts the loaded terrain around the player in a grid and keeps the prominent
+///     local highs; hillSpot stands the player at the foot of hill N on the spot whose uphill slope (over the next
+///     metre) is closest to the asked angle, facing uphill. The tests then press W + Space for real and compare the
+///     probe's top with the world (ClimbInputHooks.lastTopCheck).
 /// </summary>
 internal static class HillHooks
 {
@@ -27,6 +25,29 @@ internal static class HillHooks
     private static readonly List<Vector3> s_hills = new();
 
     private static int TerrainMask => LayerMask.GetMask("terrain", "static_solid", "Default");
+
+    /// <summary>
+    ///     The ground height at (x, z): the ray hit, else the game's ground height, else the player's own height (zone
+    ///     not loaded and no zone system).
+    /// </summary>
+    private static float GroundOrFallback(float x, float z, Player p)
+    {
+        float y = p.transform.position.y;
+        string from = "player";
+        if (Ground(x, z, out float hit))
+        {
+            y = hit;
+            from = "ray";
+        }
+        else if (ZoneSystem.instance != null)
+        {
+            y = ZoneSystem.instance.GetGroundHeight(new Vector3(x, 0f, z));
+            from = "zone system";
+        }
+
+        ModLog.Verbose($"HillHooks.GroundOrFallback: returns {y:0.00}m from the {from} - x={x:0.0}, z={z:0.0}");
+        return y;
+    }
 
     private static bool Ground(float x, float z, out float y)
     {
@@ -37,13 +58,12 @@ internal static class HillHooks
     }
 
     /// <summary>
-    ///     Finds the hills (and pits) around the player as connected areas of ground more than <paramref name="minRise" /> m
-    ///     above (below) the flat
-    ///     ground (the median height of the scan) - kydlFlat's hills are long plateaus and ramps, a local-maximum search
-    ///     listed one plateau three
-    ///     times and missed another (reach3). Expected outcome: "N hills: #0 (x, z) top Y, rise R m, steepest S deg, A cells;
-    ///     ..." (biggest rise
-    ///     first, at most 8; a pit shows a negative rise), remembered for hillSpot.
+    ///     Finds the hills (and pits) around the player as connected areas of ground more than
+    ///     <paramref name="minRise" /> m above (below) the flat ground (the median height of the scan) - kydlFlat's
+    ///     hills are long plateaus and ramps, a local-maximum search listed one plateau three times and missed another
+    ///     (reach3). Expected outcome: "N hills: #0 (x, z) top Y, rise R m, steepest S deg, A
+    ///     cells;
+    ///     ..." (biggest rise first, at most 8; a pit shows a negative rise), remembered for hillSpot.
     /// </summary>
     [TestHook("GrabAndClimbIt.findHills")]
     private static string FindHills(double radius = 200, double step = 4, double minRise = 2)
@@ -147,10 +167,9 @@ internal static class HillHooks
     }
 
     /// <summary>
-    ///     Moves the player onto the ground at (<paramref name="x" />, <paramref name="z" />) facing north, so the zones there
-    ///     load (kydlFlat's hills
-    ///     lie ~130 m south of the arena, outside the zones loaded at the arena). Expected outcome: "player at P (ground from
-    ///     the world generator)".
+    ///     Moves the player onto the ground at (<paramref name="x" />, <paramref name="z" />) facing north, so the
+    ///     zones there load (kydlFlat's hills lie ~130 m south of the arena, outside the zones loaded at the arena).
+    ///     Expected outcome: "player at P (ground from the world generator)".
     /// </summary>
     [TestHook("GrabAndClimbIt.goTo")]
     private static string GoTo(double x, double z)
@@ -166,9 +185,7 @@ internal static class HillHooks
             return "no player";
         }
 
-        float y = Ground((float)x, (float)z, out float hit) ? hit :
-            ZoneSystem.instance != null ? ZoneSystem.instance.GetGroundHeight(new Vector3((float)x, 0f, (float)z)) :
-            p.transform.position.y;
+        float y = GroundOrFallback((float)x, (float)z, p);
         var pos = new Vector3((float)x, y + 0.3f, (float)z);
         Teleport(p, pos, Vector3.forward);
         string r = "player at " + pos.ToString("F1");
@@ -177,10 +194,9 @@ internal static class HillHooks
     }
 
     /// <summary>
-    ///     Writes the terrain around the player to BepInEx/cache/GrabAndClimbIt/terrain-map.csv (x, z, raycast height or empty
-    ///     when that zone is not
-    ///     loaded, world-generator height) to see where the world's hills are. Expected outcome: "map written: N points, H
-    ///     hits, heights LO..HI m (highest at X, Z)".
+    ///     Writes the terrain around the player to BepInEx/cache/GrabAndClimbIt/terrain-map.csv (x, z, raycast height
+    ///     or empty when that zone is not loaded, world-generator height) to see where the world's hills are. Expected
+    ///     outcome: "map written: N points, H hits, heights LO..HI m (highest at X, Z)".
     /// </summary>
     [TestHook("GrabAndClimbIt.terrainMap")]
     private static string TerrainMap(double radius = 300, double step = 5)
@@ -241,11 +257,10 @@ internal static class HillHooks
     }
 
     /// <summary>
-    ///     Stands the player at the foot of hill <paramref name="index" /> on the spot whose uphill slope over the next metre
-    ///     is closest to
-    ///     <paramref name="degrees" /> (90 = the steepest there is), 0.6 m down-slope from it, facing uphill. Expected
-    ///     outcome:
-    ///     "hill N: at P facing uphill, slope ahead A deg (asked D), rise over 1 m R1 m, over 3 m R3 m".
+    ///     Stands the player at the foot of hill <paramref name="index" /> on the spot whose uphill slope over the next
+    ///     metre is closest to <paramref name="degrees" /> (90 = the steepest there is), 0.6 m down-slope from it,
+    ///     facing uphill. Expected outcome: "hill N: at P facing uphill, slope ahead A deg (asked D), rise over 1 m R1
+    ///     m, over 3 m R3 m".
     /// </summary>
     [TestHook("GrabAndClimbIt.hillSpot")]
     private static string HillSpot(double index, double degrees)

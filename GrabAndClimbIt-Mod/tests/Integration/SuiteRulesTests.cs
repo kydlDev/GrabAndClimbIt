@@ -9,11 +9,9 @@ namespace GrabAndClimbIt.Tests.Integration;
 
 /// <summary>
 ///     Guards for the TestLab suite (lessons LESSONS_LEARNED 1.5, MIGRATION_PLAN C14): they catch suite rot at `dotnet
-///     test` time instead of
-///     after a 20-minute lab run. Every test JSON is listed in suite.json, every test checks noErrors for this mod,
-///     requireMods names this mod AND
-///     KydlCore with exact versions, configOverrides fix every player setting, every hook a JSON calls exists in the
-///     sources.
+///     test` time instead of after a 20-minute lab run. Every test JSON is listed in suite.json, every test checks
+///     noErrors for this mod, requireMods names this mod AND KydlCore with exact versions, configOverrides fix every
+///     player setting, every hook a JSON calls exists in the sources.
 /// </summary>
 [TestFixture]
 public class SuiteRulesTests
@@ -82,7 +80,8 @@ public class SuiteRulesTests
             .Where(o => (string)o["guid"] == "com.kydldev.GrabAndClimbIt")
             .Select(o => (string)o["section"] + "/" + (string)o["key"]).ToList();
         Assert.That(bound.Except(fixedOnes), Is.Empty,
-            "MIGRATION_PLAN C14: the suite sets every player setting (the user's manual config must not change a result)");
+            "MIGRATION_PLAN C14: the suite sets every player setting (the user's manual config must not change a " +
+            "result)");
     }
 
     [Test]
@@ -98,7 +97,8 @@ public class SuiteRulesTests
             Assert.That(first != null && Equals(first["do"], "hook") && Equals(first["name"], "GrabAndClimbIt.arena"),
                 Is.True,
                 Path.GetFileName(f) +
-                ": the first step must be the GrabAndClimbIt.arena hook (MIGRATION_PLAN C26: every test starts on the arena spot, away from the lab start)");
+                ": the first step must be the GrabAndClimbIt.arena hook (MIGRATION_PLAN C26: every test starts on " +
+                "the arena spot, away from the lab start)");
         }
     }
 

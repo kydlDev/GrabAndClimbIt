@@ -8,31 +8,28 @@ namespace GrabAndClimbIt.Tests.Integration;
 
 /// <summary>
 ///     PROJECT_RULES 8 ("with debug on, absolutely everything is tracked", user 2026-11-20): every block-bodied method
-///     under src/ (not src/Testing) writes a
-///     debug line (ModLog in game code, RuleLog in the pure code), and every `return` has a log line on it or right above
-///     it (blank lines and a guard's closing brace in between are skipped, D-022), so no method stops silently.
-///     Origin: GunPowdered 2026-11-20 - the musket reload key failed in game and nothing was logged (229 of 416 game
-///     methods had no log line). Expression-bodied members (=>) are not
-///     checked; give them a block body when they decide something.
-///     PROPER logging, not just any logging (user 2026-11-25): a line that only proves "the method ran" cannot show why
-///     something failed
-///     (Claude/lessons/DIAGNOSTIC_LOGGING.md 1: "if this fails, will ONE log show why?"). So the tests also check that
+///     under src/ (not src/Testing) writes a debug line (ModLog in game code, RuleLog in the pure code), and every
+///     `return` has a log line on it or right above it (blank lines and a guard's closing brace in between are skipped,
+///     D-022), so no method stops silently. Origin: GunPowdered 2026-11-20 - the musket reload key failed in game and
+///     nothing was logged (229 of 416 game methods had no log line). Expression-bodied members (=>) are not checked;
+///     give them a block body when they decide something. PROPER logging, not just any logging (user 2026-11-25): a
+///     line that only proves "the method ran" cannot show why something failed (Claude/lessons/DIAGNOSTIC_LOGGING.md 1:
+///     "if this fails, will ONE log show why?"). So the tests also check that
 ///     - a log CALL exists (ModLog.IsDue / RuleLog.IsOn / RuleLog.Due only decide whether to log, they are not a log
 ///     line),
 ///     - a Verbose / Info / Warn / Error / Every message carries a value (an interpolated {hole}, a concatenation or a
-///     variable): the inputs, the decision
-///     or the result, and is not a bare "Name()",
+///     variable): the inputs, the decision or the result, and is not a bare "Name()",
 ///     - the log on or above a `return` carries a value too (what is returned and why),
-///     - every catch logs the exception it caught (the variable itself, not just "failed").
-///     State / Decision / Check carry their what / from / to / reason / expected values as arguments and count as
-///     meaningful.
+///     - every catch logs the exception it caught (the variable itself, not just "failed"). State / Decision / Check
+///     carry their what / from / to / reason / expected values as arguments and count as meaningful.
 /// </summary>
 [TestFixture]
 public class LoggingRulesTests
 {
     private static readonly Regex Signature =
         new(
-            @"^\s*(?:\[[^\]]*\]\s*)*(?:(?:public|internal|private|protected|static|override|virtual|sealed|unsafe|new|extern)\s+)*([\w<>\[\],\.\?]+(?:\s*<[^>]*>)?)\s+(\w+)\s*(<[^>]*>)?\s*\(.*\)\s*(?:where\s+[^{]*)?$");
+            @"^\s*(?:\[[^\]]*\]\s*)*(?:(?:public|internal|private|protected|static|override|virtual|sealed|unsafe|new" +
+            @"|extern)\s+)*([\w<>\[\],\.\?]+(?:\s*<[^>]*>)?)\s+(\w+)\s*(<[^>]*>)?\s*\(.*\)\s*(?:where\s+[^{]*)?$");
 
     private static readonly Regex Return = new(@"(?<![\w.])return(\s+[^;]*)?;");
 
@@ -73,8 +70,9 @@ public class LoggingRulesTests
                         Path.GetFileName(f) != "RuleLog.cs");
     }
 
-    // code that receives every log line (a BepInEx ILogListener, Unity's logMessageReceived) must never log: each of its own lines would come back to it
-    // and loop forever (KydlCore FlightListener, 2026-11-20: the log filled up and Valheim did not start)
+    // code that receives every log line (a BepInEx ILogListener, Unity's logMessageReceived) must never log: each of
+    // its own lines would come back to it and loop forever (KydlCore FlightListener, 2026-11-20: the log filled up and
+    // Valheim did not start)
     private static bool IsLogListener(string file)
     {
         string text = File.ReadAllText(file);
@@ -131,8 +129,8 @@ public class LoggingRulesTests
     }
 
     /// <summary>
-    ///     Every ModLog / RuleLog call of the file with its message argument (parentheses and commas are counted outside
-    ///     string literals only).
+    ///     Every ModLog / RuleLog call of the file with its message argument (parentheses and commas are counted
+    ///     outside string literals only).
     /// </summary>
     private static List<LogStatement> LogStatements(string[] lines)
     {
@@ -235,7 +233,8 @@ public class LoggingRulesTests
         }
 
         Assert.That(silent, Is.Empty,
-            "methods without a ModLog / RuleLog CALL (IsDue / IsOn / Due are only conditions; PROJECT_RULES 8; Claude/lessons/scripts/add_method_logging.py adds them)");
+            "methods without a ModLog / RuleLog CALL (IsDue / IsOn / Due are only conditions; PROJECT_RULES 8; " +
+            "Claude/lessons/scripts/add_method_logging.py adds them)");
     }
 
     [Test]
@@ -254,7 +253,8 @@ public class LoggingRulesTests
         }
 
         Assert.That(empty, Is.Empty,
-            "log lines that name no input, decision or result (a constant text or a bare \"Name()\"): add the values that would show why this fails - DIAGNOSTIC_LOGGING.md 1");
+            "log lines that name no input, decision or result (a constant text or a bare \"Name()\"): add the values " +
+            "that would show why this fails - DIAGNOSTIC_LOGGING.md 1");
     }
 
     [Test]
@@ -275,9 +275,10 @@ public class LoggingRulesTests
                         continue;
                     }
 
-                    // a meaningful log call on the return's line or ending on the code line above it (D-022, user 2026-12-07:
-                    // blank lines and the closing brace of a guard such as `if (RuleLog.IsOn()) { ... }` are skipped - the Rider
-                    // cleanup puts the guarded log in braces and a blank line before the return)
+                    // a meaningful log call on the return's line or ending on the code line above it (D-022, user
+                    // 2026-12-07: blank lines and the closing brace of a guard such as `if (RuleLog.IsOn()) { ... }`
+                    // are skipped - the Rider cleanup puts the guarded log in braces and a blank line before the
+                    // return)
                     int above = PreviousCodeLine(lines, k);
                     if (!logs.Any(s => Meaningful(s) && (s.Last == k || s.Last == above)))
                     {
@@ -288,11 +289,13 @@ public class LoggingRulesTests
         }
 
         Assert.That(silent, Is.Empty,
-            "returns without a log call that names a value, on the line or right above it (PROJECT_RULES 8: no method stops silently; say what is returned and why)");
+            "returns without a log call that names a value, on the line or right above it (PROJECT_RULES 8: no " +
+            "method stops silently; say what is returned and why)");
     }
 
     /// <summary>
-    ///     The nearest line above <paramref name="line" /> that holds code other than a closing brace (-1 when there is none).
+    ///     The nearest line above <paramref name="line" /> that holds code other than a closing brace (-1 when there is
+    ///     none).
     /// </summary>
     private static int PreviousCodeLine(string[] lines, int line)
     {
@@ -315,7 +318,8 @@ public class LoggingRulesTests
             List<LogStatement> logs = LogStatements(lines);
             for (int i = 0; i < lines.Length; i++)
             {
-                // the word "catch" inside a string literal (a config description) is not a catch block (ChestSnapping 2026-11-26)
+                // the word "catch" inside a string literal (a config description) is not a catch block (ChestSnapping
+                // 2026-11-26)
                 string code = Regex.Replace(Code(lines[i]), "\"([^\"\\\\]|\\\\.)*\"", "\"\"");
                 Match c = Catch.Match(code);
                 if (!c.Success || !Regex.IsMatch(code, @"(^|[\s}])catch\b"))
@@ -354,6 +358,7 @@ public class LoggingRulesTests
         }
 
         Assert.That(bad, Is.Empty,
-            "a catch must log the exception: catch (SpecificException ex) -> ModLog line with ex.GetType().FullName / ex.Message, what the code was doing and what it does instead (DIAGNOSTIC_LOGGING.md 2)");
+            "a catch must log the exception: catch (SpecificException ex) -> ModLog line with ex.GetType().FullName " +
+            "/ ex.Message, what the code was doing and what it does instead (DIAGNOSTIC_LOGGING.md 2)");
     }
 }

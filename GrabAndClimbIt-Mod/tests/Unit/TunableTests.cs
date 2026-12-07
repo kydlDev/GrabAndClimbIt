@@ -5,10 +5,9 @@ using FsCheck;
 namespace GrabAndClimbIt.Tests.Unit;
 
 /// <summary>
-///     Shared KydlCore.Common.Tunable&lt;T&gt; (dev-only setting KydlTools pushes values into). Documented: with a range
-///     the value is always inside it
-///     (min / max swapped when given the wrong way round), SettingChanged fires only on a real change, Reset goes back to
-///     the fixed value.
+///     Shared KydlCore.Common.Tunable&lt;T&gt; (dev-only setting KydlTools pushes values into). Documented: with a
+///     range the value is always inside it (min / max swapped when given the wrong way round), SettingChanged fires
+///     only on a real change, Reset goes back to the fixed value.
 /// </summary>
 [TestFixture]
 public class TunableTests

@@ -10,30 +10,30 @@ using UnityEngine;
 namespace GrabAndClimbIt.Testing.TestHooks;
 
 /// <summary>
-///     DrakesTestLab hooks (spec 8.7) for the suite in tests/TestLab/suites/GrabAndClimbIt. A hook is a static method with
+///     DrakesTestLab hooks (spec 8.7) for the suite in tests/TestLab/suites/GrabAndClimbIt. A hook is a static method
+///     with
 ///     [TestHook("name")];
-///     DrakesTestLab finds it by the attribute's NAME (the mod has no reference to DrakesTestLab; TestHookAttribute comes
-///     from KydlCore.dll:
-///     KydlCore.Common.TestHookAttribute, KydlCore\KydlCore-Mod\src\Shared\Common\TestLabSupport.cs). Names start with
-///     "GrabAndClimbIt." so two mods never clash.
-///     Hooks call the REAL code paths (the command dispatcher, the feature registry), never a copy of a rule. Only add a
-///     hook where a normal
-///     player action or a built-in check cannot reach the behaviour. Reads return short values a suite compares with
-///     expect / contains / notContains / regex (NOT min / max: a `do: hook` step silently ignores them, PROJECT_RULES 21 -
-///     numeric limits go into `wait until`, a `check` step or `asserts`). A hook that returns false for a reason logs that
-///     reason (throttled, ModLog.IsDue): lessons\DIAGNOSTIC_LOGGING.md section 3.
+///     DrakesTestLab finds it by the attribute's NAME (the mod has no reference to DrakesTestLab; TestHookAttribute
+///     comes from KydlCore.dll: KydlCore.Common.TestHookAttribute,
+///     KydlCore\KydlCore-Mod\src\Shared\Common\TestLabSupport.cs). Names start with "GrabAndClimbIt." so two mods never
+///     clash. Hooks call the REAL code paths (the command dispatcher, the feature registry), never a copy of a rule.
+///     Only add a hook where a normal player action or a built-in check cannot reach the behaviour. Reads return short
+///     values a suite compares with expect / contains / notContains / regex (NOT min / max: a `do: hook` step silently
+///     ignores them, PROJECT_RULES 21 - numeric limits go into `wait until`, a `check` step or `asserts`). A hook that
+///     returns false for a reason logs that reason (throttled, ModLog.IsDue): lessons\DIAGNOSTIC_LOGGING.md section 3.
 /// </summary>
 internal static class ModTestHooks
 {
-    // the player's movement input, written the way the game's own input code writes it (Player.SetControls -> m_moveDir)
+    // the player's movement input, written the way the game's own input code writes it (Player.SetControls ->
+    // m_moveDir)
     private static readonly AccessTools.FieldRef<Character, Vector3> MoveDir =
         AccessTools.FieldRefAccess<Character, Vector3>("m_moveDir");
 
     // the wall a test placed with wallAhead (pieces are not removed by killall: removeWall does it)
     private static GameObject s_wall;
 
-    /// Every test starts here (MIGRATION_PLAN C26, lessons TESTLAB_PLAYBOOK): the player on the open arena spot 70 m from the
-    /// lab start, facing +z, god mode on.
+    /// Every test starts here (MIGRATION_PLAN C26, lessons TESTLAB_PLAYBOOK): the player on the open arena spot 70 m
+    /// from the lab start, facing +z, god mode on.
     [TestHook("GrabAndClimbIt.arena")]
     private static string Arena()
     {
@@ -55,8 +55,9 @@ internal static class ModTestHooks
     }
 
     /// What a jump press would decide right now, with every input (the same builder as the Jump patch): "climb: ..." or
-    /// "vanilla jump (reason): ...".
-    /// walking = true evaluates with the forward movement walkJump sets (a standing player is "not moving forward" by design);
+    /// "vanilla jump (reason): ...". walking = true evaluates with the forward movement walkJump sets (a standing
+    /// player is "not moving forward" by
+    /// design);
     /// the input is restored.
     [TestHook("GrabAndClimbIt.probe")]
     private static string Probe(bool walking = true)
@@ -81,12 +82,10 @@ internal static class ModTestHooks
         return ClimbController.Active != null;
     }
 
-    /// Places a stone_wall_4x2 (rip: 4 x 2 x 1 m) with its face `distance` m in front of the player, facing them, scaled to
-    /// `height` m
-    /// (D-018 height matrix 1.5..4.2 m; the scale is local only, fine for a test piece). Spawn steps are relative to the test
-    /// START, not to the
-    /// player after the arena move, so the wall is placed here. Returns where it went and how high its top really is above the
-    /// feet.
+    /// Places a stone_wall_4x2 (rip: 4 x 2 x 1 m) with its face `distance` m in front of the player, facing them,
+    /// scaled to `height` m (D-018 height matrix 1.5..4.2 m; the scale is local only, fine for a test piece). Spawn
+    /// steps are relative to the test START, not to the player after the arena move, so the wall is placed here.
+    /// Returns where it went and how high its top really is above the feet.
     [TestHook("GrabAndClimbIt.wallAhead")]
     private static string WallAhead(double distance, double height = 2.0)
     {
@@ -108,9 +107,11 @@ internal static class ModTestHooks
         s_wall = Object.Instantiate(prefab, pos, Quaternion.LookRotation(ahead));
         s_wall.transform.localScale = new Vector3(1f, (float)height / 2f, 1f);
         Physics.SyncTransforms();
-        // stone_wall_4x2 has its pivot in its middle (run climb1: half of it was in the ground): stand it on the ground at the player's feet
+        // stone_wall_4x2 has its pivot in its middle (run climb1: half of it was in the ground): stand it on the ground
+        // at the player's feet
         Bounds bounds = SolidBounds(s_wall, pos);
-        // on the measured ground, not on the player's y (reach2: the player hovered 8 cm up, a "3.8 m" wall was 3.88 m above the ground)
+        // on the measured ground, not on the player's y (reach2: the player hovered 8 cm up, a "3.8 m" wall was 3.88 m
+        // above the ground)
         float ground = p.transform.position.y - LedgeProbe.HeightAboveGround(p.transform.position);
         s_wall.transform.position += Vector3.up * (ground - bounds.min.y);
         Physics.SyncTransforms();
@@ -149,9 +150,8 @@ internal static class ModTestHooks
         return bounds;
     }
 
-    /// Shows / hides the test wall's meshes (its colliders stay): a camera in FRONT of the climber looks through the wall at
-    /// him.
-    /// Expected outcome: "wall shown" / "wall hidden (N renderers)"; "no wall".
+    /// Shows / hides the test wall's meshes (its colliders stay): a camera in FRONT of the climber looks through the
+    /// wall at him. Expected outcome: "wall shown" / "wall hidden (N renderers)"; "no wall".
     [TestHook("GrabAndClimbIt.wallVisible")]
     private static string WallVisible(bool visible)
     {
@@ -195,8 +195,8 @@ internal static class ModTestHooks
         return "removed";
     }
 
-    /// Turns the player's view `degrees` to the right (90 = looking along the wall): the third-person camera then sits beside
-    /// the climber.
+    /// Turns the player's view `degrees` to the right (90 = looking along the wall): the third-person camera then sits
+    /// beside the climber.
     [TestHook("GrabAndClimbIt.lookSide")]
     private static string LookSide(double degrees)
     {
@@ -239,8 +239,8 @@ internal static class ModTestHooks
         return ClimbController.LastResult;
     }
 
-    /// Is the settings tab registered in the KY hub right now? It must stay while Enable Mod is off, or the player cannot
-    /// switch the mod back on.
+    /// Is the settings tab registered in the KY hub right now? It must stay while Enable Mod is off, or the player
+    /// cannot switch the mod back on.
     [TestHook("GrabAndClimbIt.settingsTab")]
     private static bool SettingsTab()
     {

@@ -4,15 +4,16 @@ using GrabAndClimbIt.Features.LedgeClimb.Domain;
 namespace GrabAndClimbIt.Tests.Unit;
 
 /// <summary>
-///     <see cref="ClimbPath" />: parsing GrabClimbPath.json and fitting the clip's root travel to a real ledge
-///     (D-013, D-015).
+///     <see cref="ClimbPath" />: parsing GrabClimbPath.json and fitting the clip's root travel to a real ledge (D-013,
+///     D-015).
 /// </summary>
 public class ClimbPathTests
 {
-    // 5 samples over 2 s: the clip root rises 2 m and moves 1 m toward the wall. Clip facts: feet 0.3 m above the root at both ends,
-    // ledge 2.2 m and wall 0.4 m from the start root, palms on the ledge from 0.5 s to 1.5 s.
+    // 5 samples over 2 s: the clip root rises 2 m and moves 1 m toward the wall. Clip facts: feet 0.3 m above the root
+    // at both ends, ledge 2.2 m and wall 0.4 m from the start root, palms on the ledge from 0.5 s to 1.5 s.
     private const string Facts =
-        "\"footLiftStart\":0.3,\"footLiftEnd\":0.3,\"ledgeHeight\":2.2,\"wallDistance\":0.4,\"gripStart\":0.5,\"gripEnd\":1.5,";
+        "\"footLiftStart\":0.3,\"footLiftEnd\":0.3,\"ledgeHeight\":2.2,\"wallDistance\":0.4,\"gripStart\":0.5,\"gripE" +
+        "nd\":1.5,";
 
     private const string Simple = "{\"clip\":\"GrabClimb\",\"fps\":2," + Facts +
                                   "\"samples\":[[0,0,0,0],[0.5,0,0.1,0.05],[1,0,0.6,0.1],[1.5,0,1.2,0.3],[2,0,2,1]]}";
@@ -138,7 +139,8 @@ public class ClimbPathTests
     [TestCase(1.1f, 0.5f, Description = "second half: the end lift")]
     public void OffsetAt_FadedOutInsideTheGrip_RaisesTheRootByTheLiftOfThatHalf(float time, float expectedLift)
     {
-        // different lifts at the two ends, so the fade compensation shows which one is used (the climb fades in at the start, out at the end)
+        // different lifts at the two ends, so the fade compensation shows which one is used (the climb fades in at the
+        // start, out at the end)
         string json = Simple.Replace("\"footLiftEnd\":0.3", "\"footLiftEnd\":0.5");
         var path = ClimbPath.Parse(json, out _);
 
@@ -186,7 +188,8 @@ public class ClimbPathTests
     [Test]
     public void EndTime_ClipShorterThanRoundedPath_EndsWithTheClip()
     {
-        // TestLab climb3: the path's last time is written rounded (1.967) and the playable stops at the clip's 1.9667 s, so the climb never ended
+        // TestLab climb3: the path's last time is written rounded (1.967) and the playable stops at the clip's 1.9667
+        // s, so the climb never ended
         ClimbPath path = Fitted();
 
         float end = path.EndTime(path.Length - 0.0003f);

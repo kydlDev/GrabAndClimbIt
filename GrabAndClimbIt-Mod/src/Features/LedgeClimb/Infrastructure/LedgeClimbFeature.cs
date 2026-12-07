@@ -9,12 +9,11 @@ using UnityEngine;
 namespace GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
 
 /// <summary>
-///     The ledge climb feature (D-004..D-010), the adapter: on Start it loads the clip and its path from the mod bundle;
-///     at a jump press
-///     (<see cref="TryStartClimb" />, called by the Jump patch) it reads the game into <see cref="LedgeShape" /> +
-///     <see cref="ClimberState" />,
-///     asks <see cref="LedgeRules" />, and hands an accepted ledge to the player's <see cref="ClimbController" />. Gate:
-///     Enable Mod.
+///     The ledge climb feature (D-004..D-010), the adapter: on Start it loads the clip and its path from the mod
+///     bundle;
+///     at a jump press (<see cref="TryStartClimb" />, called by the Jump patch) it reads the game into
+///     <see cref="LedgeShape" /> + <see cref="ClimberState" />, asks <see cref="LedgeRules" />, and hands an accepted
+///     ledge to the player's <see cref="ClimbController" />. Gate: Enable Mod.
 /// </summary>
 internal sealed class LedgeClimbFeature : IFeature
 {
@@ -44,7 +43,9 @@ internal sealed class LedgeClimbFeature : IFeature
     /// </summary>
     internal static string LastDecision { get; private set; } = "<none>";
 
-    /// <summary>The top point the last real jump press found (world; zero when no top was found), for TestLab height checks.</summary>
+    /// <summary>
+    ///     The top point the last real jump press found (world; zero when no top was found), for TestLab height checks.
+    /// </summary>
     internal static Vector3 LastTop { get; private set; }
 
     public string Id => FeatureId;
@@ -66,7 +67,8 @@ internal sealed class LedgeClimbFeature : IFeature
         Running = LoadAssets(out string problem);
         ModLog.State("ledge climb feature", "stopped", Running ? "started" : "failed",
             Running
-                ? $"clip {_clip.name} {_clip.length:0.00}s, path {_path.SampleCount} samples, rise {_path.ClipRise:0.00}m"
+                ? $"clip {_clip.name} {_clip.length:0.00}s, path {_path.SampleCount} samples, " +
+                  $"rise {_path.ClipRise:0.00}m"
                 : problem);
         {
             bool returnedAt42 = Running;
@@ -89,7 +91,9 @@ internal sealed class LedgeClimbFeature : IFeature
         return idle;
     }
 
-    /// <summary>TestLab only: forgets the last decision and top (a press that never arrives then reads "&lt;none&gt;").</summary>
+    /// <summary>
+    ///     TestLab only: forgets the last decision and top (a press that never arrives then reads "&lt;none&gt;").
+    /// </summary>
     internal static void ResetLastDecision()
     {
         LastDecision = "<none>";
@@ -100,7 +104,9 @@ internal sealed class LedgeClimbFeature : IFeature
         }
     }
 
-    /// <summary>Expected outcome: true when the jump press started a climb (the Jump patch then skips the vanilla jump).</summary>
+    /// <summary>
+    ///     Expected outcome: true when the jump press started a climb (the Jump patch then skips the vanilla jump).
+    /// </summary>
     internal bool TryStartClimb(Player player)
     {
         if (!Running || ClimbController.Active != null)
@@ -150,9 +156,9 @@ internal sealed class LedgeClimbFeature : IFeature
     }
 
     /// <summary>
-    ///     Reads the game into the rule's inputs and asks <see cref="LedgeRules" /> (the one input builder: the Jump patch and
-    ///     the TestLab probe hook
-    ///     both use it). Expected outcome: the decision; <paramref name="facts" /> names every input with units.
+    ///     Reads the game into the rule's inputs and asks <see cref="LedgeRules" /> (the one input builder: the Jump
+    ///     patch and the TestLab probe hook both use it). Expected outcome: the decision; <paramref name="facts" />
+    ///     names every input with units.
     /// </summary>
     internal static OperationResponse<float> Evaluate(Player player, out LedgeGeometry ledge, out string facts)
     {
@@ -166,7 +172,8 @@ internal sealed class LedgeClimbFeature : IFeature
         Vector3 facing = Vector3.ProjectOnPlane(player.GetLookDir(), Vector3.up).normalized;
         Vector3 direction = move.sqrMagnitude > 0.01f ? move : facing;
         ClimberState climber = ReadClimber(player, move, facing);
-        // D-018: on the ground the probe looks as high as a jump reaches, in the air as high as the hands reach from where the player is
+        // D-018: on the ground the probe looks as high as a jump reaches, in the air as high as the hands reach from
+        // where the player is
         float reach = climber.OnGround ? limits.MaxGroundReach : limits.MaxAirReach;
         LedgeShape shape = LedgeProbe.Read(player.transform.position, direction, reach, limits, out ledge);
         OperationResponse<float> decision = LedgeRules.Decide(shape, climber, limits);
@@ -207,29 +214,62 @@ internal sealed class LedgeClimbFeature : IFeature
 
     private bool LoadAssets(out string problem)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose(
-                $"LedgeClimbFeature.LoadAssets: bundle={(Plugin.Bundle != null ? Plugin.Bundle.name : "<none>")}, clip={ClipAsset}, path={PathAsset}");
-        }
-
         AssetBundle bundle = Plugin.Bundle;
-        _clip = bundle != null ? bundle.LoadAsset<AnimationClip>(ClipAsset) : null;
-        TextAsset pathText = bundle != null ? bundle.LoadAsset<TextAsset>(PathAsset) : null;
+        ModLog.Verbose($"LedgeClimbFeature.LoadAssets: bundle={NameOf(bundle)}, clip={ClipAsset}, path={PathAsset}");
+        _clip = FromBundle<AnimationClip>(bundle, ClipAsset);
+        TextAsset pathText = FromBundle<TextAsset>(bundle, PathAsset);
         string parseError = null;
         _path = pathText != null ? ClimbPath.Parse(pathText.text, out parseError) : null;
-        problem = bundle == null ? "no mod bundle loaded"
-            : _clip == null ? $"clip '{ClipAsset}' missing in the bundle"
-            : pathText == null ? $"path '{PathAsset}' missing in the bundle"
-            : _path == null ? $"path '{PathAsset}' unreadable: {parseError}" : null;
-        {
-            bool returnedAt95 = problem == null;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"LedgeClimbFeature.LoadAssets: returns {returnedAt95} (line 95)");
-            }
+        problem = AssetProblem(bundle, pathText, parseError);
+        bool loaded = problem == null;
+        ModLog.Verbose($"LedgeClimbFeature.LoadAssets: returns {loaded} - problem={problem ?? "<none>"}");
+        return loaded;
+    }
 
-            return returnedAt95;
+    /// <summary>
+    ///     The asset <paramref name="name" /> of the mod bundle, null when the bundle or the asset is missing.
+    /// </summary>
+    private static T FromBundle<T>(AssetBundle bundle, string name) where T : Object
+    {
+        T asset = bundle != null ? bundle.LoadAsset<T>(name) : null;
+        ModLog.Verbose(
+            $"LedgeClimbFeature.FromBundle: returns {NameOf(asset)} - {typeof(T).Name} '{name}', " +
+            $"bundle={NameOf(bundle)}");
+        return asset;
+    }
+
+    /// <summary>
+    ///     What keeps the climb from starting (the first missing piece), null when the clip and the path are both
+    ///     usable.
+    /// </summary>
+    private string AssetProblem(AssetBundle bundle, TextAsset pathText, string parseError)
+    {
+        string problem = null;
+        if (bundle == null)
+        {
+            problem = "no mod bundle loaded";
         }
+        else if (_clip == null)
+        {
+            problem = $"clip '{ClipAsset}' missing in the bundle";
+        }
+        else if (pathText == null)
+        {
+            problem = $"path '{PathAsset}' missing in the bundle";
+        }
+        else if (_path == null)
+        {
+            problem = $"path '{PathAsset}' unreadable: {parseError}";
+        }
+
+        ModLog.Verbose($"LedgeClimbFeature.AssetProblem: returns {problem ?? "<none>"}");
+        return problem;
+    }
+
+    private static string NameOf(Object asset)
+    {
+        string name = asset != null ? asset.name : "<none>";
+        ModLog.Verbose($"LedgeClimbFeature.NameOf: returns {name}");
+        return name;
     }
 }

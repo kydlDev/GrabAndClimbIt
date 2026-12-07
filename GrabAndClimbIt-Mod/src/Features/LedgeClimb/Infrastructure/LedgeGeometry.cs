@@ -26,7 +26,9 @@ internal readonly struct LedgeGeometry
     /// <summary>Where the knee-height ray hit the wall.</summary>
     internal Vector3 WallPoint { get; }
 
-    /// <summary>The wall's facing, flattened to horizontal and normalised (points out of the wall, toward the player).</summary>
+    /// <summary>
+    ///     The wall's facing, flattened to horizontal and normalised (points out of the wall, toward the player).
+    /// </summary>
     internal Vector3 WallNormal { get; }
 
     /// <summary>Where the downward ray hit the ledge top.</summary>

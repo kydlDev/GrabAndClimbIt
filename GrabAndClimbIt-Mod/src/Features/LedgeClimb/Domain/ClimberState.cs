@@ -13,7 +13,8 @@ internal readonly struct ClimberState
         if (RuleLog.IsOn())
         {
             RuleLog.Every("ClimberState.ClimberState", 2d,
-                $"ClimberState.ClimberState(onGround={onGround}, encumbered={encumbered}, busy={busy}, forwardInput={forwardInput}, heightAboveGround={heightAboveGround})");
+                $"ClimberState.ClimberState(onGround={onGround}, encumbered={encumbered}, busy={busy}, " +
+                $"forwardInput={forwardInput}, heightAboveGround={heightAboveGround})");
         }
 
         OnGround = onGround;
@@ -32,7 +33,9 @@ internal readonly struct ClimberState
     /// <summary>Over the weight limit (D-008: no climb, the vanilla jump refuses too).</summary>
     internal bool Encumbered { get; }
 
-    /// <summary>Dead, attacking, dodging, swimming, attached, staggered, sitting, teleporting, flying or already climbing.</summary>
+    /// <summary>
+    ///     Dead, attacking, dodging, swimming, attached, staggered, sitting, teleporting, flying or already climbing.
+    /// </summary>
     internal bool Busy { get; }
 
     /// <summary>How much of the movement input points forward (0..1; walk + jump = D-004).</summary>
@@ -47,7 +50,8 @@ internal readonly struct ClimberState
     public override string ToString()
     {
         string text =
-            $"onGround={OnGround}, encumbered={Encumbered}, busy={Busy}, forward={ForwardInput:0.00}, aboveGround={HeightAboveGround:0.00}m";
+            $"onGround={OnGround}, encumbered={Encumbered}, busy={Busy}, forward={ForwardInput:0.00}, " +
+            $"aboveGround={HeightAboveGround:0.00}m";
         if (RuleLog.Due("ClimberState.ToString", 5d))
         {
             RuleLog.Every("ClimberState.ToString", 5d, $"ClimberState.ToString: returns {text}");

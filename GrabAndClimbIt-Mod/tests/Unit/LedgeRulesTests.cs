@@ -4,8 +4,8 @@ using KydlCore.Core;
 namespace GrabAndClimbIt.Tests.Unit;
 
 /// <summary>
-///     Every branch of <see cref="LedgeRules" />, in priority order (D-004, D-006, D-008, D-018: 1.8..3.8 m, jump
-///     reach / hand reach).
+///     Every branch of <see cref="LedgeRules" />, in priority order (D-004, D-006, D-008, D-018: 1.8..3.8 m, jump reach
+///     / hand reach).
 /// </summary>
 public class LedgeRulesTests
 {
@@ -116,7 +116,8 @@ public class LedgeRulesTests
     [Test]
     public void Decide_FromTheGround_TopFoundAbove38m_Rejects()
     {
-        // a top the probe did find (within a jump's reach from a step) that is still higher than 3.8 m above the ground below
+        // a top the probe did find (within a jump's reach from a step) that is still higher than 3.8 m above the ground
+        // below
         Assert.That(LedgeRules.Decide(Top(2.0f), InTheAir(1.9f, true), Limits).Reason, Is.EqualTo(LedgeRules.TooHigh));
     }
 
@@ -144,7 +145,8 @@ public class LedgeRulesTests
     [Test]
     public void Decide_TouchingAWallInTheAir_UsesTheJumpReach()
     {
-        // the game counts a mid-air touch of a steep object as ground (the wall-contact double jump): 2.6 m above the feet is within a jump
+        // the game counts a mid-air touch of a steep object as ground (the wall-contact double jump): 2.6 m above the
+        // feet is within a jump
         Assert.That(LedgeRules.Decide(Top(2.6f), InTheAir(1.0f, true), Limits).Status,
             Is.EqualTo(ResponseStatus.Success));
     }

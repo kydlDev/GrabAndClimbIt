@@ -8,11 +8,9 @@ using UnityEngine.Playables;
 namespace GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
 
 /// <summary>
-///     The temporary Playables overlay of D-013: one graph with the climb clip, output to the player's own Animator. The
-///     output weight fades
-///     the clip over Valheim's AnimatorController and back; Valheim's controller asset is never touched. Disposing
-///     destroys the graph,
-///     which hands the Animator back to its controller.
+///     The temporary Playables overlay of D-013: one graph with the climb clip, output to the player's own Animator.
+///     The output weight fades the clip over Valheim's AnimatorController and back; Valheim's controller asset is never
+///     touched. Disposing destroys the graph, which hands the Animator back to its controller.
 /// </summary>
 internal sealed class ClimbAnimation : IDisposable
 {
@@ -38,7 +36,8 @@ internal sealed class ClimbAnimation : IDisposable
         if (RuleLog.IsOn())
         {
             ModLog.Verbose(
-                $"ClimbAnimation.Dispose: graph={(_graph.IsValid() ? "valid, destroying" : "<none>")}, clip time={Time:0.00}s");
+                $"ClimbAnimation.Dispose: graph={(_graph.IsValid() ? "valid, destroying" : "<none>")}, clip " +
+                $"time={Time:0.00}s");
         }
 
         if (_graph.IsValid())
@@ -109,7 +108,8 @@ internal sealed class ClimbAnimation : IDisposable
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose(
-                    $"ClimbAnimation.SetSpeed: returns without a change - graphValid={_graph.IsValid()}, speed={speed:0.00}");
+                    $"ClimbAnimation.SetSpeed: returns without a change - graphValid={_graph.IsValid()}, " +
+                    $"speed={speed:0.00}");
             }
 
             return;

@@ -6,12 +6,10 @@ namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
 
 /// <summary>
 ///     Decides whether a jump press becomes a ledge climb (D-004, D-006, D-008, D-018). Pure: facts in, decision out;
-///     every branch is
-///     unit-tested (tests/Unit/LedgeRulesTests.cs). The checks run in priority order and the first failing one names the
-///     reason.
-///     Heights: the top's height above the ground below the player decides the climb range; the top's height above the
-///     feet decides the reach
-///     (a normal jump from the ground, the hands from where the player is in the air).
+///     every branch is unit-tested (tests/Unit/LedgeRulesTests.cs). The checks run in priority order and the first
+///     failing one names the reason. Heights: the top's height above the ground below the player decides the climb
+///     range; the top's height above the feet decides the reach (a normal jump from the ground, the hands from where
+///     the player is in the air).
 /// </summary>
 internal static class LedgeRules
 {
@@ -55,12 +53,10 @@ internal static class LedgeRules
     }
 
     /// <summary>
-    ///     How far above the top's hit point the standing check must start so it does not touch the top itself (m): on a slope
-    ///     the surface
-    ///     rises by radius * tan(slope) inside the check's radius (Unity check: 0.05 m skin alone refused every sloped top,
-    ///     user's rock 2026-12-07).
-    ///     Expected outcome: skin on a flat top, skin + radius * tan(acos(normalY)) on a slope; skin + radius when the normal
-    ///     is not positive.
+    ///     How far above the top's hit point the standing check must start so it does not touch the top itself (m): on
+    ///     a slope the surface rises by radius * tan(slope) inside the check's radius (Unity check: 0.05 m skin alone
+    ///     refused every sloped top, user's rock 2026-12-07). Expected outcome: skin on a flat top, skin + radius *
+    ///     tan(acos(normalY)) on a slope; skin + radius when the normal is not positive.
     /// </summary>
     internal static float StandClearance(float topNormalY, float radius, float skin)
     {
@@ -70,7 +66,8 @@ internal static class LedgeRules
         if (RuleLog.IsOn())
         {
             RuleLog.Every("LedgeRules.StandClearance", 2d,
-                $"LedgeRules.StandClearance: returns {clearance:0.000}m - normalY={topNormalY:0.000}, radius={radius:0.000}, skin={skin:0.000}");
+                $"LedgeRules.StandClearance: returns {clearance:0.000}m - normalY={topNormalY:0.000}, " +
+                $"radius={radius:0.000}, skin={skin:0.000}");
         }
 
         return clearance;
@@ -100,8 +97,8 @@ internal static class LedgeRules
         {
             reason = WallTooFar;
         }
-        // the wall goes on above the probe's window: its top is unknown, only that the reach of this press ends below it (reach2: a 3.4 m
-        // wall from the ground said "above the climb range" instead of "jump again at the wall")
+        // the wall goes on above the probe's window: its top is unknown, only that the reach of this press ends below
+        // it (reach2: a 3.4 m wall from the ground said "above the climb range" instead of "jump again at the wall")
         else if (float.IsPositiveInfinity(shape.TopHeight))
         {
             reason = climber.OnGround ? AboveJumpReach : AboveHandReach;
@@ -138,7 +135,8 @@ internal static class LedgeRules
         if (RuleLog.IsOn())
         {
             RuleLog.Every("LedgeRules.FirstFailure", 2d,
-                $"LedgeRules.FirstFailure: returns {reason ?? "<none>"} - aboveGround={aboveGround:0.00}m, shape=[{shape}], climber=[{climber}], limits=[{limits}]");
+                $"LedgeRules.FirstFailure: returns {reason ?? "<none>"} - aboveGround={aboveGround:0.00}m, " +
+                $"shape=[{shape}], climber=[{climber}], limits=[{limits}]");
         }
 
         return reason;

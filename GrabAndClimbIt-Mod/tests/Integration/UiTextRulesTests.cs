@@ -5,19 +5,20 @@ using System.Text.RegularExpressions;
 namespace GrabAndClimbIt.Tests.Integration;
 
 /// <summary>
-///     User, 2026-11-16: "a mod should absolutely NEVER have those settings set, it should always expect them to be set by
-///     Core." The text
-///     size, the text colour and the font of every menu are KydlCore's. A mod's view code names the ROLE of a text
-///     (UiKit.TextLabel / Style /
-///     Tint / Size / TabText / ColourChip with a TextRole) and never sets a size, a colour or a font itself.
+///     User, 2026-11-16: "a mod should absolutely NEVER have those settings set, it should always expect them to be set
+///     by Core." The text size, the text colour and the font of every menu are KydlCore's. A mod's view code names the
+///     ROLE of a text (UiKit.TextLabel / Style / Tint / Size / TabText / ColourChip with a TextRole) and never sets a
+///     size, a colour or a font itself.
 /// </summary>
 [TestFixture]
 public class UiTextRulesTests
 {
-    // a font size, a text colour or a font set by hand, the kit's size constants, and the kit's label that takes a size and a colour
+    // a font size, a text colour or a font set by hand, the kit's size constants, and the kit's label that takes a size
+    // and a colour
     private static readonly Regex Forbidden =
         new(
-            @"style\.fontSize|style\.color\b|unityFont|UiKit\.Label\(|UiKit\.(Title|Section|Font|Button|Small|Name)Size\b");
+            @"style\.fontSize|style\.color\b|unityFont|UiKit\.Label\(|UiKit\.(Title|Section|Font|Button|Small|Name)Si" +
+            @"ze\b");
 
     // not the menus KydlCore shows: nothing is excused in this mod
     private static readonly string[] Excused = { };
@@ -82,7 +83,8 @@ public class UiTextRulesTests
         }
 
         Assert.That(offenders, Is.Empty,
-            "text sizes, text colours and fonts are set by KydlCore: use UiKit.TextLabel / Style / Tint / Size / TabText / ColourChip with a TextRole (" +
+            "text sizes, text colours and fonts are set by KydlCore: use UiKit.TextLabel / Style / Tint / Size / " +
+            "TabText / ColourChip with a TextRole (" +
             read + " view file(s) read)");
     }
 }

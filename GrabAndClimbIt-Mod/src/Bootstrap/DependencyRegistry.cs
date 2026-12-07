@@ -6,10 +6,9 @@ using KydlCore.Core;
 namespace GrabAndClimbIt.Bootstrap;
 
 /// <summary>
-///     The shared services every feature gets (spec "DependencyRegistry"): built once by <see cref="ModInstaller" />. Pure
-///     layers receive what
-///     they need from here through their constructors (trace sink, clock, command dispatcher) instead of reaching for
-///     statics.
+///     The shared services every feature gets (spec "DependencyRegistry"): built once by <see cref="ModInstaller" />.
+///     Pure layers receive what they need from here through their constructors (trace sink, clock, command dispatcher)
+///     instead of reaching for statics.
 /// </summary>
 internal sealed class DependencyRegistry
 {
