@@ -71,6 +71,13 @@ internal static class TwoBoneIk
 
     private static float Angle(Vector3 from, Vector3 to)
     {
-        return Mathf.Acos(Mathf.Clamp(Vector3.Dot(from.normalized, to.normalized), -1f, 1f));
+        float angle = Mathf.Acos(Mathf.Clamp(Vector3.Dot(from.normalized, to.normalized), -1f, 1f));
+        if (ModLog.IsDue("TwoBoneIk.Angle", 5d))
+        {
+            ModLog.Every("TwoBoneIk.Angle", 5d,
+                $"TwoBoneIk.Angle: returns {angle * Mathf.Rad2Deg:0.0}deg - from={from:F3}, to={to:F3}");
+        }
+
+        return angle;
     }
 }

@@ -46,7 +46,13 @@ internal readonly struct ClimberState
 
     public override string ToString()
     {
-        return
+        string text =
             $"onGround={OnGround}, encumbered={Encumbered}, busy={Busy}, forward={ForwardInput:0.00}, aboveGround={HeightAboveGround:0.00}m";
+        if (RuleLog.Due("ClimberState.ToString", 5d))
+        {
+            RuleLog.Every("ClimberState.ToString", 5d, $"ClimberState.ToString: returns {text}");
+        }
+
+        return text;
     }
 }

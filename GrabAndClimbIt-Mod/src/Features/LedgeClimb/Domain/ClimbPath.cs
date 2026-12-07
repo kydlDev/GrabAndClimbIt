@@ -339,7 +339,14 @@ internal sealed class ClimbPath
 
     private static float Lerp(float a, float b, float k)
     {
-        return a + (b - a) * k;
+        float value = a + (b - a) * k;
+        if (RuleLog.Due("ClimbPath.Lerp", 5d))
+        {
+            RuleLog.Every("ClimbPath.Lerp", 5d,
+                $"ClimbPath.Lerp: returns {value:0.###} - a={a:0.###}, b={b:0.###}, k={k:0.###}");
+        }
+
+        return value;
     }
 
     private static float Smooth(float k)

@@ -27,7 +27,9 @@ internal sealed class LedgeClimbFeature : IFeature
 
     internal LedgeClimbFeature()
     {
+        bool replaced = Instance != null;
         Instance = this;
+        ModLog.Verbose($"LedgeClimbFeature: created - replaced an older instance={replaced}, id={FeatureId}");
     }
 
     /// <summary>The installed feature (the Harmony patches ask it). Null before install.</summary>
@@ -49,7 +51,14 @@ internal sealed class LedgeClimbFeature : IFeature
 
     public bool IsEnabled()
     {
-        return ModSettings.FeatureOn(null);
+        bool enabled = ModSettings.FeatureOn(null);
+        if (ModLog.IsDue("LedgeClimbFeature.IsEnabled", 5d))
+        {
+            ModLog.Every("LedgeClimbFeature.IsEnabled", 5d,
+                $"LedgeClimbFeature.IsEnabled: returns {enabled} - running={Running}");
+        }
+
+        return enabled;
     }
 
     public bool Start()

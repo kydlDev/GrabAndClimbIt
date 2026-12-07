@@ -10,7 +10,7 @@ namespace GrabAndClimbIt.Tests.Integration;
 ///     PROJECT_RULES 8 ("with debug on, absolutely everything is tracked", user 2026-11-20): every block-bodied method
 ///     under src/ (not src/Testing) writes a
 ///     debug line (ModLog in game code, RuleLog in the pure code), and every `return` has a log line on it or right above
-///     it, so no method stops silently.
+///     it (blank lines and a guard's closing brace in between are skipped, D-022), so no method stops silently.
 ///     Origin: GunPowdered 2026-11-20 - the musket reload key failed in game and nothing was logged (229 of 416 game
 ///     methods had no log line). Expression-bodied members (=>) are not
 ///     checked; give them a block body when they decide something.
@@ -273,8 +273,11 @@ public class LoggingRulesTests
                         continue;
                     }
 
-                    // a meaningful log call on the return's line or ending on the line above it
-                    if (!logs.Any(s => Meaningful(s) && (s.Last == k || s.Last == k - 1)))
+                    // a meaningful log call on the return's line or ending on the code line above it (D-022, user 2026-12-07:
+                    // blank lines and the closing brace of a guard such as `if (RuleLog.IsOn()) { ... }` are skipped - the Rider
+                    // cleanup puts the guarded log in braces and a blank line before the return)
+                    int above = PreviousCodeLine(lines, k);
+                    if (!logs.Any(s => Meaningful(s) && (s.Last == k || s.Last == above)))
                     {
                         silent.Add(Path.GetFileName(f) + ":" + (k + 1) + " in " + m.Name);
                     }
@@ -284,6 +287,20 @@ public class LoggingRulesTests
 
         Assert.That(silent, Is.Empty,
             "returns without a log call that names a value, on the line or right above it (PROJECT_RULES 8: no method stops silently; say what is returned and why)");
+    }
+
+    /// <summary>
+    ///     The nearest line above <paramref name="line" /> that holds code other than a closing brace (-1 when there is none).
+    /// </summary>
+    private static int PreviousCodeLine(string[] lines, int line)
+    {
+        int above = line - 1;
+        while (above >= 0 && Code(lines[above]).Trim() is "" or "}")
+        {
+            above--;
+        }
+
+        return above;
     }
 
     [Test]

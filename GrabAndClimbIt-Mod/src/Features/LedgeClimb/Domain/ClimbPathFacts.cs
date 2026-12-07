@@ -72,8 +72,14 @@ internal readonly struct ClimbPathFacts
 
     public override string ToString()
     {
-        return
+        string text =
             $"footLift={FootLiftStart:0.000}/{FootLiftEnd:0.000}m, ledge={LedgeHeight:0.000}m, wall={WallDistance:0.000}m, grip={GripStart:0.000}..{GripEnd:0.000}s";
+        if (RuleLog.Due("ClimbPathFacts.ToString", 5d))
+        {
+            RuleLog.Every("ClimbPathFacts.ToString", 5d, $"ClimbPathFacts.ToString: returns {text}");
+        }
+
+        return text;
     }
 
     private static float Number(string json, string key, ref string missing)

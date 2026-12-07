@@ -36,7 +36,9 @@ internal static class HubTabs
     /// Mod unload: every tab of this mod is removed. Expected outcome: the settings tab is gone.
     internal static bool UnregisterModPage()
     {
-        return RemoveTab(SettingsId);
+        bool removed = RemoveTab(SettingsId);
+        ModLog.Verbose($"HubTabs.UnregisterModPage: returns {removed} - tab={SettingsId}");
+        return removed;
     }
 
     private static bool RemoveTab(string id)

@@ -22,6 +22,12 @@ internal readonly struct ClimbOffset
 
     public override string ToString()
     {
-        return $"up={Up:0.000}m, forward={Forward:0.000}m";
+        string text = $"up={Up:0.000}m, forward={Forward:0.000}m";
+        if (RuleLog.Due("ClimbOffset.ToString", 5d))
+        {
+            RuleLog.Every("ClimbOffset.ToString", 5d, $"ClimbOffset.ToString: returns {text}");
+        }
+
+        return text;
     }
 }
