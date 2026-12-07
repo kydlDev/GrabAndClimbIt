@@ -30,7 +30,7 @@ public class FaqRulesTests
     [Test]
     public void Faq_HasAtLeastTenFiles()
     {
-        if ("GrabAndClimbIt" == "KydlTools")
+        if (TestPaths.IsKydlTools)
         {
             Assert.Ignore("KydlTools is never released: no FAQ minimum");
         }
