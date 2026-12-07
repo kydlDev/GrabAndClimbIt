@@ -37,6 +37,24 @@ public static class RuleLog
         return On;
     }
 
+    /// <summary>
+    ///     True when <see cref="Every" /> would write a line for this key now (nothing is recorded): per-frame code asks
+    ///     first and builds the text only then (PROJECT_RULES 38).
+    /// </summary>
+    public static bool Due(string key, double seconds)
+    {
+        bool due = On;
+        if (due)
+        {
+            lock (LastWritten)
+            {
+                due = !LastWritten.TryGetValue(key, out long last) || Clock.ElapsedMilliseconds - last >= seconds * 1000d;
+            }
+        }
+
+        return due;
+    }
+
     /// <summary>Writes the line when debug logging is on.</summary>
     public static void Verbose(string message)
     {

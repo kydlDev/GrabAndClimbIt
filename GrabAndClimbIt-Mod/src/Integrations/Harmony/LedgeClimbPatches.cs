@@ -56,7 +56,14 @@ internal static class SkipMotionWhileClimbingPatch
 {
     private static bool Prefix(Character __instance)
     {
-        return !ReferenceEquals(__instance, ClimbController.Active);
+        bool runGameMotion = !ReferenceEquals(__instance, ClimbController.Active);
+        if (!runGameMotion && ModLog.IsDue("SkipMotionWhileClimbingPatch.Prefix", 2d))
+        {
+            ModLog.Every("SkipMotionWhileClimbingPatch.Prefix", 2d,
+                $"SkipMotionWhileClimbingPatch.Prefix: returns {runGameMotion} - the game's motion of {__instance.name} is skipped while it climbs");
+        }
+
+        return runGameMotion;
     }
 }
 

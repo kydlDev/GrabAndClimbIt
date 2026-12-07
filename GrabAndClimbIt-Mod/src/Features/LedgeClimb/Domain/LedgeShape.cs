@@ -44,7 +44,13 @@ internal readonly struct LedgeShape
 
     public override string ToString()
     {
-        return
+        string text =
             $"wall={WallHit}, wallDist={WallDistance:0.00}m, top={TopHeight:0.00}m, topNormalY={TopNormalY:0.00}, headroom={HeadroomFree}";
+        if (RuleLog.Due("LedgeShape.ToString", 5d))
+        {
+            RuleLog.Every("LedgeShape.ToString", 5d, $"LedgeShape.ToString: returns {text}");
+        }
+
+        return text;
     }
 }

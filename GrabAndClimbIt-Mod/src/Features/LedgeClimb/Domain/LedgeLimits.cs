@@ -57,7 +57,13 @@ internal readonly struct LedgeLimits
 
     public override string ToString()
     {
-        return
+        string text =
             $"height={MinHeight:0.00}..{MaxHeight:0.00}m, groundReach<={MaxGroundReach:0.00}m, airReach={MinAirReach:0.00}..{MaxAirReach:0.00}m, wallDist<={MaxWallDistance:0.00}m, topNormalY>={MinTopNormalY:0.00}, forward>={MinForwardInput:0.00}";
+        if (RuleLog.Due("LedgeLimits.ToString", 5d))
+        {
+            RuleLog.Every("LedgeLimits.ToString", 5d, $"LedgeLimits.ToString: returns {text}");
+        }
+
+        return text;
     }
 }

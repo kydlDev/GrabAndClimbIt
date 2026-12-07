@@ -74,13 +74,13 @@ internal sealed class ClimbController : MonoBehaviour
     {
         if (Active == null || !ReferenceEquals(Active, _player))
         {
+            enabled = false;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClimbController.Update:93", 2d,
-                    $"ClimbController.Update: idle, disabling - active={(Active != null ? Active.name : "<none>")}");
+                    $"ClimbController.Update: idle, disabled - active={(Active != null ? Active.name : "<none>")}, enabled={enabled}");
             }
 
-            enabled = false;
             return;
         }
 
@@ -336,9 +336,15 @@ internal sealed class ClimbController : MonoBehaviour
 
     private string ClimbFacts()
     {
-        return ReferenceEquals(Active, _player)
+        string facts = ReferenceEquals(Active, _player)
             ? $"climbing t={(_anim != null ? _anim.Time : 0f):0.00}s, rise={_rise:0.00}m, wall={_wallDistance:0.00}m, weight={_clipWeight:0.00}, kinematic={_body != null && _body.isKinematic}"
             : "not climbing";
+        if (ModLog.IsDue("ClimbController.ClimbFacts", 5d))
+        {
+            ModLog.Every("ClimbController.ClimbFacts", 5d, $"ClimbController.ClimbFacts: returns {facts}");
+        }
+
+        return facts;
     }
 
     private void Place(ClimbOffset offset)

@@ -64,12 +64,14 @@ internal static class HillHooks
         float?[,] h = new float?[size, size];
         var all = new List<float>();
         for (int i = 0; i < size; i++)
-        for (int j = 0; j < size; j++)
         {
-            if (Ground(c.x + (i - n) * (float)step, c.z + (j - n) * (float)step, out float y))
+            for (int j = 0; j < size; j++)
             {
-                h[i, j] = y;
-                all.Add(y);
+                if (Ground(c.x + (i - n) * (float)step, c.z + (j - n) * (float)step, out float y))
+                {
+                    h[i, j] = y;
+                    all.Add(y);
+                }
             }
         }
 
@@ -83,49 +85,51 @@ internal static class HillHooks
         bool[,] seen = new bool[size, size];
         var found = new List<(Vector3 centre, float rise, float steep, int cells)>();
         for (int i = 0; i < size; i++)
-        for (int j = 0; j < size; j++)
         {
-            if (seen[i, j] || h[i, j] == null || Math.Abs(h[i, j].Value - flat) < minRise)
+            for (int j = 0; j < size; j++)
             {
-                continue;
-            }
-
-            int sign = h[i, j].Value > flat ? 1 : -1;
-            var queue = new Queue<(int, int)>();
-            queue.Enqueue((i, j));
-            seen[i, j] = true;
-            int cells = 0;
-            float sx = 0f, sz = 0f, extreme = flat, steep = 0f;
-            while (queue.Count > 0)
-            {
-                (int a, int b) = queue.Dequeue();
-                float y = h[a, b].Value;
-                cells++;
-                sx += c.x + (a - n) * (float)step;
-                sz += c.z + (b - n) * (float)step;
-                extreme = sign > 0 ? Math.Max(extreme, y) : Math.Min(extreme, y);
-                foreach ((int da, int db) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                if (seen[i, j] || h[i, j] == null || Math.Abs(h[i, j].Value - flat) < minRise)
                 {
-                    int na = a + da, nb = b + db;
-                    if (na < 0 || nb < 0 || na >= size || nb >= size || h[na, nb] == null)
-                    {
-                        continue;
-                    }
-
-                    steep = Math.Max(steep, Mathf.Atan(Math.Abs(h[na, nb].Value - y) / (float)step) * Mathf.Rad2Deg);
-                    if (seen[na, nb] || (h[na, nb].Value - flat) * sign < minRise)
-                    {
-                        continue;
-                    }
-
-                    seen[na, nb] = true;
-                    queue.Enqueue((na, nb));
+                    continue;
                 }
-            }
 
-            if (cells >= 4)
-            {
-                found.Add((new Vector3(sx / cells, extreme, sz / cells), extreme - flat, steep, cells));
+                int sign = h[i, j].Value > flat ? 1 : -1;
+                var queue = new Queue<(int, int)>();
+                queue.Enqueue((i, j));
+                seen[i, j] = true;
+                int cells = 0;
+                float sx = 0f, sz = 0f, extreme = flat, steep = 0f;
+                while (queue.Count > 0)
+                {
+                    (int a, int b) = queue.Dequeue();
+                    float y = h[a, b].Value;
+                    cells++;
+                    sx += c.x + (a - n) * (float)step;
+                    sz += c.z + (b - n) * (float)step;
+                    extreme = sign > 0 ? Math.Max(extreme, y) : Math.Min(extreme, y);
+                    foreach ((int da, int db) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                    {
+                        int na = a + da, nb = b + db;
+                        if (na < 0 || nb < 0 || na >= size || nb >= size || h[na, nb] == null)
+                        {
+                            continue;
+                        }
+
+                        steep = Math.Max(steep, Mathf.Atan(Math.Abs(h[na, nb].Value - y) / (float)step) * Mathf.Rad2Deg);
+                        if (seen[na, nb] || (h[na, nb].Value - flat) * sign < minRise)
+                        {
+                            continue;
+                        }
+
+                        seen[na, nb] = true;
+                        queue.Enqueue((na, nb));
+                    }
+                }
+
+                if (cells >= 4)
+                {
+                    found.Add((new Vector3(sx / cells, extreme, sz / cells), extreme - flat, steep, cells));
+                }
             }
         }
 
@@ -200,29 +204,31 @@ internal static class HillHooks
         float lo = float.MaxValue, hi = float.MinValue;
         Vector3 top = c;
         for (float x = -(float)radius; x <= radius; x += (float)step)
-        for (float z = -(float)radius; z <= radius; z += (float)step)
         {
-            float wx = c.x + x, wz = c.z + z;
-            bool hit = Ground(wx, wz, out float y);
-            float gen = WorldGenerator.instance != null ? WorldGenerator.instance.GetHeight(wx, wz) : 0f;
-            sb.Append(wx.ToString("0")).Append(',').Append(wz.ToString("0")).Append(',')
-                .Append(hit ? y.ToString("0.00") : "").Append(',').Append(gen.ToString("0.00")).Append('\n');
-            points++;
-            float h = hit ? y : gen;
-            if (hit)
+            for (float z = -(float)radius; z <= radius; z += (float)step)
             {
-                hits++;
-            }
+                float wx = c.x + x, wz = c.z + z;
+                bool hit = Ground(wx, wz, out float y);
+                float gen = WorldGenerator.instance != null ? WorldGenerator.instance.GetHeight(wx, wz) : 0f;
+                sb.Append(wx.ToString("0")).Append(',').Append(wz.ToString("0")).Append(',')
+                    .Append(hit ? y.ToString("0.00") : "").Append(',').Append(gen.ToString("0.00")).Append('\n');
+                points++;
+                float h = hit ? y : gen;
+                if (hit)
+                {
+                    hits++;
+                }
 
-            if (h < lo)
-            {
-                lo = h;
-            }
+                if (h < lo)
+                {
+                    lo = h;
+                }
 
-            if (h > hi)
-            {
-                hi = h;
-                top = new Vector3(wx, h, wz);
+                if (h > hi)
+                {
+                    hi = h;
+                    top = new Vector3(wx, h, wz);
+                }
             }
         }
 

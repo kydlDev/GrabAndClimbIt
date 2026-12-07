@@ -75,7 +75,14 @@ internal static class ModSettings
     ///     Read at call time, never cached, so a config change applies at once.
     public static bool FeatureOn(ConfigEntry<bool> ownEnable)
     {
-        return On && (ownEnable == null || ownEnable.Value);
+        bool on = On && (ownEnable == null || ownEnable.Value);
+        if (ModLog.IsDue("ModSettings.FeatureOn", 5d))
+        {
+            ModLog.Every("ModSettings.FeatureOn", 5d,
+                $"ModSettings.FeatureOn: returns {on} - enableMod={On}, own={(ownEnable == null ? "<none>" : ownEnable.Value.ToString())}");
+        }
+
+        return on;
     }
 
     /// The value the player had in an entry that moved (still in the file as an orphan before DropRemoved deletes it): the
