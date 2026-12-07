@@ -8,7 +8,7 @@ namespace GrabAndClimbIt.Ui
     /// </summary>
     internal static class UiText
     {
-        internal static readonly Dictionary<string, string> En = new Dictionary<string, string>
+        internal static readonly Dictionary<string, string> En = new()
         {
             { "grabandclimbit_menu_title", "GrabAndClimbIt" },
             { "grabandclimbit_menu_footer", "Esc to close" },

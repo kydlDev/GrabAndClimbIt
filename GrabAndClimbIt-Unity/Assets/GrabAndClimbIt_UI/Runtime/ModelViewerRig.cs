@@ -18,7 +18,7 @@ namespace GrabAndClimbIt.Ui
         /// the origin is only exact to ~1 mm (2 mm at 20 km), the grip wrap lies only 1.6 mm over the wood core, so the two surfaces z-fought and the wood showed
         /// through the black wrap (user test 2026-10-24, F-3). At |y| = 1500 m the step is 0.12 mm. The game's main camera (deferred, far clip 20000 m) can see the layer,
         /// but a 1 m model 1500 m under the sea floor is hidden by the terrain and smaller than a pixel.
-        internal static readonly Vector3 Park = new Vector3(0f, -1500f, 0f);
+        internal static readonly Vector3 Park = new(0f, -1500f, 0f);
         internal const float FieldOfView = 30f;
         const float LogEverySeconds = 0.5f;
 
@@ -29,7 +29,7 @@ namespace GrabAndClimbIt.Ui
         readonly string _rigName;
         GameObject _root, _pivot, _model;
         Camera _camera;
-        readonly System.Collections.Generic.List<Light> _lights = new System.Collections.Generic.List<Light>();   // switched on only while the viewer camera renders (F-1 / F-2, D-077)
+        readonly System.Collections.Generic.List<Light> _lights = new();   // switched on only while the viewer camera renders (F-1 / F-2, D-077)
         RenderTexture _texture;
         string _modelId;
         float _halfWidth, _halfHeight, _radius;
