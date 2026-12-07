@@ -130,6 +130,7 @@ public class PatchTargetsTests
             {
                 t.Kind = Convert.ToInt32(arg.Value);
             }
+            // other attribute arguments do not name the target
         }
 
         if (strings.Count == 1)
@@ -138,10 +139,12 @@ public class PatchTargetsTests
         }
         else if (strings.Count >= 2)
         {
+            // (string type, string method)
             t.Type = t.Type ?? new TypeReference("", strings[0], null, null);
             t.Method = strings[1];
-        } // (string type, string method)
+        }
 
+        // no string arguments: type and method come from typeof / MethodType
         return t;
     }
 
@@ -215,16 +218,23 @@ public class PatchTargetsTests
             {
                 case 1:
                     hits = ty.Properties.Where(p => p.Name == t.Method && p.GetMethod != null).Select(p => p.GetMethod)
-                        .ToList(); break;
+                        .ToList();
+                    break;
                 case 2:
                     hits = ty.Properties.Where(p => p.Name == t.Method && p.SetMethod != null).Select(p => p.SetMethod)
-                        .ToList(); break;
+                        .ToList();
+                    break;
                 case 3:
                     hits = ty.Methods.Where(m =>
                             m.IsConstructor && !m.IsStatic && SameArgs(m, t.Args ?? new List<TypeReference>()))
-                        .ToList(); break;
-                case 4: hits = ty.Methods.Where(m => m.IsConstructor && m.IsStatic).ToList(); break;
-                default: hits = ty.Methods.Where(m => m.Name == t.Method && SameArgs(m, t.Args)).ToList(); break;
+                        .ToList();
+                    break;
+                case 4:
+                    hits = ty.Methods.Where(m => m.IsConstructor && m.IsStatic).ToList();
+                    break;
+                default:
+                    hits = ty.Methods.Where(m => m.Name == t.Method && SameArgs(m, t.Args)).ToList();
+                    break;
             }
 
             if (hits.Count > 1 && t.Args == null && t.Kind == 0)

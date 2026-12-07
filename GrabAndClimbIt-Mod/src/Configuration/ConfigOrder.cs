@@ -12,7 +12,7 @@ namespace GrabAndClimbIt.Configuration;
 ///     the entries are bound instead, so the same order is kept by binding them in that order (user 2026-11-17:
 ///     [General] Enable Mod is the first setting of every mod, in both menus).
 /// </summary>
-internal sealed class ConfigurationManagerAttributes
+public sealed class ConfigurationManagerAttributes
 {
     public int? Order;
 }
@@ -23,9 +23,9 @@ internal sealed class ConfigurationManagerAttributes
 /// </summary>
 internal static class ConfigOrder
 {
-    public const int FirstOrder = 1000, LastOrder = -1000;
+    internal const int FirstOrder = 1000, LastOrder = -1000;
 
-    public static ConfigDescription First(string description)
+    internal static ConfigDescription First(string description)
     {
         if (RuleLog.IsOn())
         {
@@ -44,7 +44,7 @@ internal static class ConfigOrder
         }
     }
 
-    public static ConfigDescription Last(string description)
+    internal static ConfigDescription Last(string description)
     {
         if (RuleLog.IsOn())
         {

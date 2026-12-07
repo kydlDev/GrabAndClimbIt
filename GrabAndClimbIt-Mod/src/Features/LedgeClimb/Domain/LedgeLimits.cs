@@ -1,5 +1,6 @@
 // LedgeLimits.cs - the height and reach limits a ledge must meet to be climbed (D-018).
 
+using System;
 using GrabAndClimbIt.Core;
 
 namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
@@ -10,7 +11,7 @@ namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
 ///     wall-contact double jump) with the edge within the hands' reach. Built from the Tunables in ModSettings at each
 ///     probe.
 /// </summary>
-internal readonly struct LedgeLimits
+internal readonly struct LedgeLimits : IEquatable<LedgeLimits>
 {
     internal LedgeLimits(float minHeight, float maxHeight, float maxGroundReach, float maxAirReach, float minAirReach,
         float maxWallDistance,
@@ -71,5 +72,66 @@ internal readonly struct LedgeLimits
         }
 
         return text;
+    }
+
+    /// <summary>Same values in every property (value equality, S3898).</summary>
+    public bool Equals(LedgeLimits other)
+    {
+        bool same =
+            (MinHeight, MaxHeight, MaxGroundReach, MaxAirReach, MinAirReach, MaxWallDistance, MinTopNormalY,
+                MinForwardInput).Equals((other.MinHeight, other.MaxHeight, other.MaxGroundReach, other.MaxAirReach,
+                other.MinAirReach, other.MaxWallDistance, other.MinTopNormalY, other.MinForwardInput));
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("LedgeLimits.Equals", RuleLog.DetailSeconds, $"LedgeLimits.Equals: returns {same}");
+        }
+
+        return same;
+    }
+
+    public override bool Equals(object obj)
+    {
+        bool same = obj is LedgeLimits other && Equals(other);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("LedgeLimits.Equals(object)", RuleLog.DetailSeconds,
+                $"LedgeLimits.Equals(object): returns {same}");
+        }
+
+        return same;
+    }
+
+    public override int GetHashCode()
+    {
+        int hash = (MinHeight, MaxHeight, MaxGroundReach, MaxAirReach, MinAirReach, MaxWallDistance, MinTopNormalY,
+            MinForwardInput).GetHashCode();
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("LedgeLimits.GetHashCode", RuleLog.DetailSeconds, $"LedgeLimits.GetHashCode: returns {hash}");
+        }
+
+        return hash;
+    }
+
+    public static bool operator ==(LedgeLimits left, LedgeLimits right)
+    {
+        bool same = left.Equals(right);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("LedgeLimits.operator==", RuleLog.DetailSeconds, $"LedgeLimits.operator==: returns {same}");
+        }
+
+        return same;
+    }
+
+    public static bool operator !=(LedgeLimits left, LedgeLimits right)
+    {
+        bool differ = !left.Equals(right);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("LedgeLimits.operator!=", RuleLog.DetailSeconds, $"LedgeLimits.operator!=: returns {differ}");
+        }
+
+        return differ;
     }
 }

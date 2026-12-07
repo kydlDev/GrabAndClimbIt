@@ -222,6 +222,7 @@ internal sealed class ClimbPath
             {
                 error = $"clip facts missing: {missing}";
             }
+            // the path is usable: error stays null
         }
 
         ClimbPath built = error == null ? path : null;
@@ -347,6 +348,7 @@ internal sealed class ClimbPath
             clamped = max;
         }
 
+        // inside the range: the value is kept
         if (RuleLog.IsOn())
         {
             RuleLog.Every("ClimbPath.Clamp", RuleLog.StatusSeconds,
