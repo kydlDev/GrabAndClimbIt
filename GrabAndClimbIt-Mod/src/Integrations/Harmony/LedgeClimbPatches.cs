@@ -18,7 +18,7 @@ internal static class JumpToClimbPatch
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("JumpToClimbPatch.Prefix", 2d,
+            ModLog.Every("JumpToClimbPatch.Prefix", RuleLog.StatusSeconds,
                 $"JumpToClimbPatch.Prefix(__instance={__instance}, force={force})");
         }
 
@@ -27,7 +27,7 @@ internal static class JumpToClimbPatch
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("JumpToClimbPatch.Prefix:19", 2d,
+                ModLog.Every("JumpToClimbPatch.Prefix:19", RuleLog.StatusSeconds,
                     $"JumpToClimbPatch.Prefix: returns true (line 19) - inputs (__instance={__instance}, " +
                     $"force={force})");
             }
@@ -39,7 +39,7 @@ internal static class JumpToClimbPatch
             bool returnedAt20 = !feature.TryStartClimb((Player)__instance);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("JumpToClimbPatch.Prefix:20", 2d,
+                ModLog.Every("JumpToClimbPatch.Prefix:20", RuleLog.StatusSeconds,
                     $"JumpToClimbPatch.Prefix: returns {returnedAt20} (line 20)");
             }
 
@@ -58,9 +58,9 @@ internal static class SkipMotionWhileClimbingPatch
     private static bool Prefix(Character __instance)
     {
         bool runGameMotion = !ReferenceEquals(__instance, ClimbController.Active);
-        if (!runGameMotion && ModLog.IsDue("SkipMotionWhileClimbingPatch.Prefix", 2d))
+        if (!runGameMotion && ModLog.IsDue("SkipMotionWhileClimbingPatch.Prefix", RuleLog.StatusSeconds))
         {
-            ModLog.Every("SkipMotionWhileClimbingPatch.Prefix", 2d,
+            ModLog.Every("SkipMotionWhileClimbingPatch.Prefix", RuleLog.StatusSeconds,
                 $"SkipMotionWhileClimbingPatch.Prefix: returns {runGameMotion} - the game's motion " +
                 $"of {__instance.name} is skipped while it climbs");
         }
@@ -77,7 +77,7 @@ internal static class NoInputWhileClimbingPatch
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("NoInputWhileClimbingPatch.Postfix", 2d,
+            ModLog.Every("NoInputWhileClimbingPatch.Postfix", RuleLog.StatusSeconds,
                 $"NoInputWhileClimbingPatch.Postfix(__instance={__instance}, __result={__result})");
         }
 

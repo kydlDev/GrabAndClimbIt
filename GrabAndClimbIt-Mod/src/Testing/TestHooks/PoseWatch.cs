@@ -43,6 +43,7 @@ internal sealed class PoseWatch : MonoBehaviour
     private const float Crossed = 0f; // m: below this they crossed to the other side (fails)
     private const float MaxKneeBack = 5f; // degrees the shin may turn forward past the straight leg
     private const float MaxStretch = 0.02f; // m change of a bone's length
+    private const float FullClipWeight = 0.999f; // frames below it mix the game's own pose in (fade)
     private static PoseWatch s_watch;
 
     private static readonly (HumanBodyBones a, HumanBodyBones b, string name)[] Bones =
@@ -75,7 +76,7 @@ internal sealed class PoseWatch : MonoBehaviour
 
         float t = ClimbController.ActiveTime;
         Transform root = _player.transform;
-        if (ClimbController.ActiveWeight < 0.999f)
+        if (ClimbController.ActiveWeight < FullClipWeight)
         {
             Animator a = _animator;
 

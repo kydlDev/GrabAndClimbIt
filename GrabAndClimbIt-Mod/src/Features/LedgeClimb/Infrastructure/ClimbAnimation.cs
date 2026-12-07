@@ -56,7 +56,8 @@ internal sealed class ClimbAnimation : IDisposable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClimbAnimation.Play", 2d, $"ClimbAnimation.Play(animator={animator}, clip={clip})");
+            ModLog.Every("ClimbAnimation.Play", RuleLog.StatusSeconds,
+                $"ClimbAnimation.Play(animator={animator}, clip={clip})");
         }
 
         var anim = new ClimbAnimation { _graph = PlayableGraph.Create("GrabAndClimbIt.GrabClimb") };
@@ -72,7 +73,8 @@ internal sealed class ClimbAnimation : IDisposable
             ClimbAnimation returnedAt44 = anim;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClimbAnimation.Play:44", 2d, $"ClimbAnimation.Play: returns {returnedAt44} (line 44)");
+                ModLog.Every("ClimbAnimation.Play:44", RuleLog.StatusSeconds,
+                    $"ClimbAnimation.Play: returns {returnedAt44} (line 44)");
             }
 
             return returnedAt44;
@@ -145,7 +147,8 @@ internal sealed class ClimbAnimation : IDisposable
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClimbAnimation.SetWeight", 2d, $"ClimbAnimation.SetWeight(weight={weight})");
+            ModLog.Every("ClimbAnimation.SetWeight", RuleLog.StatusSeconds,
+                $"ClimbAnimation.SetWeight(weight={weight})");
         }
 
         if (_graph.IsValid())

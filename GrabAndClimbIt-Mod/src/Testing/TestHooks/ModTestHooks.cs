@@ -26,12 +26,15 @@ namespace GrabAndClimbIt.Testing.TestHooks;
 /// </summary>
 internal static class ModTestHooks
 {
+    // the wall a test placed with wallAhead (pieces are not removed by killall: removeWall does it) stone_wall_4x2 is 2
+    // m high at scale 1: the test wall is scaled to the asked height.
+    private const float WallPrefabHeight = 2f;
+
     // the player's movement input, written the way the game's own input code writes it (Player.SetControls ->
     // m_moveDir)
     private static readonly AccessTools.FieldRef<Character, Vector3> MoveDir =
         AccessTools.FieldRefAccess<Character, Vector3>("m_moveDir");
 
-    // the wall a test placed with wallAhead (pieces are not removed by killall: removeWall does it)
     private static GameObject s_wall;
 
     /// Every test starts here (MIGRATION_PLAN C26, lessons TESTLAB_PLAYBOOK): the player on the open arena spot 70 m
@@ -107,7 +110,7 @@ internal static class ModTestHooks
         Vector3 pos = p.transform.position +
                       ahead * ((float)distance + 0.5f); // + half the 1 m thickness, if the pivot is centred
         s_wall = Object.Instantiate(prefab, pos, Quaternion.LookRotation(ahead));
-        s_wall.transform.localScale = new Vector3(1f, (float)height / 2f, 1f);
+        s_wall.transform.localScale = new Vector3(1f, (float)height / WallPrefabHeight, 1f);
         Physics.SyncTransforms();
         // stone_wall_4x2 has its pivot in its middle (run climb1: half of it was in the ground): stand it on the ground
         // at the player's feet

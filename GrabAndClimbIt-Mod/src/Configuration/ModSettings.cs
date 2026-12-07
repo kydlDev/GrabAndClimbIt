@@ -18,6 +18,9 @@ namespace GrabAndClimbIt.Configuration;
 /// </summary>
 internal static class ModSettings
 {
+    // Old(...) takes its arguments as (section, key) pairs.
+    private const int SectionKeyPair = 2;
+
     // [General]
     public static ConfigEntry<bool> EnableMod;
 
@@ -82,9 +85,9 @@ internal static class ModSettings
     public static bool FeatureOn(ConfigEntry<bool> ownEnable)
     {
         bool on = On && (ownEnable == null || ownEnable.Value);
-        if (ModLog.IsDue("ModSettings.FeatureOn", 5d))
+        if (ModLog.IsDue("ModSettings.FeatureOn", RuleLog.DetailSeconds))
         {
-            ModLog.Every("ModSettings.FeatureOn", 5d,
+            ModLog.Every("ModSettings.FeatureOn", RuleLog.DetailSeconds,
                 $"ModSettings.FeatureOn: returns {on} - enableMod={On}, " +
                 $"own={(ownEnable == null ? "<none>" : ownEnable.Value.ToString())}");
         }
@@ -106,7 +109,7 @@ internal static class ModSettings
         PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries",
             BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
         IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
-        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += 2)
+        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += SectionKeyPair)
         {
             var def = new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]);
             bool b;
@@ -128,7 +131,8 @@ internal static class ModSettings
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose(
-                    $"ModSettings.Old: no orphaned entry holds a bool for the {sectionAndKey.Length / 2} given " +
+                    $"ModSettings.Old: no orphaned entry holds a bool for " +
+                    $"the {sectionAndKey.Length / SectionKeyPair} given " +
                     $"section/key pairs (orphans {(dict != null ? dict.Count : 0)}) - returns the default true");
             }
 

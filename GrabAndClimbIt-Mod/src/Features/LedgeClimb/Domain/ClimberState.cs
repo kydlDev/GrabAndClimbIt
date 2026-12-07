@@ -14,7 +14,7 @@ internal readonly struct ClimberState
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ClimberState.ClimberState", 2d,
+            RuleLog.Every("ClimberState.ClimberState", RuleLog.StatusSeconds,
                 $"ClimberState.ClimberState(onGround={onGround}, encumbered={encumbered}, busy={busy}, " +
                 $"forwardInput={forwardInput}, heightAboveGround={heightAboveGround})");
         }
@@ -54,9 +54,9 @@ internal readonly struct ClimberState
         string text =
             $"onGround={OnGround}, encumbered={Encumbered}, busy={Busy}, forward={ForwardInput:0.00}, " +
             $"aboveGround={HeightAboveGround:0.00}m";
-        if (RuleLog.Due("ClimberState.ToString", 5d))
+        if (RuleLog.Due("ClimberState.ToString", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("ClimberState.ToString", 5d, $"ClimberState.ToString: returns {text}");
+            RuleLog.Every("ClimberState.ToString", RuleLog.DetailSeconds, $"ClimberState.ToString: returns {text}");
         }
 
         return text;

@@ -13,7 +13,8 @@ internal readonly struct ClimbOffset
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ClimbOffset.ClimbOffset", 2d, $"ClimbOffset.ClimbOffset(up={up}, forward={forward})");
+            RuleLog.Every("ClimbOffset.ClimbOffset", RuleLog.StatusSeconds,
+                $"ClimbOffset.ClimbOffset(up={up}, forward={forward})");
         }
 
         Up = up;
@@ -27,9 +28,9 @@ internal readonly struct ClimbOffset
     public override string ToString()
     {
         string text = $"up={Up:0.000}m, forward={Forward:0.000}m";
-        if (RuleLog.Due("ClimbOffset.ToString", 5d))
+        if (RuleLog.Due("ClimbOffset.ToString", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("ClimbOffset.ToString", 5d, $"ClimbOffset.ToString: returns {text}");
+            RuleLog.Every("ClimbOffset.ToString", RuleLog.DetailSeconds, $"ClimbOffset.ToString: returns {text}");
         }
 
         return text;

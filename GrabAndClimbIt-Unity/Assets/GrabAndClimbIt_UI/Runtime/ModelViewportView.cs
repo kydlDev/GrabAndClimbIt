@@ -16,6 +16,23 @@ namespace GrabAndClimbIt.Ui;
 /// </summary>
 internal static class ModelViewportView
 {
+    // px at the 1080p reference of the shared panel: gap above the frame, its corner radius, where the title, the hint
+    // and the buttons sit inside it.
+    private const float FrameTop = 10f;
+    private const float FrameRadius = 4f;
+    private const float TextInset = 10f;
+    private const float TitleTop = 6f;
+    private const float HintBottom = 8f;
+    private const float ButtonsRight = 6f;
+    private const float ButtonsBottom = 4f;
+
+    // A frame smaller than this many screen px (a hidden tab) gets no texture.
+    private const int MinTexturePixels = 16;
+
+    // Screen px per UI point is kept within these (a broken panel scale must not ask for a huge texture).
+    private const float MinPixelsPerPoint = 0.25f;
+    private const float MaxPixelsPerPoint = 8f;
+
     /// `title` = shown top-left, `modelId` = what makeScene's rig shows, `hint` / `reset` / `unavailable` = the texts
     /// (the caller localizes).
     internal static VisualElement Build(string title, string modelId, Func<IModelScene> makeScene,
@@ -26,10 +43,10 @@ internal static class ModelViewportView
         var frame = new VisualElement { name = "kydl-viewport" };
         frame.style.flexShrink = 0;
         frame.style.height = settings.FrameHeight;
-        frame.style.marginTop = 10;
+        frame.style.marginTop = FrameTop;
         frame.style.backgroundColor = UiKit.Track;
         UiKit.Borders(frame, 1, UiKit.Border);
-        UiKit.Radius(frame, 4);
+        UiKit.Radius(frame, FrameRadius);
         frame.style.overflow = Overflow.Hidden; // what is zoomed past the frame is never shown
 
         IModelScene scene = null;
@@ -92,22 +109,22 @@ internal static class ModelViewportView
 
             Label name = UiKit.TextLabel(title ?? "", TextRole.Section);
             name.style.position = Position.Absolute;
-            name.style.left = 10;
-            name.style.top = 6;
+            name.style.left = TextInset;
+            name.style.top = TitleTop;
             name.pickingMode = PickingMode.Ignore;
             frame.Add(name);
 
             Label hintLabel = UiKit.TextLabel(hint ?? "", TextRole.SmallNote);
             hintLabel.style.position = Position.Absolute;
-            hintLabel.style.left = 10;
-            hintLabel.style.bottom = 8;
+            hintLabel.style.left = TextInset;
+            hintLabel.style.bottom = HintBottom;
             hintLabel.pickingMode = PickingMode.Ignore;
             frame.Add(hintLabel);
 
             var buttons = new VisualElement { name = "kydl-viewport-buttons" };
             buttons.style.position = Position.Absolute;
-            buttons.style.right = 6;
-            buttons.style.bottom = 4;
+            buttons.style.right = ButtonsRight;
+            buttons.style.bottom = ButtonsBottom;
             buttons.style.flexDirection = FlexDirection.Row;
             buttons.Add(UiControls.Button("+", () => Changed(_orbit.StepZoom(1f), "zoom in button")));
             buttons.Add(UiControls.Button("-", () => Changed(_orbit.StepZoom(-1f), "zoom out button")));
@@ -228,7 +245,7 @@ internal static class ModelViewportView
             Rect r = frame.contentRect;
             float scale = PixelsPerPoint();
             int w = Mathf.RoundToInt(r.width * scale), h = Mathf.RoundToInt(r.height * scale);
-            if (w < 16 || h < 16)
+            if (w < MinTexturePixels || h < MinTexturePixels)
             {
                 UiLog.Verbose("ModelViewportView: frame " + r.width + "x" + r.height + " UI " +
                               "px is too small (hidden tab?), no texture");
@@ -258,7 +275,7 @@ internal static class ModelViewportView
             }
 
             float height = s.targetTexture != null ? s.targetTexture.height : Screen.height;
-            return Mathf.Clamp(height / s.referenceResolution.y, 0.25f, 8f);
+            return Mathf.Clamp(height / s.referenceResolution.y, MinPixelsPerPoint, MaxPixelsPerPoint);
         }
 
         private void Changed(bool changed, string why)

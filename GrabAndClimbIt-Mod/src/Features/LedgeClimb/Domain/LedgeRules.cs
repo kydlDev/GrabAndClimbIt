@@ -37,7 +37,7 @@ internal static class LedgeRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("LedgeRules.Decide", 2d,
+            RuleLog.Every("LedgeRules.Decide", RuleLog.StatusSeconds,
                 $"LedgeRules.Decide(shape=[{shape}], climber=[{climber}], limits=[{limits}])");
         }
 
@@ -47,7 +47,7 @@ internal static class LedgeRules
             : OperationResponse<float>.Rejected(reason);
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("LedgeRules.Decide:result", 2d,
+            RuleLog.Every("LedgeRules.Decide:result", RuleLog.StatusSeconds,
                 $"LedgeRules.Decide: returns {(result.IsSuccess ? "Success" : "Rejected")}: {result.Reason}");
         }
 
@@ -67,7 +67,7 @@ internal static class LedgeRules
             : skin + radius;
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("LedgeRules.StandClearance", 2d,
+            RuleLog.Every("LedgeRules.StandClearance", RuleLog.StatusSeconds,
                 $"LedgeRules.StandClearance: returns {clearance:0.000}m - normalY={topNormalY:0.000}, " +
                 $"radius={radius:0.000}, skin={skin:0.000}");
         }
@@ -136,7 +136,7 @@ internal static class LedgeRules
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("LedgeRules.FirstFailure", 2d,
+            RuleLog.Every("LedgeRules.FirstFailure", RuleLog.StatusSeconds,
                 $"LedgeRules.FirstFailure: returns {reason ?? "<none>"} - aboveGround={aboveGround:0.00}m, " +
                 $"shape=[{shape}], climber=[{climber}], limits=[{limits}]");
         }
