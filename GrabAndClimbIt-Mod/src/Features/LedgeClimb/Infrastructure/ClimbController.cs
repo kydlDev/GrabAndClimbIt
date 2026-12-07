@@ -81,72 +81,28 @@ internal sealed class ClimbController : MonoBehaviour
 
     private void Update()
     {
-        if (Active == null || !ReferenceEquals(Active, _player))
+        if (!StillActive())
         {
-            enabled = false;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClimbController.Update:93", RuleLog.StatusSeconds,
-                    $"ClimbController.Update: idle, disabled - active={(Active != null ? Active.name : "<none>")}, " +
-                    $"enabled={enabled}");
+                ModLog.Every("ClimbController.Update:idle", RuleLog.StatusSeconds,
+                    $"ClimbController.Update: returns idle - enabled={enabled}, last result={LastResult}");
             }
 
             return;
         }
 
-        if (_player.IsDead() || _player.IsTeleporting() || _anim == null || !_anim.IsValid)
+        if (FinishedNow())
         {
-            Finish(false,
-                $"dead={_player.IsDead()}, teleporting={_player.IsTeleporting()}, " +
-                $"graph={(_anim != null && _anim.IsValid ? "valid" : "<none>")}");
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"ClimbController.Update: returns after abort - " +
-                        $"active={(Active != null ? Active.name : "<none>")}");
-                }
-
-                return;
+                ModLog.Verbose($"ClimbController.Update: returns after the climb finished - result={LastResult}");
             }
+
+            return;
         }
 
-        float t = _anim.Time;
-        ActiveTime = t;
-        if (t >= _end)
-        {
-            Finish(true, $"clip ended at t={t:0.00}s");
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"ClimbController.Update: returns after the clip ended - t={t:0.00}s, " +
-                        $"active={(Active != null ? Active.name : "<none>")}");
-                }
-
-                return;
-            }
-        }
-
-        if (_reachSpeed < 1f && t >= _path.Facts.GripStart)
-        {
-            _reachSpeed = 1f;
-            _anim.SetSpeed(1f);
-        }
-
-        float fadeIn = _blend > 0f ? t / _blend : 1f;
-        float fadeOut = _blend > 0f ? (_end - t) / _blend : 1f;
-        _clipWeight = Mathf.Clamp01(Mathf.Min(fadeIn, fadeOut));
-        ClimbOffset offset = _path.OffsetAt(t, _rise, _wallDistance, _standDistance, _clipWeight);
-        Place(offset);
-        _anim.SetWeight(_clipWeight);
-        ActiveWeight = _clipWeight;
-        CheckInPlaceOnce(t);
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("LedgeClimb.Update", RuleLog.FastFrameSeconds,
-                $"LedgeClimb: climbing - t={t:0.00}s/{_end:0.00}s, {offset}, pos={_player.transform.position:F2}");
-        }
+        Advance(_anim.Time);
     }
 
     /// <summary>
@@ -181,6 +137,104 @@ internal sealed class ClimbController : MonoBehaviour
         if (ReferenceEquals(Active, _player))
         {
             Finish(false, "controller destroyed");
+        }
+    }
+
+    /// <summary>
+    ///     Expected outcome: true while this controller's player is the one climbing; false disables the controller.
+    /// </summary>
+    private bool StillActive()
+    {
+        bool active = Active != null && ReferenceEquals(Active, _player);
+        if (!active)
+        {
+            enabled = false;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClimbController.StillActive", RuleLog.StatusSeconds,
+                $"ClimbController.StillActive: returns {active} - active={Active}, enabled={enabled}");
+        }
+
+        return active;
+    }
+
+    /// <summary>
+    ///     Ends the climb when it broke (death, teleport, lost graph) or its clip ended. Expected outcome: true when it
+    ///     ended this frame.
+    /// </summary>
+    private bool FinishedNow()
+    {
+        string broken = BrokenReason();
+        bool aborted = broken != null;
+        if (aborted)
+        {
+            Finish(false, broken);
+            ModLog.Verbose($"ClimbController.FinishedNow: returns {aborted} - aborted: {broken}");
+            return aborted;
+        }
+
+        float t = _anim.Time;
+        ActiveTime = t;
+        bool ended = t >= _end;
+        if (ended)
+        {
+            Finish(true, $"clip ended at t={t:0.00}s");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClimbController.FinishedNow", RuleLog.FastFrameSeconds,
+                $"ClimbController.FinishedNow: returns {ended} - t={t:0.00}s, end={_end:0.00}s");
+        }
+
+        return ended;
+    }
+
+    /// <summary>
+    ///     Expected outcome: why the climb cannot go on (dead, teleporting, no graph), or null when it can.
+    /// </summary>
+    private string BrokenReason()
+    {
+        bool dead = _player.IsDead();
+        bool teleporting = _player.IsTeleporting();
+        bool graph = _anim != null && _anim.IsValid;
+        string reason = dead || teleporting || !graph
+            ? $"dead={dead}, teleporting={teleporting}, graph valid={graph}"
+            : null;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ClimbController.BrokenReason", RuleLog.FastFrameSeconds,
+                $"ClimbController.BrokenReason: returns {reason ?? "<null: the climb goes on>"}");
+        }
+
+        return reason;
+    }
+
+    /// <summary>
+    ///     One frame of the climb at clip time <paramref name="t" />: speed, blend weight, position, checks.
+    /// </summary>
+    private void Advance(float t)
+    {
+        if (_reachSpeed < 1f && t >= _path.Facts.GripStart)
+        {
+            _reachSpeed = 1f;
+            _anim.SetSpeed(1f);
+        }
+
+        float fadeIn = _blend > 0f ? t / _blend : 1f;
+        float fadeOut = _blend > 0f ? (_end - t) / _blend : 1f;
+        _clipWeight = Mathf.Clamp01(Mathf.Min(fadeIn, fadeOut));
+        ClimbOffset offset = _path.OffsetAt(t, _rise, _wallDistance, _standDistance, _clipWeight);
+        Place(offset);
+        _anim.SetWeight(_clipWeight);
+        ActiveWeight = _clipWeight;
+        CheckInPlaceOnce(t);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("LedgeClimb.Update", RuleLog.FastFrameSeconds,
+                $"LedgeClimb: climbing - t={t:0.00}s/{_end:0.00}s, {offset}, pos={_player.transform.position:F2}");
         }
     }
 
@@ -300,30 +354,8 @@ internal sealed class ClimbController : MonoBehaviour
         _anim = null;
         Active = null;
         enabled = false;
-        if (_player != null)
-        {
-            if (completed)
-            {
-                Place(_path.OffsetAt(_path.Length, _rise, _wallDistance, _standDistance, 0f));
-            }
-
-            _body.isKinematic = false;
-            _body.linearVelocity = Vector3.zero;
-            if (_hidItems)
-            {
-                ShowHandItems(_player, false, true);
-            }
-        }
-
-        float climbed = _player != null ? _player.transform.position.y - _start.y : 0f;
-        bool onTop = completed && Mathf.Abs(climbed - _rise) <= OnTopTolerance;
-        bool palmsOk = _midGripResidual >= 0f && _midGripResidual <= PalmResidualMax;
-        string palm = _midGripResidual >= 0f
-            ? $"{_midGripResidual * RuleLog.CentimetresPerMetre:0.0}cm"
-            : "<not measured>";
-        LastResult =
-            $"{(completed ? "done" : "aborted")} ontop={onTop} palmsOk={palmsOk} rise={_rise:0.00}m " +
-            $"climbed={climbed:0.00}m palm={palm}";
+        ReleasePlayer(completed);
+        LastResult = ResultText(completed);
         ModLog.State("ledge climb", "climbing", completed ? "done" : "aborted",
             $"{why}, at {(_player != null ? _player.transform.position.ToString("F2") : "<no player>")}, items drawn " +
             $"again={_hidItems}, {LastResult}");
@@ -337,6 +369,51 @@ internal sealed class ClimbController : MonoBehaviour
 
             return returnedAt88;
         }
+    }
+
+    /// <summary>
+    ///     Gives the player back to the game: on the top when the climb completed, body dynamic again, hand items drawn
+    ///     again.
+    /// </summary>
+    private void ReleasePlayer(bool completed)
+    {
+        if (_player == null)
+        {
+            ModLog.Verbose($"ClimbController.ReleasePlayer: no player to release - completed={completed}");
+            return;
+        }
+
+        if (completed)
+        {
+            Place(_path.OffsetAt(_path.Length, _rise, _wallDistance, _standDistance, 0f));
+        }
+
+        _body.isKinematic = false;
+        _body.linearVelocity = Vector3.zero;
+        if (_hidItems)
+        {
+            ShowHandItems(_player, false, true);
+        }
+
+        ModLog.Verbose($"ClimbController.ReleasePlayer: released - completed={completed}, items drawn={_hidItems}");
+    }
+
+    /// <summary>
+    ///     Expected outcome: the climb's outcome for TestLab, e.g. "done ontop=True palmsOk=True rise=2.00m
+    ///     climbed=2.00m palm=1.2cm".
+    /// </summary>
+    private string ResultText(bool completed)
+    {
+        float climbed = _player != null ? _player.transform.position.y - _start.y : 0f;
+        bool onTop = completed && Mathf.Abs(climbed - _rise) <= OnTopTolerance;
+        bool palmsOk = _midGripResidual >= 0f && _midGripResidual <= PalmResidualMax;
+        string palm = _midGripResidual >= 0f
+            ? $"{_midGripResidual * RuleLog.CentimetresPerMetre:0.0}cm"
+            : "<not measured>";
+        string text = $"{(completed ? "done" : "aborted")} ontop={onTop} palmsOk={palmsOk} rise={_rise:0.00}m " +
+                      $"climbed={climbed:0.00}m palm={palm}";
+        ModLog.Verbose($"ClimbController.ResultText: returns {text}");
+        return text;
     }
 
     /// <summary>
