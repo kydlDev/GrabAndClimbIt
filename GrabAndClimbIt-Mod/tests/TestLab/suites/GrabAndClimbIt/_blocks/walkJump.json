@@ -13,6 +13,12 @@
     },
     {
       "do": "hook",
+      "name": "GrabAndClimbIt.poseWatch",
+      "expect": "pose watch on",
+      "label": "watch the skeleton on every climb frame"
+    },
+    {
+      "do": "hook",
       "name": "GrabAndClimbIt.jumpAfter",
       "args": {
         "seconds": "{{jumpAt}}",

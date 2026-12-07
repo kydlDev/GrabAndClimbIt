@@ -27,6 +27,12 @@
       "name": "GrabAndClimbIt.lastTopCheck",
       "contains": "top matches",
       "label": "the probe's top is the real top (<= 0.1 m)"
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.poseReport",
+      "contains": "pose ok",
+      "label": "no crossing knees / feet / hands, no backward knee, no stretched bone on any climb frame"
     }
   ]
 }

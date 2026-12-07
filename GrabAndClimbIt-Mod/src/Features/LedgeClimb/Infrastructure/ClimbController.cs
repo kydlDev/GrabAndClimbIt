@@ -48,6 +48,9 @@ internal sealed class ClimbController : MonoBehaviour
     /// <summary>The character that is climbing (null when none). The per-frame Harmony patches compare against it: one reference compare.</summary>
     internal static Character Active { get; private set; }
 
+    /// <summary>Clip time (s) of the running climb, for diagnostics (TestLab pose watch); the last value after a climb ended.</summary>
+    internal static float ActiveTime { get; private set; }
+
     /// <summary>The outcome of the last climb, for TestLab: "done ontop=True palmsOk=True rise=2.00m climbed=2.00m palm=1.2cm" or "aborted ..."; "<none>" before the first.</summary>
     internal static string LastResult { get; private set; } = "<none>";
 
@@ -148,6 +151,7 @@ internal sealed class ClimbController : MonoBehaviour
             { if (RuleLog.IsOn()) ModLog.Verbose($"ClimbController.Update: returns after abort - active={(Active != null ? Active.name : "<none>")}"); return; }
         }
         float t = _anim.Time;
+        ActiveTime = t;
         if (t >= _end)
         {
             Finish(true, $"clip ended at t={t:0.00}s");

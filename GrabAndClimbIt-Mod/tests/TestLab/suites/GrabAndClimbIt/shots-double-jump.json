@@ -1,7 +1,7 @@
 {
   "name": "shots-double-jump",
-  "description": "Pictures: the double-jump grab of a 3.6 m wall from behind and from the right (hands reaching to the higher edge)",
-  "timeout": 150,
+  "description": "Pictures: the double-jump grab of a 3.6 m wall from behind, the right, the front and the left (hands reaching to the higher edge)",
+  "timeout": 240,
   "steps": [
     {
       "do": "hook",
@@ -39,8 +39,8 @@
       "name": "GrabAndClimbIt.freeCam",
       "args": {
         "azimuth": 0,
-        "elevation": 8,
-        "metres": 3.4
+        "elevation": 10,
+        "metres": 3.2
       },
       "contains": "camera at",
       "label": "test camera behind of the climber"
@@ -49,7 +49,7 @@
       "do": "use",
       "block": "shotAt",
       "args": {
-        "time": 0.1,
+        "time": 0.05,
         "view": "behind"
       }
     },
@@ -57,7 +57,15 @@
       "do": "use",
       "block": "shotAt",
       "args": {
-        "time": 0.25,
+        "time": 0.15,
+        "view": "behind"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 0.3,
         "view": "behind"
       }
     },
@@ -73,7 +81,7 @@
       "do": "use",
       "block": "shotAt",
       "args": {
-        "time": 0.93,
+        "time": 0.95,
         "view": "behind"
       }
     },
@@ -81,15 +89,7 @@
       "do": "use",
       "block": "shotAt",
       "args": {
-        "time": 1.13,
-        "view": "behind"
-      }
-    },
-    {
-      "do": "use",
-      "block": "shotAt",
-      "args": {
-        "time": 1.27,
+        "time": 1.2,
         "view": "behind"
       }
     },
@@ -98,14 +98,6 @@
       "block": "shotAt",
       "args": {
         "time": 1.4,
-        "view": "behind"
-      }
-    },
-    {
-      "do": "use",
-      "block": "shotAt",
-      "args": {
-        "time": 1.53,
         "view": "behind"
       }
     },
@@ -122,8 +114,8 @@
       "name": "GrabAndClimbIt.freeCam",
       "args": {
         "azimuth": 90,
-        "elevation": 8,
-        "metres": 3.4
+        "elevation": 10,
+        "metres": 3.2
       },
       "contains": "camera at",
       "label": "test camera right of the climber"
@@ -132,7 +124,7 @@
       "do": "use",
       "block": "shotAt",
       "args": {
-        "time": 0.1,
+        "time": 0.05,
         "view": "right"
       }
     },
@@ -140,7 +132,15 @@
       "do": "use",
       "block": "shotAt",
       "args": {
-        "time": 0.25,
+        "time": 0.15,
+        "view": "right"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 0.3,
         "view": "right"
       }
     },
@@ -156,7 +156,7 @@
       "do": "use",
       "block": "shotAt",
       "args": {
-        "time": 0.93,
+        "time": 0.95,
         "view": "right"
       }
     },
@@ -164,15 +164,7 @@
       "do": "use",
       "block": "shotAt",
       "args": {
-        "time": 1.13,
-        "view": "right"
-      }
-    },
-    {
-      "do": "use",
-      "block": "shotAt",
-      "args": {
-        "time": 1.27,
+        "time": 1.2,
         "view": "right"
       }
     },
@@ -188,8 +180,84 @@
       "do": "use",
       "block": "shotAt",
       "args": {
-        "time": 1.53,
+        "time": 1.8,
         "view": "right"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.freeCam",
+      "args": {
+        "azimuth": 180,
+        "elevation": 6,
+        "metres": 3.2
+      },
+      "contains": "camera at",
+      "label": "test camera front of the climber"
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.wallVisible",
+      "args": {
+        "visible": false
+      },
+      "contains": "wall hidden",
+      "label": "hide the wall's meshes (the camera looks through it)"
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 0.05,
+        "view": "front"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 0.15,
+        "view": "front"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 0.3,
+        "view": "front"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 0.6,
+        "view": "front"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 0.95,
+        "view": "front"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 1.2,
+        "view": "front"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 1.4,
+        "view": "front"
       }
     },
     {
@@ -197,7 +265,91 @@
       "block": "shotAt",
       "args": {
         "time": 1.8,
-        "view": "right"
+        "view": "front"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.wallVisible",
+      "args": {
+        "visible": true
+      },
+      "contains": "wall shown",
+      "label": "show the wall again"
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.freeCam",
+      "args": {
+        "azimuth": 270,
+        "elevation": 10,
+        "metres": 3.2
+      },
+      "contains": "camera at",
+      "label": "test camera left of the climber"
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 0.05,
+        "view": "left"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 0.15,
+        "view": "left"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 0.3,
+        "view": "left"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 0.6,
+        "view": "left"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 0.95,
+        "view": "left"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 1.2,
+        "view": "left"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 1.4,
+        "view": "left"
+      }
+    },
+    {
+      "do": "use",
+      "block": "shotAt",
+      "args": {
+        "time": 1.8,
+        "view": "left"
       }
     },
     {
