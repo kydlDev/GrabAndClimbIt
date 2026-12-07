@@ -18,7 +18,7 @@ internal readonly struct ClimbPathFacts
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ClimbPathFacts.ClimbPathFacts", 2d,
+            RuleLog.Every("ClimbPathFacts.ClimbPathFacts", RuleLog.StatusSeconds,
                 $"ClimbPathFacts.ClimbPathFacts(footLiftStart={footLiftStart}, footLiftEnd={footLiftEnd}, " +
                 $"ledgeHeight={ledgeHeight}, wallDistance={wallDistance}, gripStart={gripStart}, gripEnd={gripEnd})");
         }
@@ -76,9 +76,9 @@ internal readonly struct ClimbPathFacts
         string text =
             $"footLift={FootLiftStart:0.000}/{FootLiftEnd:0.000}m, ledge={LedgeHeight:0.000}m, " +
             $"wall={WallDistance:0.000}m, grip={GripStart:0.000}..{GripEnd:0.000}s";
-        if (RuleLog.Due("ClimbPathFacts.ToString", 5d))
+        if (RuleLog.Due("ClimbPathFacts.ToString", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("ClimbPathFacts.ToString", 5d, $"ClimbPathFacts.ToString: returns {text}");
+            RuleLog.Every("ClimbPathFacts.ToString", RuleLog.DetailSeconds, $"ClimbPathFacts.ToString: returns {text}");
         }
 
         return text;
@@ -88,7 +88,7 @@ internal readonly struct ClimbPathFacts
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ClimbPathFacts.Number", 2d,
+            RuleLog.Every("ClimbPathFacts.Number", RuleLog.StatusSeconds,
                 $"ClimbPathFacts.Number(json={(json == null ? "<none>" : json.Length + " chars")}, key={key}, " +
                 $"missing={missing})");
         }

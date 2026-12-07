@@ -15,6 +15,25 @@ namespace GrabAndClimbIt.Core;
 /// </summary>
 public static class RuleLog
 {
+    /// <summary>Seconds between two status lines of one key: the usual pace of per-call and per-frame lines.</summary>
+    public const double StatusSeconds = 2d;
+
+    /// <summary>Seconds between two detail lines of one key (ToString and other chatty helpers).</summary>
+    public const double DetailSeconds = 5d;
+
+    /// <summary>Seconds between two lines of code that runs every frame of a climb.</summary>
+    public const double FrameSeconds = 0.5d;
+
+    /// <summary>Seconds between two lines of the climb's own per-frame status (the busiest key).</summary>
+    public const double FastFrameSeconds = 0.25d;
+
+    /// <summary>The longest text <see cref="Shown" /> returns before it cuts the value.</summary>
+    public const int MaxShownLength = 160;
+
+    /// <summary>Log lines show small lengths in centimetres: metres times this.</summary>
+    public const float CentimetresPerMetre = 100f;
+
+    private const double MillisecondsPerSecond = 1000d;
     private static readonly Dictionary<string, long> LastWritten = new();
     private static readonly Stopwatch Clock = Stopwatch.StartNew();
 
@@ -51,7 +70,7 @@ public static class RuleLog
             lock (LastWritten)
             {
                 due = !LastWritten.TryGetValue(key, out long last) ||
-                      Clock.ElapsedMilliseconds - last >= seconds * 1000d;
+                      Clock.ElapsedMilliseconds - last >= seconds * MillisecondsPerSecond;
             }
         }
 
@@ -81,7 +100,7 @@ public static class RuleLog
         long now = Clock.ElapsedMilliseconds;
         lock (LastWritten)
         {
-            if (LastWritten.TryGetValue(key, out long last) && now - last < seconds * 1000d)
+            if (LastWritten.TryGetValue(key, out long last) && now - last < seconds * MillisecondsPerSecond)
             {
                 return false;
             }
@@ -102,6 +121,8 @@ public static class RuleLog
     {
         string text = value == null ? "null" : value.ToString();
         text = text.Replace("\r\n", " | ").Replace("\n", " | ").Replace("\r", " | ").Replace("CHECK OFF", "CHECK_OFF");
-        return text.Length <= 160 ? text : text.Substring(0, 160) + "... (" + text.Length + " chars)";
+        return text.Length <= MaxShownLength
+            ? text
+            : text.Substring(0, MaxShownLength) + "... (" + text.Length + " chars)";
     }
 }

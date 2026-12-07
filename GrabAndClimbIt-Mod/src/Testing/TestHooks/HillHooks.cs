@@ -23,6 +23,21 @@ namespace GrabAndClimbIt.Testing.TestHooks;
 internal static class HillHooks
 {
     private const float SkyY = 400f;
+
+    // A hill needs this many grid cells above / below the flat ground around it.
+    private const int MinHillCells = 4;
+
+    // PutOnSlope searches outward from a hill's centre: 36 directions 10 degrees apart, every 0.5 m from 2 to 70 m (a
+    // long plateau's centre is up to ~55 m from its faces).
+    private const int SearchDirections = 36;
+    private const float DirectionStepDegrees = 10f;
+    private const float SearchStart = 2f;
+    private const float SearchEnd = 70f;
+    private const float SearchStep = 0.5f;
+
+    // The player stands this far above the ground under them; the slope ahead is read 1 m and this far up the hill.
+    private const float StandLift = 0.05f;
+    private const float FarRiseDistance = 3f;
     private static readonly List<Vector3> s_hills = new();
 
     private static int TerrainMask => LayerMask.GetMask("terrain", "static_solid", "Default");
@@ -148,7 +163,7 @@ internal static class HillHooks
                     }
                 }
 
-                if (cells >= 4)
+                if (cells >= MinHillCells)
                 {
                     found.Add((new Vector3(sx / cells, extreme, sz / cells), extreme - flat, steep, cells));
                 }
@@ -286,10 +301,10 @@ internal static class HillHooks
         Vector3 c = s_hills[k];
         float bestErr = float.MaxValue, bestAngle = 0f;
         Vector3 bestAt = c, bestDir = Vector3.forward;
-        for (int d = 0; d < 36; d++)
+        for (int d = 0; d < SearchDirections; d++)
         {
-            Vector3 outward = Quaternion.AngleAxis(d * 10f, Vector3.up) * Vector3.forward;
-            for (float r = 2f; r < 70f; r += 0.5f) // a long plateau's centre is up to ~55 m from its faces
+            Vector3 outward = Quaternion.AngleAxis(d * DirectionStepDegrees, Vector3.up) * Vector3.forward;
+            for (float r = SearchStart; r < SearchEnd; r += SearchStep)
             {
                 Vector3 at = c + outward * r;
                 if (!Ground(at.x, at.z, out float y0) || !Ground(at.x - outward.x, at.z - outward.z, out float y1))
@@ -317,9 +332,9 @@ internal static class HillHooks
 
         Vector3 stand = bestAt - bestDir * 0.6f;
         Ground(stand.x, stand.z, out float sy);
-        stand.y = sy + 0.05f;
+        stand.y = sy + StandLift;
         Ground(bestAt.x + bestDir.x, bestAt.z + bestDir.z, out float r1);
-        Ground(bestAt.x + bestDir.x * 3f, bestAt.z + bestDir.z * 3f, out float r3);
+        Ground(bestAt.x + bestDir.x * FarRiseDistance, bestAt.z + bestDir.z * FarRiseDistance, out float r3);
         Teleport(p, stand, bestDir);
         string res = "hill " + k + ": at " + stand.ToString("F2") + " facing uphill " + bestDir.ToString("F2") +
                      ", slope ahead " + bestAngle.ToString("0") + " deg (asked " + degrees + "), rise over 1 m " +

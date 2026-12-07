@@ -27,6 +27,9 @@ internal sealed class ClimbController : MonoBehaviour
     private const float PalmResidualMax = 0.05f;
     private const float OnTopTolerance = 0.05f;
 
+    // A frozen climb (TestLab shots) holds this far before the end time: Update finishes the climb at t >= end.
+    private const float FreezeBeforeEnd = 0.01f;
+
     private static readonly Action<Humanoid, bool, bool> ShowHandItems =
         AccessTools.MethodDelegate<Action<Humanoid, bool, bool>>(AccessTools.Method(typeof(Humanoid), "ShowHandItems",
             new[] { typeof(bool), typeof(bool) }));
@@ -83,7 +86,7 @@ internal sealed class ClimbController : MonoBehaviour
             enabled = false;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClimbController.Update:93", 2d,
+                ModLog.Every("ClimbController.Update:93", RuleLog.StatusSeconds,
                     $"ClimbController.Update: idle, disabled - active={(Active != null ? Active.name : "<none>")}, " +
                     $"enabled={enabled}");
             }
@@ -141,7 +144,7 @@ internal sealed class ClimbController : MonoBehaviour
         CheckInPlaceOnce(t);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("LedgeClimb.Update", 0.25d,
+            ModLog.Every("LedgeClimb.Update", RuleLog.FastFrameSeconds,
                 $"LedgeClimb: climbing - t={t:0.00}s/{_end:0.00}s, {offset}, pos={_player.transform.position:F2}");
         }
     }
@@ -155,7 +158,7 @@ internal sealed class ClimbController : MonoBehaviour
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClimbController.LateUpdate:skip", 2d,
+                ModLog.Every("ClimbController.LateUpdate:skip", RuleLog.StatusSeconds,
                     $"ClimbController.LateUpdate: no palm IK - palms={(_palms != null ? "ready" : "<none>")}, " +
                     $"climbing={ReferenceEquals(Active, _player)}");
             }
@@ -238,7 +241,7 @@ internal sealed class ClimbController : MonoBehaviour
             bool returnedAt69 = Active == player && _anim.IsValid;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClimbController.Begin:69", 2d,
+                ModLog.Every("ClimbController.Begin:69", RuleLog.StatusSeconds,
                     $"ClimbController.Begin: returns {returnedAt69} (line 69)");
             }
 
@@ -255,7 +258,7 @@ internal sealed class ClimbController : MonoBehaviour
         bool climbing = ReferenceEquals(Active, _player) && _anim != null;
         if (climbing)
         {
-            _anim.Freeze(Mathf.Clamp(time, 0f, _end - 0.01f));
+            _anim.Freeze(Mathf.Clamp(time, 0f, _end - FreezeBeforeEnd));
         }
 
         string result = climbing ? $"frozen at t={_anim.Time:0.00}s of {_end:0.00}s" : "not climbing";
@@ -287,7 +290,7 @@ internal sealed class ClimbController : MonoBehaviour
             bool returnedAt75 = Active == null;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClimbController.Finish:75", 2d,
+                ModLog.Every("ClimbController.Finish:75", RuleLog.StatusSeconds,
                     $"ClimbController.Finish: returns {returnedAt75} (line 75)");
             }
 
@@ -316,7 +319,9 @@ internal sealed class ClimbController : MonoBehaviour
         float climbed = _player != null ? _player.transform.position.y - _start.y : 0f;
         bool onTop = completed && Mathf.Abs(climbed - _rise) <= OnTopTolerance;
         bool palmsOk = _midGripResidual >= 0f && _midGripResidual <= PalmResidualMax;
-        string palm = _midGripResidual >= 0f ? $"{_midGripResidual * 100f:0.0}cm" : "<not measured>";
+        string palm = _midGripResidual >= 0f
+            ? $"{_midGripResidual * RuleLog.CentimetresPerMetre:0.0}cm"
+            : "<not measured>";
         LastResult =
             $"{(completed ? "done" : "aborted")} ontop={onTop} palmsOk={palmsOk} rise={_rise:0.00}m " +
             $"climbed={climbed:0.00}m palm={palm}";
@@ -327,7 +332,7 @@ internal sealed class ClimbController : MonoBehaviour
             bool returnedAt88 = Active == null;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClimbController.Finish:88", 2d,
+                ModLog.Every("ClimbController.Finish:88", RuleLog.StatusSeconds,
                     $"ClimbController.Finish: returns {returnedAt88} (line 88)");
             }
 
@@ -353,8 +358,9 @@ internal sealed class ClimbController : MonoBehaviour
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClimbController.CheckPalmsOnce", 2d,
-                $"ClimbController.CheckPalmsOnce: t={t:0.00}s, residual={residual * 100f:0.0}cm, " +
+            ModLog.Every("ClimbController.CheckPalmsOnce", RuleLog.StatusSeconds,
+                $"ClimbController.CheckPalmsOnce: t={t:0.00}s, " +
+                $"residual={residual * RuleLog.CentimetresPerMetre:0.0}cm, " +
                 $"checked={_palmsChecked}, due now={due}");
         }
     }
@@ -367,9 +373,10 @@ internal sealed class ClimbController : MonoBehaviour
               $"weight={_clipWeight:0.00}, " +
               $"kinematic={_body != null && _body.isKinematic}"
             : "not climbing";
-        if (ModLog.IsDue("ClimbController.ClimbFacts", 5d))
+        if (ModLog.IsDue("ClimbController.ClimbFacts", RuleLog.DetailSeconds))
         {
-            ModLog.Every("ClimbController.ClimbFacts", 5d, $"ClimbController.ClimbFacts: returns {facts}");
+            ModLog.Every("ClimbController.ClimbFacts", RuleLog.DetailSeconds,
+                $"ClimbController.ClimbFacts: returns {facts}");
         }
 
         return facts;
@@ -379,7 +386,7 @@ internal sealed class ClimbController : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ClimbController.Place", 2d, $"ClimbController.Place(offset={offset})");
+            ModLog.Every("ClimbController.Place", RuleLog.StatusSeconds, $"ClimbController.Place(offset={offset})");
         }
 
         Vector3 position = _start + Vector3.up * offset.Up + _inward * offset.Forward;
@@ -398,7 +405,7 @@ internal sealed class ClimbController : MonoBehaviour
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClimbController.CheckInPlaceOnce:126", 2d,
+                ModLog.Every("ClimbController.CheckInPlaceOnce:126", RuleLog.StatusSeconds,
                     $"ClimbController.CheckInPlaceOnce: returns (line 126) - inputs (t={t})");
             }
 
@@ -411,7 +418,7 @@ internal sealed class ClimbController : MonoBehaviour
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ClimbController.CheckInPlaceOnce:129", 2d,
+                ModLog.Every("ClimbController.CheckInPlaceOnce:129", RuleLog.StatusSeconds,
                     $"ClimbController.CheckInPlaceOnce: returns (line 129) - inputs (t={t})");
             }
 

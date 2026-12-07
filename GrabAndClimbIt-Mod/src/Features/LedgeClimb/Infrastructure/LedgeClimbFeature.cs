@@ -55,9 +55,9 @@ internal sealed class LedgeClimbFeature : IFeature
     public bool IsEnabled()
     {
         bool enabled = ModSettings.FeatureOn(null);
-        if (ModLog.IsDue("LedgeClimbFeature.IsEnabled", 5d))
+        if (ModLog.IsDue("LedgeClimbFeature.IsEnabled", RuleLog.DetailSeconds))
         {
-            ModLog.Every("LedgeClimbFeature.IsEnabled", 5d,
+            ModLog.Every("LedgeClimbFeature.IsEnabled", RuleLog.DetailSeconds,
                 $"LedgeClimbFeature.IsEnabled: returns {enabled} - running={Running}");
         }
 
@@ -115,7 +115,7 @@ internal sealed class LedgeClimbFeature : IFeature
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("LedgeClimbFeature.TryStartClimb:57", 2d,
+                ModLog.Every("LedgeClimbFeature.TryStartClimb:57", RuleLog.StatusSeconds,
                     $"LedgeClimbFeature.TryStartClimb: returns false (line 57) - inputs (player={player})");
             }
 
@@ -130,7 +130,7 @@ internal sealed class LedgeClimbFeature : IFeature
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("LedgeClimbFeature.TryStartClimb:rejected", 2d,
+                ModLog.Every("LedgeClimbFeature.TryStartClimb:rejected", RuleLog.StatusSeconds,
                     $"LedgeClimbFeature.TryStartClimb: returns false - {decision.Reason}");
             }
 
@@ -149,7 +149,7 @@ internal sealed class LedgeClimbFeature : IFeature
                 ModSettings.ReachSecondsPerMetre.Value, ModSettings.MaxReachSeconds.Value);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("LedgeClimbFeature.TryStartClimb:71", 2d,
+                ModLog.Every("LedgeClimbFeature.TryStartClimb:71", RuleLog.StatusSeconds,
                     $"LedgeClimbFeature.TryStartClimb: returns {returnedAt71} (line 71)");
             }
 
@@ -192,7 +192,7 @@ internal sealed class LedgeClimbFeature : IFeature
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("LedgeClimbFeature.ReadClimber", 2d,
+            ModLog.Every("LedgeClimbFeature.ReadClimber", RuleLog.StatusSeconds,
                 $"LedgeClimbFeature.ReadClimber(player={player}, move={move}, facing={facing})");
         }
 
@@ -206,7 +206,7 @@ internal sealed class LedgeClimbFeature : IFeature
                 LedgeProbe.HeightAboveGround(player.transform.position));
             if (RuleLog.IsOn())
             {
-                ModLog.Every("LedgeClimbFeature.ReadClimber:80", 2d,
+                ModLog.Every("LedgeClimbFeature.ReadClimber:80", RuleLog.StatusSeconds,
                     $"LedgeClimbFeature.ReadClimber: returns {returnedAt80} (line 80)");
             }
 

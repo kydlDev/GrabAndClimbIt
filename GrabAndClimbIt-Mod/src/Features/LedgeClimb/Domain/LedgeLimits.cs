@@ -18,7 +18,7 @@ internal readonly struct LedgeLimits
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("LedgeLimits.LedgeLimits", 2d,
+            RuleLog.Every("LedgeLimits.LedgeLimits", RuleLog.StatusSeconds,
                 $"LedgeLimits.LedgeLimits(minHeight={minHeight}, maxHeight={maxHeight}, " +
                 $"maxGroundReach={maxGroundReach}, maxAirReach={maxAirReach}, minAirReach={minAirReach}, " +
                 $"maxWallDistance={maxWallDistance}, minTopNormalY={minTopNormalY}, " +
@@ -65,9 +65,9 @@ internal readonly struct LedgeLimits
             $"height={MinHeight:0.00}..{MaxHeight:0.00}m, groundReach<={MaxGroundReach:0.00}m, " +
             $"airReach={MinAirReach:0.00}..{MaxAirReach:0.00}m, wallDist<={MaxWallDistance:0.00}m, " +
             $"topNormalY>={MinTopNormalY:0.00}, forward>={MinForwardInput:0.00}";
-        if (RuleLog.Due("LedgeLimits.ToString", 5d))
+        if (RuleLog.Due("LedgeLimits.ToString", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("LedgeLimits.ToString", 5d, $"LedgeLimits.ToString: returns {text}");
+            RuleLog.Every("LedgeLimits.ToString", RuleLog.DetailSeconds, $"LedgeLimits.ToString: returns {text}");
         }
 
         return text;

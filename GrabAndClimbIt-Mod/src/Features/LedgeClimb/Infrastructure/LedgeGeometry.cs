@@ -16,7 +16,7 @@ internal readonly struct LedgeGeometry
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("LedgeGeometry.LedgeGeometry", 2d,
+            ModLog.Every("LedgeGeometry.LedgeGeometry", RuleLog.StatusSeconds,
                 $"LedgeGeometry.LedgeGeometry(wallPoint={wallPoint}, wallNormal={wallNormal}, topPoint={topPoint})");
         }
 
@@ -42,9 +42,9 @@ internal readonly struct LedgeGeometry
     public override string ToString()
     {
         string text = $"wall={WallPoint:F2}, normal={WallNormal:F2}, top={TopPoint:F2}";
-        if (ModLog.IsDue("LedgeGeometry.ToString", 5d))
+        if (ModLog.IsDue("LedgeGeometry.ToString", RuleLog.DetailSeconds))
         {
-            ModLog.Every("LedgeGeometry.ToString", 5d, $"LedgeGeometry.ToString: returns {text}");
+            ModLog.Every("LedgeGeometry.ToString", RuleLog.DetailSeconds, $"LedgeGeometry.ToString: returns {text}");
         }
 
         return text;

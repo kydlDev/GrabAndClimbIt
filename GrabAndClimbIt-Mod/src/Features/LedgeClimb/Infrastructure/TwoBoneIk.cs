@@ -24,7 +24,7 @@ internal static class TwoBoneIk
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("TwoBoneIk.Solve", 2d,
+            ModLog.Every("TwoBoneIk.Solve", RuleLog.StatusSeconds,
                 $"TwoBoneIk.Solve(upper={upper}, lower={lower}, end={end}, target={target})");
         }
 
@@ -64,7 +64,8 @@ internal static class TwoBoneIk
             float returnedAt46 = Vector3.Distance(end.position, target);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("TwoBoneIk.Solve:46", 2d, $"TwoBoneIk.Solve: returns {returnedAt46} (line 46)");
+                ModLog.Every("TwoBoneIk.Solve:46", RuleLog.StatusSeconds,
+                    $"TwoBoneIk.Solve: returns {returnedAt46} (line 46)");
             }
 
             return returnedAt46;
@@ -74,9 +75,9 @@ internal static class TwoBoneIk
     private static float Angle(Vector3 from, Vector3 to)
     {
         float angle = Mathf.Acos(Mathf.Clamp(Vector3.Dot(from.normalized, to.normalized), -1f, 1f));
-        if (ModLog.IsDue("TwoBoneIk.Angle", 5d))
+        if (ModLog.IsDue("TwoBoneIk.Angle", RuleLog.DetailSeconds))
         {
-            ModLog.Every("TwoBoneIk.Angle", 5d,
+            ModLog.Every("TwoBoneIk.Angle", RuleLog.DetailSeconds,
                 $"TwoBoneIk.Angle: returns {angle * Mathf.Rad2Deg:0.0}deg - from={from:F3}, to={to:F3}");
         }
 

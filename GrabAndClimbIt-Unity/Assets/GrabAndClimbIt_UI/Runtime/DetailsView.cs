@@ -15,6 +15,7 @@ internal static class DetailsView
 {
     private const float LabelWidth = 210f; // px at the 1080p reference of the shared panel
     private const float ValueWidth = 140f;
+    private const float RowGap = 2f; // px above and below each row
 
     /// Builds the blocks. Expected outcome: an element with one heading per group (empty when there are none).
     internal static VisualElement Build(IList<DetailGroup> groups, string qualityHeader, string maxQualityHeader)
@@ -84,8 +85,8 @@ internal static class DetailsView
         r.style.flexDirection = FlexDirection.Row;
         r.style.alignItems = Align.FlexStart;
         r.style.flexShrink = 0;
-        r.style.marginTop = 2;
-        r.style.marginBottom = 2;
+        r.style.marginTop = RowGap;
+        r.style.marginBottom = RowGap;
         return r;
     }
 

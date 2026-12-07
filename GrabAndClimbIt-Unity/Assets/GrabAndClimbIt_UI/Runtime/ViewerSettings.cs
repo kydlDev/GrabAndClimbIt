@@ -54,6 +54,9 @@ internal sealed class ViewerSettings
 
     // grey level of the light from everywhere
     internal const float AmbientMin = 0f, AmbientMax = 1f, AmbientDefault = 0.22f;
+
+    // Differences below this are rounding noise, not a value that was changed by the clamp.
+    private const float RoundingNoise = 1e-6f;
     internal float Ambient = AmbientDefault;
     internal float FillLight = FillLightDefault;
     internal float FrameHeight = FrameHeightDefault;
@@ -113,7 +116,7 @@ internal sealed class ViewerSettings
     private static float Fix(string name, float v, float min, float max, float def, ref int changed, Action<string> log)
     {
         float r = float.IsNaN(v) || float.IsInfinity(v) ? def : Math.Max(min, Math.Min(max, v));
-        if (!(Math.Abs(r - v) <= 1e-6f)) // changed (a NaN or infinite value always counts as changed)
+        if (!(Math.Abs(r - v) <= RoundingNoise)) // changed (a NaN or infinite value always counts as changed)
         {
             changed++;
             if (log != null)

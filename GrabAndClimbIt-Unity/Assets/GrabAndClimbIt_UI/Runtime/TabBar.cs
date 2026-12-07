@@ -18,6 +18,13 @@ internal sealed class TabBar
     // the window body's own side padding, so the bar lines up with the content below it
     private const float RailMargin = 18f;
 
+    // px at the 1080p reference of the shared panel: gap above the rail, between tabs, tab padding, underline.
+    private const float RailTop = 8f;
+    private const float TabGap = 4f;
+    private const float TabPadVertical = 8f;
+    private const float TabPadHorizontal = 22f;
+    private const float UnderlineWidth = 3f;
+
     private readonly List<Button> _buttons = new();
     private readonly Action<int> _changed;
 
@@ -30,7 +37,7 @@ internal sealed class TabBar
         Root.style.flexShrink = 0;
         Root.style.marginLeft = RailMargin;
         Root.style.marginRight = RailMargin;
-        Root.style.marginTop = 8;
+        Root.style.marginTop = RailTop;
         Root.style.borderBottomWidth = 1;
         Root.style.borderBottomColor = UiKit.Border;
         for (int i = 0; i < names.Count; i++)
@@ -39,14 +46,14 @@ internal sealed class TabBar
             var b = new Button(() => Select(index)) { text = names[i] };
             b.style.flexShrink = 0;
             b.style.marginLeft = 0;
-            b.style.marginRight = 4;
+            b.style.marginRight = TabGap;
             b.style.marginTop = 0;
             b.style.marginBottom = 0;
-            UiKit.Pad(b, 8, 22);
+            UiKit.Pad(b, TabPadVertical, TabPadHorizontal);
             b.style.borderTopWidth = 0;
             b.style.borderLeftWidth = 0;
             b.style.borderRightWidth = 0;
-            b.style.borderBottomWidth = 3;
+            b.style.borderBottomWidth = UnderlineWidth;
             UiKit.Radius(b, 0);
             UiKit.Fade(b, "background-color", "color");
             b.RegisterCallback<PointerEnterEvent>(e => Paint(index, true));

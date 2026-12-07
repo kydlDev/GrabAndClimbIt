@@ -41,6 +41,11 @@ namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
 internal sealed class ClimbPath
 {
     private const float MinTravel = 0.01f;
+
+    // Columns of one GrabClimbPath.json sample: (t, x, y, z) - time, sideways, up, toward the wall.
+    private const int TimeColumn = 0;
+    private const int UpColumn = 2;
+    private const int ForwardColumn = 3;
     private readonly float[] _forward;
     private readonly float[] _time;
     private readonly float[] _up;
@@ -181,7 +186,7 @@ internal sealed class ClimbPath
         var offset = new ClimbOffset(up < floor ? floor : up, clipForward + shiftForward);
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ClimbPath.OffsetAt", 2d,
+            RuleLog.Every("ClimbPath.OffsetAt", RuleLog.StatusSeconds,
                 $"ClimbPath.OffsetAt: returns {offset} - t={t:0.000}s, clip=({clipUp:0.000}, {clipForward:0.000})m, " +
                 $"shift=({shiftUp:0.000}, {shiftForward:0.000})m, weight={clipWeight:0.00}");
         }
@@ -197,9 +202,9 @@ internal sealed class ClimbPath
         ClimbPath path = null;
         for (int i = 0; i < rows.Count && error == null; i++)
         {
-            time[i] = rows[i][0];
-            up[i] = rows[i][2];
-            forward[i] = rows[i][3];
+            time[i] = rows[i][TimeColumn];
+            up[i] = rows[i][UpColumn];
+            forward[i] = rows[i][ForwardColumn];
             if (i > 0 && time[i] <= time[i - 1])
             {
                 error = $"sample {i} time {time[i]:0.###}s is not after {time[i - 1]:0.###}s";
@@ -244,7 +249,7 @@ internal sealed class ClimbPath
         forward = Lerp(_forward[i - 1], _forward[i], k);
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ClimbPath.Sample", 2d,
+            RuleLog.Every("ClimbPath.Sample", RuleLog.StatusSeconds,
                 $"ClimbPath.Sample: t={t:0.000}s -> segment {i}, up={up:0.000}m, forward={forward:0.000}m");
         }
     }
@@ -322,7 +327,7 @@ internal sealed class ClimbPath
         float[] result = error == null ? row : null;
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ClimbPath.ReadRow", 2d,
+            RuleLog.Every("ClimbPath.ReadRow", RuleLog.StatusSeconds,
                 $"ClimbPath.ReadRow: returns {(result == null ? "<none>" : result.Length + " values")} - " +
                 $"index={index}, error={error ?? "<none>"}");
         }
@@ -344,7 +349,7 @@ internal sealed class ClimbPath
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ClimbPath.Clamp", 2d,
+            RuleLog.Every("ClimbPath.Clamp", RuleLog.StatusSeconds,
                 $"ClimbPath.Clamp: returns {clamped:0.###} - value={value:0.###}, range={min:0.###}..{max:0.###}");
         }
 
@@ -354,9 +359,9 @@ internal sealed class ClimbPath
     private static float Lerp(float a, float b, float k)
     {
         float value = a + (b - a) * k;
-        if (RuleLog.Due("ClimbPath.Lerp", 5d))
+        if (RuleLog.Due("ClimbPath.Lerp", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("ClimbPath.Lerp", 5d,
+            RuleLog.Every("ClimbPath.Lerp", RuleLog.DetailSeconds,
                 $"ClimbPath.Lerp: returns {value:0.###} - a={a:0.###}, b={b:0.###}, k={k:0.###}");
         }
 
@@ -369,7 +374,8 @@ internal sealed class ClimbPath
         float smooth = c * c * (3f - 2f * c);
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ClimbPath.Smooth", 2d, $"ClimbPath.Smooth: returns {smooth:0.###} - k={k:0.###}");
+            RuleLog.Every("ClimbPath.Smooth", RuleLog.StatusSeconds,
+                $"ClimbPath.Smooth: returns {smooth:0.###} - k={k:0.###}");
         }
 
         return smooth;

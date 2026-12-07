@@ -56,7 +56,7 @@ internal sealed class GripWindow
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("GripWindow.Weight", 2d,
+            RuleLog.Every("GripWindow.Weight", RuleLog.StatusSeconds,
                 $"GripWindow.Weight: returns {weight:0.00} - time={time:0.000}s, window={Start:0.000}..{End:0.000}s, " +
                 $"fade={Fade:0.00}s");
         }

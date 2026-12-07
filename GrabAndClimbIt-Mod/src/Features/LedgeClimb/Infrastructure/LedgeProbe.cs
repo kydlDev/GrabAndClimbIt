@@ -50,7 +50,7 @@ internal static class LedgeProbe
             : MaxGroundDrop;
         if (RuleLog.IsOn())
         {
-            ModLog.Every("LedgeProbe.HeightAboveGround", 2d,
+            ModLog.Every("LedgeProbe.HeightAboveGround", RuleLog.StatusSeconds,
                 $"LedgeProbe.HeightAboveGround: returns {height:0.00}m - feet={feet:F2}");
         }
 
@@ -67,7 +67,7 @@ internal static class LedgeProbe
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("LedgeProbe.Read", 2d,
+            ModLog.Every("LedgeProbe.Read", RuleLog.StatusSeconds,
                 $"LedgeProbe.Read(feet={feet:F2}, direction={direction:F2}, reach={reachAboveFeet:0.00}m, " +
                 $"limits={limits})");
         }
@@ -80,7 +80,7 @@ internal static class LedgeProbe
             var shape = new LedgeShape(false, 0f, 0f, 0f, false);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("LedgeProbe.Read:result", 2d,
+                ModLog.Every("LedgeProbe.Read:result", RuleLog.StatusSeconds,
                     $"LedgeProbe.Read: returns {shape} - " + "no wall at knee height");
             }
 
@@ -96,7 +96,7 @@ internal static class LedgeProbe
             var shape = new LedgeShape(true, wallDistance, float.PositiveInfinity, 0f, false);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("LedgeProbe.Read:result", 2d,
+                ModLog.Every("LedgeProbe.Read:result", RuleLog.StatusSeconds,
                     $"LedgeProbe.Read: returns {shape} - " + $"the wall goes on above {probeHeight:0.00}m");
             }
 
@@ -109,7 +109,7 @@ internal static class LedgeProbe
             var shape = new LedgeShape(true, wallDistance, 0f, 0f, false);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("LedgeProbe.Read:result", 2d,
+                ModLog.Every("LedgeProbe.Read:result", RuleLog.StatusSeconds,
                     $"LedgeProbe.Read: returns {shape} - " + "no top behind the wall");
             }
 
@@ -137,7 +137,7 @@ internal static class LedgeProbe
         var found = new LedgeShape(true, lipDistance, top.point.y - feet.y, top.normal.y, headroom);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("LedgeProbe.Read:found", 2d,
+            ModLog.Every("LedgeProbe.Read:found", RuleLog.StatusSeconds,
                 $"LedgeProbe.Read: returns {found} - top at depth {depth:0.00}m, lip {lipPoint:F2}, knee " +
                 $"wall {wallDistance:0.00}m, clearance {clearance:0.00}m");
         }
@@ -181,7 +181,7 @@ internal static class LedgeProbe
 
         if (RuleLog.IsOn())
         {
-            ModLog.Every("LedgeProbe.FindTop", 2d,
+            ModLog.Every("LedgeProbe.FindTop", RuleLog.StatusSeconds,
                 $"LedgeProbe.FindTop: returns {any} - top={(any ? top.point.ToString("F2") : "<none>")}, " +
                 $"normalY={(any ? top.normal.y.ToString("0.00") : "-")}, depth={depth:0.00}m");
         }
@@ -193,7 +193,7 @@ internal static class LedgeProbe
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("LedgeProbe.Flat", 2d, $"LedgeProbe.Flat(v={v}, fallback={fallback})");
+            ModLog.Every("LedgeProbe.Flat", RuleLog.StatusSeconds, $"LedgeProbe.Flat(v={v}, fallback={fallback})");
         }
 
         v.y = 0f;
@@ -201,7 +201,8 @@ internal static class LedgeProbe
             Vector3 returnedAt67 = v.sqrMagnitude > 1e-4f ? v.normalized : fallback;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("LedgeProbe.Flat:67", 2d, $"LedgeProbe.Flat: returns {returnedAt67} (line 67)");
+                ModLog.Every("LedgeProbe.Flat:67", RuleLog.StatusSeconds,
+                    $"LedgeProbe.Flat: returns {returnedAt67} (line 67)");
             }
 
             return returnedAt67;

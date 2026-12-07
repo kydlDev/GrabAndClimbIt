@@ -15,7 +15,7 @@ internal readonly struct LedgeShape
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("LedgeShape.LedgeShape", 2d,
+            RuleLog.Every("LedgeShape.LedgeShape", RuleLog.StatusSeconds,
                 $"LedgeShape.LedgeShape(wallHit={wallHit}, wallDistance={wallDistance}, topHeight={topHeight}, " +
                 $"topNormalY={topNormalY}, headroomFree={headroomFree})");
         }
@@ -50,9 +50,9 @@ internal readonly struct LedgeShape
         string text =
             $"wall={WallHit}, wallDist={WallDistance:0.00}m, top={TopHeight:0.00}m, topNormalY={TopNormalY:0.00}, " +
             $"headroom={HeadroomFree}";
-        if (RuleLog.Due("LedgeShape.ToString", 5d))
+        if (RuleLog.Due("LedgeShape.ToString", RuleLog.DetailSeconds))
         {
-            RuleLog.Every("LedgeShape.ToString", 5d, $"LedgeShape.ToString: returns {text}");
+            RuleLog.Every("LedgeShape.ToString", RuleLog.DetailSeconds, $"LedgeShape.ToString: returns {text}");
         }
 
         return text;

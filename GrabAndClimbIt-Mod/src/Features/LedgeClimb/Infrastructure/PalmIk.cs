@@ -75,7 +75,8 @@ internal sealed class PalmIk
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("PalmIk.Apply:off", 2d, $"PalmIk.Apply: weight={weight:0.00}, nothing to do");
+                ModLog.Every("PalmIk.Apply:off", RuleLog.StatusSeconds,
+                    $"PalmIk.Apply: weight={weight:0.00}, nothing to do");
             }
 
             return 0f;
@@ -84,7 +85,8 @@ internal sealed class PalmIk
         float residual = Mathf.Max(Solve(_left, weight), Solve(_right, weight));
         if (RuleLog.IsOn())
         {
-            ModLog.Every("PalmIk.Apply", 0.5d, $"PalmIk.Apply: weight={weight:0.00}, residual={residual * 100f:0.0}cm");
+            ModLog.Every("PalmIk.Apply", RuleLog.FrameSeconds,
+                $"PalmIk.Apply: weight={weight:0.00}, residual={residual * RuleLog.CentimetresPerMetre:0.0}cm");
         }
 
         return residual;
@@ -102,9 +104,10 @@ internal sealed class PalmIk
         arm.Hand.rotation = palm;
         if (RuleLog.IsOn())
         {
-            ModLog.Every($"PalmIk.Solve.{arm.Hand.name}", 0.5d,
-                $"PalmIk.Solve: {arm.Hand.name} moved {Vector3.Distance(wrist, target) * 100f:0.0}cm, " +
-                $"residual={residual * 100f:0.0}cm");
+            ModLog.Every($"PalmIk.Solve.{arm.Hand.name}", RuleLog.FrameSeconds,
+                $"PalmIk.Solve: {arm.Hand.name} " +
+                $"moved {Vector3.Distance(wrist, target) * RuleLog.CentimetresPerMetre:0.0}cm, " +
+                $"residual={residual * RuleLog.CentimetresPerMetre:0.0}cm");
         }
 
         return residual;
@@ -117,7 +120,7 @@ internal sealed class PalmIk
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("Arm.Arm", 2d, $"Arm.Arm(upper={upper}, lower={lower}, hand={hand})");
+                ModLog.Every("Arm.Arm", RuleLog.StatusSeconds, $"Arm.Arm(upper={upper}, lower={lower}, hand={hand})");
             }
 
             Upper = upper;

@@ -24,6 +24,8 @@ namespace GrabAndClimbIt.Testing.TestHooks;
 internal static class ClimbInputHooks
 {
     private const string InjectorType = "DrakesTestLab.Automation.InputInjector";
+    private const int FirstPress = 1;
+    private const int SecondPress = 2;
     private static MethodInfo s_press;
     private static float s_startY;
     private static float s_maxY;
@@ -65,14 +67,14 @@ internal static class ClimbInputHooks
     private static IEnumerator Presses(float seconds, float again)
     {
         yield return new WaitForSeconds(seconds);
-        Fire(1);
+        Fire(FirstPress);
         if (again <= 0f)
         {
             yield break;
         }
 
         yield return new WaitForSeconds(again);
-        Fire(2);
+        Fire(SecondPress);
     }
 
     private static void Fire(int n)
