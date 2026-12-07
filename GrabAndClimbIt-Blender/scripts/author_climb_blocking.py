@@ -70,6 +70,19 @@ FEET = {
     59: ((0.11, -0.48, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M), (-0.11, -0.48, LEDGE_TOP_M + ANKLE_ABOVE_SOLE_M)),
 }
 LAST_FRAME = max(BODY)
+
+
+def foot_at(frame, side):
+    """The FEET table's ankle target of one foot (0 = left, 1 = right) at a frame, interpolated between its keys."""
+    keys = sorted(FEET)
+    if frame <= keys[0]:
+        return FEET[keys[0]][side]
+    for k0, k1 in zip(keys, keys[1:]):
+        if k0 <= frame <= k1:
+            a, b = FEET[k0][side], FEET[k1][side]
+            u = (frame - k0) / (k1 - k0)
+            return tuple(a[i] + (b[i] - a[i]) * u for i in range(3))
+    return FEET[keys[-1]][side]
 # frame -> finger curl per segment (deg); thumb uses THUMB_SHARE of it. Fingers wrap the ledge edge while gripping.
 FINGER_CURL = {0: 10.0, 4: 15.0, 6: 35.0, 38: 35.0, 44: 15.0, 59: 12.0}
 FINGERS = ("Index", "Middle", "Ring", "Pinky")
@@ -144,7 +157,7 @@ def palm_down_rotation(rig, side):
 
 def add_ik(rig, bone_name, target, pole, probe_frames):
     """IK on a 2-bone chain. The pole angle depends on the bone roll, so it is measured, not guessed:
-    the angle (15 deg steps) whose middle joint points most toward the pole target at the probe frames."""
+    the angle (15 deg steps over -180..165) whose middle joint points most toward the pole target at the probe frames."""
     pb = rig.pose.bones[bone_name]
     con = pb.constraints.get("ClimbIK") or pb.constraints.new("IK")
     con.name = "ClimbIK"
@@ -153,7 +166,9 @@ def add_ik(rig, bone_name, target, pole, probe_frames):
     con.chain_count = 2
     con.mute = False
     best_angle, best_score = 0, -9.0
-    for step in range(24):
+    # -180..165: Blender clamps pole_angle to -180..180 deg, so 195..345 all became 180 and the negative half was never tried
+    # (2026-12-07: the legs' best angle was in that half; the knees pointed inward and crossed)
+    for step in range(-12, 12):
         con.pole_angle = math.radians(step * 15)
         score = 0.0
         for frame in probe_frames:
@@ -163,7 +178,12 @@ def add_ik(rig, bone_name, target, pole, probe_frames):
             joint = rig.matrix_world @ pb.head
             tip = target.matrix_world.to_translation()
             mid = (root + tip) * 0.5
-            score += (joint - mid).normalized().dot((pole.matrix_world.to_translation() - mid).normalized())
+            # compare only the part across the root->tip axis: along the axis says nothing about where the knee / elbow points
+            axis = (tip - root).normalized()
+            to_joint = (joint - mid) - axis * (joint - mid).dot(axis)
+            to_pole = (pole.matrix_world.to_translation() - mid) - axis * (pole.matrix_world.to_translation() - mid).dot(axis)
+            if to_joint.length > 1e-4 and to_pole.length > 1e-4:
+                score += to_joint.normalized().dot(to_pole.normalized())
         score /= len(probe_frames)
         if score > best_score:
             best_angle, best_score = step * 15, score
@@ -275,12 +295,16 @@ def main():
         hy = hips_pos[1]
         key_target(pole_el, frame, (0.8, hy + 0.2, hz + 0.5))  # elbows out and a little back
         key_target(pole_er, frame, (-0.8, hy + 0.2, hz + 0.5))
-        # knees point forward-down while hanging and forward-UP once that leg folds onto the ledge (right first)
-        splay = 0.6 if 20 <= frame <= 40 else 0.25
-        splay_l = 0.9 if 41 <= frame <= 47 else splay  # trailing knee turns out while it passes the face
-        reach_l = 0.2 if 41 <= frame <= 47 else 0.8  # the trailing knee points out to the side (not into the face) while it passes the edge
-        key_target(pole_kl, frame, (splay_l, hy - reach_l, hz - 0.4 if frame < 41 else hz + 0.4))
-        key_target(pole_kr, frame, (-splay, hy - 0.8, hz - 0.4 if frame < 34 else hz + 0.4))
+        # knee aim from where THAT foot is (TestLab 2026-12-07: frame-number switches put the poles above the hips while the legs
+        # straightened, and the knees swapped sides at f46-56): forward-down while the foot hangs below the hips, forward-up while the foot
+        # is raised toward the hips, always out to its own side. The trailing left knee turns further out while it passes the edge.
+        for pole, side in ((pole_kl, 0), (pole_kr, 1)):
+            sign = 1.0 if side == 0 else -1.0
+            foot_z = foot_at(frame, side)[2]
+            raised = foot_z > hz - 0.55
+            out = 0.9 if (side == 0 and 41 <= frame <= 47) else 0.35
+            ahead = 0.2 if (side == 0 and 41 <= frame <= 47) else 0.8
+            key_target(pole, frame, (sign * out, hy - ahead, hz + 0.4 if raised else hz - 0.5))
     key_fingers(rig)
     rot_l, rot_r = palm_down_rotation(rig, "Left"), palm_down_rotation(rig, "Right")
     for frame, (pos, on_ledge) in HANDS.items():
@@ -291,7 +315,8 @@ def main():
         key_target(foot_l, frame, left)
         key_target(foot_r, frame, right)
 
-    arm_probes, leg_probes = (5, 9, 20), (9, 20, 28)
+    # probe frames where the chain is clearly bent (a straight leg has no knee direction: f9-28 gave the legs alignment 0.47, knees crossed)
+    arm_probes, leg_probes = (5, 9, 20), (30, 34, 44, 50)
     add_ik(rig, "LeftForeArm", hand_l, pole_el, arm_probes)
     add_ik(rig, "RightForeArm", hand_r, pole_er, arm_probes)
     add_ik(rig, "LeftLeg", foot_l, pole_kl, leg_probes)

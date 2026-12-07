@@ -61,8 +61,20 @@ namespace GrabAndClimbIt.Testing.TestHooks
         static void Fire(int n)
         {
             Player p = Player.m_localPlayer;
-            Press.Invoke(null, new object[] { "Jump", 1 });
-            ModLog.Info("ClimbInputHooks: Jump press " + n + " at frame " + Time.frameCount + (p != null ? ", feet " + p.transform.position.ToString("F2") + ", on ground " + p.IsOnGround() + ", above ground " + LedgeProbe.HeightAboveGround(p.transform.position).ToString("0.00") + " m" : ""));
+            // held ~0.08 s like a real key: the game reads Jump in its 50 Hz physics step (PlayerController.FixedUpdate, held-now-not-before), a 2-frame
+            // press at ~150 fps fell between two steps and was lost (TestLab reach1)
+            int hold = Mathf.Max(4, Mathf.CeilToInt(0.08f / Mathf.Max(0.001f, Time.unscaledDeltaTime)));
+            Press.Invoke(null, new object[] { "Jump", hold });
+            ModLog.Info("ClimbInputHooks: Jump press " + n + " at frame " + Time.frameCount + " held " + hold + " frames" + (p != null ? ", feet " + p.transform.position.ToString("F2") + ", on ground " + p.IsOnGround() + ", above ground " + LedgeProbe.HeightAboveGround(p.transform.position).ToString("0.00") + " m" : ""));
+        }
+
+        /// <summary>Forgets the last decision, so a press that never reaches the game reads "&lt;none&gt;" instead of the previous test's answer.</summary>
+        [TestHook("GrabAndClimbIt.clearDecision")]
+        static string ClearDecision()
+        {
+            LedgeClimbFeature.ResetLastDecision();
+            ModLog.Info("ClimbInputHooks: last decision cleared");
+            return "cleared";
         }
 
         /// <summary>The last real jump press's decision with all its inputs ("climb: ..." / "vanilla jump (reason): ..."), or "&lt;none&gt;".</summary>
@@ -98,8 +110,9 @@ namespace GrabAndClimbIt.Testing.TestHooks
             Player p = Player.m_localPlayer;
             if (p == null) return "no player";
             s_startY = s_maxY = p.transform.position.y;
-            if (!s_tracking) p.StartCoroutine(Track());
-            s_tracking = true;
+            bool running = s_tracking;
+            s_tracking = true;                     // before StartCoroutine: the coroutine runs to its first yield at once
+            if (!running) p.StartCoroutine(Track());
             ModLog.Info("ClimbInputHooks: tracking the feet height from " + s_startY.ToString("0.00"));
             return "tracking from " + s_startY.ToString("0.00");
         }

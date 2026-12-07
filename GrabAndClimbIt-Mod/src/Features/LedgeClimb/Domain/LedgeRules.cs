@@ -61,6 +61,9 @@ internal static class LedgeRules
         else if (climber.Encumbered) reason = Encumbered;
         else if (!shape.WallHit) reason = NoWall;
         else if (shape.WallDistance > limits.MaxWallDistance) reason = WallTooFar;
+        // the wall goes on above the probe's window: its top is unknown, only that the reach of this press ends below it (reach2: a 3.4 m
+        // wall from the ground said "above the climb range" instead of "jump again at the wall")
+        else if (float.IsPositiveInfinity(shape.TopHeight)) reason = climber.OnGround ? AboveJumpReach : AboveHandReach;
         else if (aboveGround < limits.MinHeight) reason = TooLow;
         else if (aboveGround > limits.MaxHeight) reason = TooHigh;
         else if (climber.OnGround && shape.TopHeight > limits.MaxGroundReach) reason = AboveJumpReach;

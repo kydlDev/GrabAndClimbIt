@@ -69,11 +69,13 @@ namespace GrabAndClimbIt.Testing.TestHooks
             Physics.SyncTransforms();
             // stone_wall_4x2 has its pivot in its middle (run climb1: half of it was in the ground): stand it on the ground at the player's feet
             Bounds bounds = SolidBounds(s_wall, pos);
-            s_wall.transform.position += Vector3.up * (p.transform.position.y - bounds.min.y);
+            // on the measured ground, not on the player's y (reach2: the player hovered 8 cm up, a "3.8 m" wall was 3.88 m above the ground)
+            float ground = p.transform.position.y - LedgeProbe.HeightAboveGround(p.transform.position);
+            s_wall.transform.position += Vector3.up * (ground - bounds.min.y);
             Physics.SyncTransforms();
             bounds = SolidBounds(s_wall, s_wall.transform.position);
             string where = "wall at " + s_wall.transform.position.ToString("F2") + ", solid bounds min " + bounds.min.ToString("F2") + " max " + bounds.max.ToString("F2")
-                + ", top " + (bounds.max.y - p.transform.position.y).ToString("F2") + " m above the feet, player " + p.transform.position.ToString("F2");
+                + ", top " + (bounds.max.y - ground).ToString("F2") + " m above the ground, player " + p.transform.position.ToString("F2");
             ModLog.Info("ModTestHooks: " + where);
             return where;
         }

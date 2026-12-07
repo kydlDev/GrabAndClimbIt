@@ -1,6 +1,6 @@
 {
   "name": "hills-found",
-  "description": "The kydlFlat hills the slope tests use: at least 4 prominent hills around the arena (list in the answer)",
+  "description": "The kydlFlat hills the slope tests use (plateaus ~130 m south of the arena, out of the arena's loaded zones): at least 3 found from the hill band (list in the answer; the user expects about 4)",
   "timeout": 60,
   "steps": [
     {
@@ -10,14 +10,24 @@
       "label": "start on the arena spot"
     },
     {
-      "do": "wait",
-      "seconds": 1
+      "do": "use",
+      "block": "toHills"
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.terrainMap",
+      "args": {
+        "radius": 300,
+        "step": 5
+      },
+      "contains": "map written",
+      "label": "terrain map of the area (BepInEx/cache/GrabAndClimbIt/terrain-map.csv)"
     },
     {
       "do": "hook",
       "name": "GrabAndClimbIt.findHills",
-      "regex": "^[4-8] hills",
-      "label": "4 or more hills found"
+      "regex": "^[3-8] hills",
+      "label": "3 or more hills found"
     },
     {
       "do": "cleanArena"

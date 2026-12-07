@@ -10,8 +10,8 @@
       "label": "start on the arena spot"
     },
     {
-      "do": "wait",
-      "seconds": 1
+      "do": "use",
+      "block": "toHills"
     },
     {
       "do": "hook",

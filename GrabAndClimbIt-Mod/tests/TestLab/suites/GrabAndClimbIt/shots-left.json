@@ -21,9 +21,9 @@
       "do": "use",
       "block": "walkJump",
       "args": {
-        "jumpAt": 0.12,
+        "jumpAt": 0.25,
         "again": 0,
-        "hold": 30
+        "hold": 50
       }
     },
     {

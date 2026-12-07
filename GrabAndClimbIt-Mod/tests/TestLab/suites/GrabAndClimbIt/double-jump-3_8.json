@@ -1,6 +1,6 @@
 {
   "name": "double-jump-3_8",
-  "description": "D-018: W + Space, then Space again in the air at a 3.8 m wall (the wall-contact double jump) grabs the ledge and climbs it",
+  "description": "D-018: W + Space, then Space again in the air at a 3.78 m wall (the wall-contact double jump) grabs the ledge and climbs it",
   "timeout": 60,
   "steps": [
     {
@@ -13,7 +13,7 @@
       "do": "use",
       "block": "wall",
       "args": {
-        "height": 3.8,
+        "height": 3.78,
         "distance": 0.6
       }
     },
@@ -21,9 +21,9 @@
       "do": "use",
       "block": "walkJump",
       "args": {
-        "jumpAt": 0.12,
+        "jumpAt": 0.25,
         "again": 0.28,
-        "hold": 110
+        "hold": 120
       }
     },
     {

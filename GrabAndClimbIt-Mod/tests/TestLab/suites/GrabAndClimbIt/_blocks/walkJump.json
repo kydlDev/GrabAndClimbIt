@@ -1,10 +1,16 @@
 {
   "params": {
-    "jumpAt": 0.12,
+    "jumpAt": 0.25,
     "again": 0,
-    "hold": 60
+    "hold": 80
   },
   "steps": [
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.clearDecision",
+      "expect": "cleared",
+      "label": "forget the previous press (a lost press then reads <none>)"
+    },
     {
       "do": "hook",
       "name": "GrabAndClimbIt.jumpAfter",
