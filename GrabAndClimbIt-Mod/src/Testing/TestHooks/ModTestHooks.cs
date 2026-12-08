@@ -176,6 +176,31 @@ internal static class ModTestHooks
         return result;
     }
 
+    /// <summary>
+    ///     Turns the player's view back to the test wall (g16d-1: the view had turned 137 degrees between wallAhead and
+    ///     the jump press, so W walked away from the wall). Expected outcome: "facing the wall"; "no wall" / "no
+    ///     player".
+    /// </summary>
+    [TestHook("GrabAndClimbIt.faceWall")]
+    private static string FaceWall()
+    {
+        Player p = Player.m_localPlayer;
+        string result;
+        if (s_wall == null || p == null)
+        {
+            result = s_wall == null ? "no wall" : "no player";
+        }
+        else
+        {
+            Vector3 before = p.GetLookDir();
+            p.SetLookDir(s_wall.transform.forward);
+            result = "facing the wall: look " + before.ToString("F2") + " -> " + p.GetLookDir().ToString("F2");
+        }
+
+        ModLog.Info("ModTestHooks.FaceWall: " + result);
+        return result;
+    }
+
     /// Removes the wall placed by wallAhead. Returns "removed" or "no wall".
     [TestHook("GrabAndClimbIt.removeWall")]
     private static string RemoveWall()
