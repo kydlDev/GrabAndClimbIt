@@ -7,6 +7,12 @@
   "steps": [
     {
       "do": "hook",
+      "name": "GrabAndClimbIt.faceWall",
+      "regex": "^(facing the wall|no wall)",
+      "label": "look at the test wall again (the view can turn after the arena move)"
+    },
+    {
+      "do": "hook",
       "name": "GrabAndClimbIt.clearDecision",
       "expect": "cleared",
       "label": "forget the previous press (a lost press then reads <none>)"
