@@ -5,6 +5,7 @@ using System.IO;
 using System.Reflection;
 using BepInEx;
 using BepInEx.Configuration;
+using GrabAndClimbIt.Bootstrap;
 using GrabAndClimbIt.Configuration;
 using GrabAndClimbIt.Core;
 using GrabAndClimbIt.Ui;
@@ -13,7 +14,7 @@ using KydlCore.Common;
 using UnityEngine;
 
 // the assembly carries the mod version (Sonar S3904); a test keeps ModVersion = manifest.json
-[assembly: AssemblyVersion(GrabAndClimbIt.Bootstrap.Plugin.ModVersion)]
+[assembly: AssemblyVersion(Plugin.ModVersion)]
 
 namespace GrabAndClimbIt.Bootstrap;
 
