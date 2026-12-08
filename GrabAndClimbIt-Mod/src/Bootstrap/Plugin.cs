@@ -12,6 +12,9 @@ using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 
+// the assembly carries the mod version (Sonar S3904); a test keeps ModVersion = manifest.json
+[assembly: AssemblyVersion(GrabAndClimbIt.Bootstrap.Plugin.ModVersion)]
+
 namespace GrabAndClimbIt.Bootstrap;
 
 /// <summary>
