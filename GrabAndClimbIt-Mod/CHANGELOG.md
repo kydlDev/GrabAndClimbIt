@@ -10,7 +10,7 @@
 - Settings in the KY hub (F6): Enable Mod, debug log.
 - The climbing animation was checked from eight sides and the front on every frame: no crossing legs, no backward knees, feet stay flat on the ledge.
 - Tested in game with the full TestLab suite (41 tests with real key presses, 3 green full runs in a row of this build).
-- Unit tests: 83
-- Integration tests: 49
+- Unit tests: 95
+- Integration tests: 75
 - TestLab tests: 41
 - Visual tests: 0 (the mod has no icons or viewer of its own)
