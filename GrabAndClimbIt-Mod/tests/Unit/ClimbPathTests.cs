@@ -78,6 +78,21 @@ public class ClimbPathTests
     }
 
     [Test]
+    public void OffsetAt_HalfWayThroughTheReach_HasHalfTheShiftToTheGrip()
+    {
+        // ledge 2.6 m (clip: 2.2), wall 0.7 m (clip: 0.4): the grip shift is (0.4, 0.3) m; at 0.25 s, half of the reach
+        // (grip from 0.5 s), the shift has gone half way from (-0.3 foot lift, 0) to it: (0.05, 0.15) m
+        ClimbOffset o = Fitted().OffsetAt(0.25f, 2.6f, 0.7f, 1f, 1f);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(o.Up, Is.EqualTo(0.05f + 0.05f).Within(1e-5f), "clip root up at 0.25 s + half the up shift");
+            Assert.That(o.Forward, Is.EqualTo(0.025f + 0.15f).Within(1e-5f),
+                "clip root forward at 0.25 s + half the forward shift");
+        });
+    }
+
+    [Test]
     public void OffsetAt_LowLedge_NeverSinksTheFeetIntoTheGround()
     {
         // ledge 1.0 m vs the clip's 2.2 m: keeping the clip's hang would put the root at 0.6 + (1.0 - 2.2) = -0.6 m
