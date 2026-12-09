@@ -27,7 +27,7 @@ namespace GrabAndClimbIt.Bootstrap;
 // HARD dependency on KydlCore (T-070): BepInEx loads KydlCore first and refuses to load this mod without it (or with an
 // older one). The version here = the KydlCore version in manifest.json (a test checks it). Raise both together when the
 // mod needs a newer KydlCore.
-[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.0")]
+[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.3")]
 // Network compatibility (exact version on every player) comes from KydlCore's ServerSync, see ModSync.cs.
 public sealed class Plugin : BaseUnityPlugin, IDisposable
 {

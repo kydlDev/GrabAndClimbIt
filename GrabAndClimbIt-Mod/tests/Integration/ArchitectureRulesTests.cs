@@ -112,7 +112,7 @@ public class ArchitectureRulesTests
         Assert.That(proj, Does.Not.Contain("KydlUseCore"),
             "the shared code lives in KydlCore.dll; the old build switch is gone");
         Assert.That(plugin, Does.Contain("[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid"));
-        // KydlCore 1.2.0 (MIGRATION_PLAN part 0): network check through KyNetwork (ServerSync in KydlCore), exact
+        // KydlCore 1.2.3 (MIGRATION_PLAN part 0): network check through KyNetwork (ServerSync in KydlCore), exact
         // versions the Rider cleanup wraps a long call over lines: compare the call with its whitespace collapsed
         string sync =
             Regex.Replace(
