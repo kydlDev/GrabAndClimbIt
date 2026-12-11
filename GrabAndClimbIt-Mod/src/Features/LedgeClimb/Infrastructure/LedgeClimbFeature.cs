@@ -75,13 +75,13 @@ internal sealed class LedgeClimbFeature : IFeature
                   $"rise {_path.ClipRise:0.00}m"
                 : problem);
         {
-            bool returnedAt42 = Running;
+            bool start = Running;
             if (RuleLog.IsOn())
             {
-                ModLog.Verbose($"LedgeClimbFeature.Start: returns {returnedAt42} (line 42)");
+                ModLog.Verbose($"LedgeClimbFeature.Start: returns {start} (line 42)");
             }
 
-            return returnedAt42;
+            return start;
         }
     }
 
@@ -147,15 +147,15 @@ internal sealed class LedgeClimbFeature : IFeature
 
         {
             var timing = new ReachTiming(ModSettings.ReachSecondsPerMetre.Value, ModSettings.MaxReachSeconds.Value);
-            bool returnedAt71 = controller.Begin(player, _path, _clip, ledge, ModSettings.StandBeyondEdge.Value,
+            bool begin = controller.Begin(player, _path, _clip, ledge, ModSettings.StandBeyondEdge.Value,
                 ModSettings.BlendSeconds.Value, timing);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("LedgeClimbFeature.TryStartClimb:71", RuleLog.StatusSeconds,
-                    $"LedgeClimbFeature.TryStartClimb: returns {returnedAt71} (line 71)");
+                    $"LedgeClimbFeature.TryStartClimb: returns {begin} (line 71)");
             }
 
-            return returnedAt71;
+            return begin;
         }
     }
 
@@ -207,15 +207,15 @@ internal sealed class LedgeClimbFeature : IFeature
         bool busy = Array.IndexOf(states, true) >= 0;
         float forward = move.sqrMagnitude > 0.01f ? Mathf.Clamp01(Vector3.Dot(move.normalized, facing)) : 0f;
         {
-            var returnedAt80 = new ClimberState(player.IsOnGround(), player.IsEncumbered(), busy, forward,
+            var readClimber = new ClimberState(player.IsOnGround(), player.IsEncumbered(), busy, forward,
                 LedgeProbe.HeightAboveGround(player.transform.position));
             if (RuleLog.IsOn())
             {
                 ModLog.Every("LedgeClimbFeature.ReadClimber:80", RuleLog.StatusSeconds,
-                    $"LedgeClimbFeature.ReadClimber: returns {returnedAt80} (line 80)");
+                    $"LedgeClimbFeature.ReadClimber: returns {readClimber} (line 80)");
             }
 
-            return returnedAt80;
+            return readClimber;
         }
     }
 

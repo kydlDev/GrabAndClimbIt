@@ -36,14 +36,14 @@ internal static class JumpToClimbPatch
         }
 
         {
-            bool returnedAt20 = !feature.TryStartClimb((Player)__instance);
+            bool prefix = !feature.TryStartClimb((Player)__instance);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("JumpToClimbPatch.Prefix:20", RuleLog.StatusSeconds,
-                    $"JumpToClimbPatch.Prefix: returns {returnedAt20} (line 20)");
+                    $"JumpToClimbPatch.Prefix: returns {prefix} (line 20)");
             }
 
-            return returnedAt20;
+            return prefix;
         }
     }
 }
