@@ -291,14 +291,14 @@ internal sealed class ClimbController : MonoBehaviour
             $"reach={_reachSeconds:0.00}s (clip speed {_reachSpeed:0.00} until the grip), start above " +
             $"ground={LedgeProbe.HeightAboveGround(_start):0.00}m, items hidden={_hidItems}");
         {
-            bool returnedAt69 = Active == player && _anim.IsValid;
+            bool resultResult = Active == player && _anim.IsValid;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClimbController.Begin:69", RuleLog.StatusSeconds,
-                    $"ClimbController.Begin: returns {returnedAt69} (line 69)");
+                    $"ClimbController.Begin: returns {resultResult} (line 69)");
             }
 
-            return returnedAt69;
+            return resultResult;
         }
     }
 
@@ -340,14 +340,14 @@ internal sealed class ClimbController : MonoBehaviour
     {
         if (!ReferenceEquals(Active, _player))
         {
-            bool returnedAt75 = Active == null;
+            bool finish = Active == null;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClimbController.Finish:75", RuleLog.StatusSeconds,
-                    $"ClimbController.Finish: returns {returnedAt75} (line 75)");
+                    $"ClimbController.Finish: returns {finish} (line 75)");
             }
 
-            return returnedAt75;
+            return finish;
         }
 
         _anim?.Dispose();
@@ -360,14 +360,14 @@ internal sealed class ClimbController : MonoBehaviour
             $"{why}, at {(_player != null ? _player.transform.position.ToString("F2") : "<no player>")}, items drawn " +
             $"again={_hidItems}, {LastResult}");
         {
-            bool returnedAt88 = Active == null;
+            bool finishResult = Active == null;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClimbController.Finish:88", RuleLog.StatusSeconds,
-                    $"ClimbController.Finish: returns {returnedAt88} (line 88)");
+                    $"ClimbController.Finish: returns {finishResult} (line 88)");
             }
 
-            return returnedAt88;
+            return finishResult;
         }
     }
 

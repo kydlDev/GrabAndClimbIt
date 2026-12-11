@@ -238,14 +238,14 @@ internal static class LedgeProbe
 
         v.y = 0f;
         {
-            Vector3 returnedAt67 = v.sqrMagnitude > 1e-4f ? v.normalized : fallback;
+            Vector3 flatResult = v.sqrMagnitude > 1e-4f ? v.normalized : fallback;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("LedgeProbe.Flat:67", RuleLog.StatusSeconds,
-                    $"LedgeProbe.Flat: returns {returnedAt67} (line 67)");
+                    $"LedgeProbe.Flat: returns {flatResult} (line 67)");
             }
 
-            return returnedAt67;
+            return flatResult;
         }
     }
 }

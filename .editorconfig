@@ -62,3 +62,11 @@ dotnet_naming_rule.public_members_pascal.severity = suggestion
 dotnet_naming_symbols.public_members.applicable_kinds = class, struct, enum, property, method, event, field, delegate
 dotnet_naming_symbols.public_members.applicable_accessibilities = public, protected, internal, protected_internal
 dotnet_naming_style.pascal.capitalization = pascal_case
+
+# --- template sync 2026-12-11 ---
+resharper_indent_nested_for_stmt = true
+resharper_indent_nested_foreach_stmt = true
+resharper_indent_nested_while_stmt = true
+resharper_indent_nested_usings_stmt = true
+resharper_indent_nested_fixed_stmt = true
+csharp_indent_case_contents_when_block = false

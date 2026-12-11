@@ -61,14 +61,14 @@ internal static class TwoBoneIk
         upper.localRotation *= r0 * r2;
         lower.localRotation *= r1;
         {
-            float returnedAt46 = Vector3.Distance(end.position, target);
+            float solve = Vector3.Distance(end.position, target);
             if (RuleLog.IsOn())
             {
                 ModLog.Every("TwoBoneIk.Solve:46", RuleLog.StatusSeconds,
-                    $"TwoBoneIk.Solve: returns {returnedAt46} (line 46)");
+                    $"TwoBoneIk.Solve: returns {solve} (line 46)");
             }
 
-            return returnedAt46;
+            return solve;
         }
     }
 

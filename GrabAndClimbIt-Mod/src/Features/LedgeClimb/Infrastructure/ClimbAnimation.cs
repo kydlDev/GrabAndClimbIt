@@ -70,14 +70,14 @@ internal sealed class ClimbAnimation : IDisposable
         anim._output.SetWeight(0f);
         anim._graph.Play();
         {
-            ClimbAnimation returnedAt44 = anim;
+            ClimbAnimation playResult = anim;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("ClimbAnimation.Play:44", RuleLog.StatusSeconds,
-                    $"ClimbAnimation.Play: returns {returnedAt44} (line 44)");
+                    $"ClimbAnimation.Play: returns {playResult} (line 44)");
             }
 
-            return returnedAt44;
+            return playResult;
         }
     }
 
