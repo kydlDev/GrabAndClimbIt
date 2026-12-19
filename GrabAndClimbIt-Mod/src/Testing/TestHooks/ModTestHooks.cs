@@ -221,9 +221,9 @@ internal static class ModTestHooks
         }
 
         s_wall = null;
-const string outcome = "removed";
-ModLog.Info($"ModTestHooks: test wall {outcome}");
-return outcome;
+        const string outcome = "removed";
+        ModLog.Info($"ModTestHooks: test wall {outcome}");
+        return outcome;
     }
 
     /// Turns the player's view `degrees` to the right (90 = looking along the wall): the third-person camera then sits

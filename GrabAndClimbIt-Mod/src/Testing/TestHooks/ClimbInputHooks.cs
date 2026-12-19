@@ -99,9 +99,9 @@ internal static class ClimbInputHooks
     private static string ClearDecision()
     {
         LedgeClimbFeature.ResetLastDecision();
-const string outcome = "cleared";
-ModLog.Info($"ClimbInputHooks: last decision {outcome}");
-return outcome;
+        const string outcome = "cleared";
+        ModLog.Info($"ClimbInputHooks: last decision {outcome}");
+        return outcome;
     }
 
     /// <summary>
@@ -131,9 +131,9 @@ return outcome;
         Vector3 top = LedgeClimbFeature.LastTop;
         if (top == Vector3.zero)
         {
-const string outcome = "no top";
-ModLog.Info($"ClimbInputHooks: last top check - {outcome}");
-return outcome;
+            const string outcome = "no top";
+            ModLog.Info($"ClimbInputHooks: last top check - {outcome}");
+            return outcome;
         }
 
         int mask = LayerMask.GetMask("Default", "static_solid", "Default_small", "piece", "terrain", "vehicle");

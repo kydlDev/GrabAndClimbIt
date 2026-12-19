@@ -204,9 +204,9 @@ internal sealed class PoseWatch : MonoBehaviour
     {
         if (s_watch == null || s_watch._frames == 0)
         {
-const string outcome = "no climb frames";
-ModLog.Warn($"PoseWatch: report - {outcome} watched");
-return outcome;
+            const string outcome = "no climb frames";
+            ModLog.Warn($"PoseWatch: report - {outcome} watched");
+            return outcome;
         }
 
         PoseWatch w = s_watch;

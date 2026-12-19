@@ -148,22 +148,24 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
             }
 
             using (Stream stream = asm.GetManifestResourceStream(res))
-            using (var ms = new MemoryStream())
             {
-                if (stream != null)
+                using (var ms = new MemoryStream())
                 {
-                    stream.CopyTo(ms);
-                }
+                    if (stream != null)
+                    {
+                        stream.CopyTo(ms);
+                    }
 
-                var b = AssetBundle.LoadFromMemory(ms.ToArray());
-                if (b != null)
-                {
-                    ModLog.Verbose("Plugin: bundle '" + BundleName + "' loaded from the DLL (" +
-                                   b.GetAllAssetNames().Length + " asset(s))");
-                    return b;
-                }
+                    var b = AssetBundle.LoadFromMemory(ms.ToArray());
+                    if (b != null)
+                    {
+                        ModLog.Verbose("Plugin: bundle '" + BundleName + "' loaded from the DLL (" +
+                                       b.GetAllAssetNames().Length + " asset(s))");
+                        return b;
+                    }
 
-                ModLog.Warn("Plugin: the embedded bundle '" + res + "' could not be loaded");
+                    ModLog.Warn("Plugin: the embedded bundle '" + res + "' could not be loaded");
+                }
             }
         }
 

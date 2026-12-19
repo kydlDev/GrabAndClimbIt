@@ -19,6 +19,8 @@ namespace GrabAndClimbIt.Testing;
 /// </summary>
 internal static class InGameTests
 {
+    private const string CoreGuid = "com.kydldev.KydlCore"; // KydlCore's own guid constant is internal since 1.3.0
+
     /// The player config is bound and the mod is switched on.
     internal static string Startup_ConfigBound()
     {
@@ -47,8 +49,6 @@ internal static class InGameTests
             ? "PASS: " + inst.Features.Count + " feature(s), " + running + " running"
             : "FAIL: no feature registered";
     }
-
-    private const string CoreGuid = "com.kydldev.KydlCore"; // KydlCore's own guid constant is internal since 1.3.0
 
     /// KydlCore (hard dependency, T-070) is loaded: it owns the KY hub (F6) with this mod's tabs.
     internal static string Startup_CoreLoaded()

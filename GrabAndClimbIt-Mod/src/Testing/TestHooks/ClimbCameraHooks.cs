@@ -58,9 +58,9 @@ internal static class ClimbCameraHooks
         }
 
         Object.Destroy(go);
-const string outcome = "camera removed";
-ModLog.Info($"ClimbCameraHooks: {outcome}");
-return outcome;
+        const string outcome = "camera removed";
+        ModLog.Info($"ClimbCameraHooks: {outcome}");
+        return outcome;
     }
 }
 
