@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections;
+using System.Linq;
 using System.Reflection;
 using GrabAndClimbIt.Core;
 using GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
@@ -32,7 +33,15 @@ internal static class ClimbInputHooks
     private static bool s_tracking;
 
     private static MethodInfo Press =>
-        s_press ?? (s_press = AccessTools.Method(AccessTools.TypeByName(InjectorType), "PressButton"));
+        s_press ?? (s_press = StaticPressButton(AccessTools.TypeByName(InjectorType)));
+
+    // the injector also has an instance overload of the same name: only the static one takes (button, frames)
+    private static MethodInfo StaticPressButton(Type injector)
+    {
+        return injector == null
+            ? null
+            : AccessTools.GetDeclaredMethods(injector).FirstOrDefault(m => m.IsStatic && m.Name == "PressButton");
+    }
 
     /// <summary>
     ///     Arms a Jump press <paramref name="seconds" /> s from now and, when <paramref name="again" /> &gt; 0, a
@@ -83,7 +92,11 @@ internal static class ClimbInputHooks
         // held ~0.08 s like a real key: the game reads Jump in its 50 Hz physics step (PlayerController.FixedUpdate,
         // held-now-not-before), a 2-frame press at ~150 fps fell between two steps and was lost (TestLab reach1)
         int hold = Mathf.Max(4, Mathf.CeilToInt(0.08f / Mathf.Max(0.001f, Time.unscaledDeltaTime)));
-        Press.Invoke(null, new object[] { "Jump", hold });
+        // DrakesTestLab 2026-12: PressButton(name, holdFrames, down); older versions: PressButton(name, holdFrames)
+        object[] args = Press.GetParameters().Length >= 3
+            ? new object[] { "Jump", hold, true }
+            : new object[] { "Jump", hold };
+        Press.Invoke(null, args);
         ModLog.Info("ClimbInputHooks: Jump press " + n + " at frame " + Time.frameCount + " held " + hold + " frames" +
                     (p != null
                         ? ", feet " + p.transform.position.ToString("F2") + ", on ground " + p.IsOnGround() +
