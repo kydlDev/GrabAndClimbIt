@@ -7,6 +7,13 @@
 - The settings page (F6) shows every section name, setting name, description and the tab title in your language too.
 - Internal clean-up: no code-analysis suppressions are left.
 
+### Testing
+- Unit tests: 95
+- Integration tests: 84
+- Mutation score: 83.9%
+- TestLab: the whole suite passed in each of 3 runs on the release DLL
+- Visual tests: 1 (F6 pictures, reviewed)
+
 ## 1.0.0
 - First version (project created 2026-12-06).
 - Ledge climbing: walk forward and jump at a ledge 1.8 m to about 3 m high and the character grabs the edge with both palms and pulls up onto it, with its own animation.
