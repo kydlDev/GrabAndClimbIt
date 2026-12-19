@@ -31,10 +31,8 @@ internal static class ClimbInputHooks
     private static float s_maxY;
     private static bool s_tracking;
 
-#pragma warning disable S3011 // D-030: the DrakesTestLab injector has no public API
-    private static MethodInfo Press => s_press ?? (s_press = AccessTools.TypeByName(InjectorType)
-        ?.GetMethod("PressButton", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic));
-#pragma warning restore S3011
+    private static MethodInfo Press =>
+        s_press ?? (s_press = AccessTools.Method(AccessTools.TypeByName(InjectorType), "PressButton"));
 
     /// <summary>
     ///     Arms a Jump press <paramref name="seconds" /> s from now and, when <paramref name="again" /> &gt; 0, a
@@ -101,10 +99,9 @@ internal static class ClimbInputHooks
     private static string ClearDecision()
     {
         LedgeClimbFeature.ResetLastDecision();
-#pragma warning disable S4055 // D-030: log and TestLab hook text, not player text
-        ModLog.Info("ClimbInputHooks: last decision cleared");
-        return "cleared";
-#pragma warning restore S4055
+const string outcome = "cleared";
+ModLog.Info($"ClimbInputHooks: last decision {outcome}");
+return outcome;
     }
 
     /// <summary>
@@ -134,10 +131,9 @@ internal static class ClimbInputHooks
         Vector3 top = LedgeClimbFeature.LastTop;
         if (top == Vector3.zero)
         {
-#pragma warning disable S4055 // D-030: log and TestLab hook text, not player text
-            ModLog.Info("ClimbInputHooks: last top check - no top");
-            return "no top";
-#pragma warning restore S4055
+const string outcome = "no top";
+ModLog.Info($"ClimbInputHooks: last top check - {outcome}");
+return outcome;
         }
 
         int mask = LayerMask.GetMask("Default", "static_solid", "Default_small", "piece", "terrain", "vehicle");

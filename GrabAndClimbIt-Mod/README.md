@@ -12,7 +12,7 @@ Ledge climbing for Valheim: walk toward a ledge and press Jump, and your charact
 - **Client-only:** join any server, modded or not; nobody else has to install it.
 
 ## How to use
-- Requires **KydlCore** (installed automatically by the mod manager).
+- Requires **KydlCore 1.3.0 or newer** (installed automatically by the mod manager).
 - Walk toward the ledge and press **Jump** while you are still moving forward.
 - Turn the mod on or off at any time in the **KY hub (F6)** -> GrabAndClimbIt -> Settings.
 

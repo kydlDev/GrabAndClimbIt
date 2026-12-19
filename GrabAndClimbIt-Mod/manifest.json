@@ -1,10 +1,10 @@
 {
   "name": "GrabAndClimbIt",
-  "version_number": "1.0.0",
+  "version_number": "1.0.1",
   "website_url": "",
   "description": "Ledge climbing: walk forward and jump at a ledge up to arm's reach, and your character grabs the edge with both palms and pulls up onto it. Weapons are put away for the climb and drawn again. Client-only.",
   "dependencies": [
     "denikson-BepInExPack_Valheim-5.4.2202",
-    "KydlDev-KydlCore-1.2.3"
+    "KydlDev-KydlCore-1.3.0"
   ]
 }

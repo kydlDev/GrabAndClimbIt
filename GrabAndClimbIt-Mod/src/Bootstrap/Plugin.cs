@@ -27,7 +27,7 @@ namespace GrabAndClimbIt.Bootstrap;
 // HARD dependency on KydlCore (T-070): BepInEx loads KydlCore first and refuses to load this mod without it (or with an
 // older one). The version here = the KydlCore version in manifest.json (a test checks it). Raise both together when the
 // mod needs a newer KydlCore.
-[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.3")]
+[BepInDependency("com.kydldev.KydlCore", "1.3.0")]
 // Network compatibility (exact version on every player) comes from KydlCore's ServerSync, see ModSync.cs.
 public sealed class Plugin : BaseUnityPlugin, IDisposable
 {
@@ -35,7 +35,7 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
     // heading (tests check it).
     internal const string ModGuid = "com.kydldev.GrabAndClimbIt";
     internal const string ModName = "GrabAndClimbIt";
-    internal const string ModVersion = "1.0.0";
+    internal const string ModVersion = "1.0.1";
     internal const string BundleName = "grabandclimbit";
 
     private ConfigReloader _cfgWatcher;
@@ -71,6 +71,7 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         _installer = new ModInstaller(Config);
         bool installed =
             _installer.Install(); // features + the mod's KY hub page (F6), started per their Enable switches
+        KyConfigText.Register(Config); // after the last Bind: F6 / F1 texts come from English.json (1.3.0)
         Config.SettingChanged +=
             OnSettingChanged; // a player's config change switches features at once (PROJECT_RULES 17)
         ModLog.Verbose("Plugin: Awake finished (architecture " + Architecture.Tag +

@@ -27,6 +27,7 @@ internal static class HubTabs
     internal static bool RegisterModPage(ConfigFile config)
     {
         KyHub.SetModTitle(Plugin.ModGuid, Plugin.ModName);
+        KyConfigText.RegisterTabs("Settings"); // the tab title is translatable through English.json (1.3.0)
         KyTab settings = KyHub.AddTab(Plugin.ModGuid, SettingsId, Loc.T("grabandclimbit_tab_settings"),
             () => KyHub.ConfigEntries(config), SettingsOrder);
         ModLog.Verbose("HubTabs: title + settings tab " + (settings != null ? "registered" : "FAILED"));

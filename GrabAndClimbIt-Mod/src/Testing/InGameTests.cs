@@ -6,7 +6,6 @@ using GrabAndClimbIt.Bootstrap;
 using GrabAndClimbIt.Configuration;
 using GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
 using KydlCore.Common;
-using Plugin = KydlCore.Bootstrap.Plugin;
 
 namespace GrabAndClimbIt.Testing;
 
@@ -49,14 +48,16 @@ internal static class InGameTests
             : "FAIL: no feature registered";
     }
 
+    private const string CoreGuid = "com.kydldev.KydlCore"; // KydlCore's own guid constant is internal since 1.3.0
+
     /// KydlCore (hard dependency, T-070) is loaded: it owns the KY hub (F6) with this mod's tabs.
     internal static string Startup_CoreLoaded()
     {
-        bool loaded = Chainloader.PluginInfos.ContainsKey(Plugin.ModGuid);
+        bool loaded = Chainloader.PluginInfos.ContainsKey(CoreGuid);
         ModLog.Verbose("InGameTests: Startup_CoreLoaded " + loaded);
         return loaded
-            ? "PASS: " + Plugin.ModGuid + " is loaded"
-            : "FAIL: " + Plugin.ModGuid + " is not loaded (this mod requires it)";
+            ? "PASS: " + CoreGuid + " is loaded"
+            : "FAIL: " + CoreGuid + " is not loaded (this mod requires it)";
     }
 
     /// The ledge climb feature started and found its clip + path in the bundle (D-004, D-013). Detail names what is
