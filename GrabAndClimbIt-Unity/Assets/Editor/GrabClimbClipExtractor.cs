@@ -62,7 +62,7 @@ namespace GrabAndClimbIt.EditorTools
             {
                 Debug.LogError($"{Log}: import failed - clip={(source != null ? source.name : "<none>")}, " +
                     $"avatar={(avatar != null ? avatar.name : "<none>")}, " +
-                        $"human={(avatar != null && avatar.isHuman)}, valid={(avatar != null && avatar.isValid)}");
+                    $"human={(avatar != null && avatar.isHuman)}, valid={(avatar != null && avatar.isValid)}");
                 return;
             }
             Directory.CreateDirectory(OutputFolder);
@@ -75,7 +75,7 @@ namespace GrabAndClimbIt.EditorTools
             AssetDatabase.SaveAssets();
             Debug.Log($"{Log}: extracted - clip={ClipPath}, curves={curves}, length={source.length:F3}s, " +
                 $"fps={source.frameRate}, human={source.humanMotion}, humanScale={humanScale:F3}, " +
-                    $"travel=({travel.x:F2}, {travel.y:F2}, {travel.z:F2})m, {facts}");
+                $"travel=({travel.x:F2}, {travel.y:F2}, {travel.z:F2})m, {facts}");
         }
 
         private static void ConfigureImporter(ModelImporter importer)
@@ -231,12 +231,12 @@ namespace GrabAndClimbIt.EditorTools
             int frames = Mathf.RoundToInt(source.length * source.frameRate);
             Vector3 start = Sample(x, y, z, 0f) * humanScale;
             var json = new StringBuilder();
-            json.Append($"{{\"clip\":\"{ClipName}\",\"fps\":{F(source.frameRate)},\"length\":{F(source.length)},\"hum" +
-                $"anScale\":{F(humanScale)},");
-            json.Append($"\"footLiftStart\":{F(facts.FootLiftStart)},\"footLiftEnd\":{F(facts.FootLiftEnd)},\"ledgeHe" +
-                $"ight\":{F(facts.LedgeHeight)},");
-            json.Append($"\"wallDistance\":{F(facts.WallDistance)},\"gripStart\":{F(facts.GripStart)},\"gripEnd\"" +
-                $":{F(facts.GripEnd)},\"samples\":[");
+            json.Append($"{{\"clip\":\"{ClipName}\",\"fps\":{F(source.frameRate)},\"length\":{F(source.length)}" +
+                $",\"humanScale\":{F(humanScale)},");
+            json.Append($"\"footLiftStart\":{F(facts.FootLiftStart)},\"footLiftEnd\":{F(facts.FootLiftEnd)}" +
+                $",\"ledgeHeight\":{F(facts.LedgeHeight)},");
+            json.Append($"\"wallDistance\":{F(facts.WallDistance)},\"gripStart\":{F(facts.GripStart)},\"gripEnd\":" +
+                $"{F(facts.GripEnd)},\"samples\":[");
             Vector3 offset = Vector3.zero;
             for (int i = 0; i <= frames; i++)
             {
