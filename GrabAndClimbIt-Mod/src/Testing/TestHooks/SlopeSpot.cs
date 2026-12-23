@@ -2,7 +2,6 @@
 // kydl:test-only - keeps the best slope spot of HillHooks.hillSpot
 
 using System;
-using GrabAndClimbIt.Core;
 using KydlCore.Common;
 using UnityEngine;
 

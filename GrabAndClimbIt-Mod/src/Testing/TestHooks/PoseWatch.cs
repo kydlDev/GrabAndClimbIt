@@ -3,7 +3,6 @@
 // knees and stretched bones
 
 using System;
-using GrabAndClimbIt.Core;
 using GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
 using KydlCore.Common;
 using UnityEngine;

@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using GrabAndClimbIt.Core;
 using GrabAndClimbIt.Features.LedgeClimb.Domain;
 
 namespace GrabAndClimbIt.Tests.Unit;

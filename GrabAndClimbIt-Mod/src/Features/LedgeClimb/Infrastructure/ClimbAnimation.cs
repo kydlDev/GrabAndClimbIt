@@ -1,7 +1,6 @@
 // ClimbAnimation.cs - the temporary Playables overlay that plays the climb clip on the player's Animator.
 
 using System;
-using GrabAndClimbIt.Core;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.Animations;

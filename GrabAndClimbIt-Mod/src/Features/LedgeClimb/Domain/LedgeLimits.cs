@@ -1,7 +1,6 @@
 // LedgeLimits.cs - the height and reach limits a ledge must meet to be climbed (D-018).
 
 using System;
-using GrabAndClimbIt.Core;
 
 namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
 

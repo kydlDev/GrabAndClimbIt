@@ -2,7 +2,6 @@
 // kydl:test-only - collects the terrain map of HillHooks.terrainMap
 
 using System.Text;
-using GrabAndClimbIt.Core;
 using KydlCore.Common;
 using UnityEngine;
 

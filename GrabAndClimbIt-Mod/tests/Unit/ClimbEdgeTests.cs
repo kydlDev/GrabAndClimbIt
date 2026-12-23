@@ -4,7 +4,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
-using GrabAndClimbIt.Core;
 using GrabAndClimbIt.Features.LedgeClimb.Domain;
 
 namespace GrabAndClimbIt.Tests.Unit;

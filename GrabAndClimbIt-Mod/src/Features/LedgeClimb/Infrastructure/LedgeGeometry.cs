@@ -1,7 +1,6 @@
 // LedgeGeometry.cs - the world positions of a probed ledge: wall hit, facing and top point.
 
 using System;
-using GrabAndClimbIt.Core;
 using KydlCore.Common;
 using UnityEngine;
 

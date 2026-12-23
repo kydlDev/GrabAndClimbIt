@@ -3,7 +3,6 @@
 using System.Collections;
 using System.Reflection;
 using BepInEx.Configuration;
-using GrabAndClimbIt.Core;
 using HarmonyLib;
 using KydlCore.Common;
 
@@ -97,60 +96,6 @@ internal static class ModSettings
         return on;
     }
 
-    /// The value the player had in an entry that moved (still in the file as an orphan before DropRemoved deletes it):
-    /// the first of the given (section, key, section, key, ...) pairs that holds a bool; true when there is none.
-    private static bool Old(ConfigFile c, params string[] sectionAndKey)
-    {
-        IDictionary dict = Orphans(c);
-        bool found = false;
-        bool value = true;
-        for (int i = 0; dict != null && !found && i + 1 < sectionAndKey.Length; i += SectionKeyPair)
-        {
-            found = OrphanBool(dict, new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]), out bool b);
-            value = found ? b : value;
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose(
-                $"ModSettings.Old: returns {value} - found={found} in {sectionAndKey.Length / SectionKeyPair} " +
-                $"section/key pair(s), orphans {(dict != null ? dict.Count : 0)} (no orphan holding a bool = true)");
-        }
-
-        return value;
-    }
-
-    /// <summary>
-    ///     Expected outcome: the config file's orphaned entries (moved or removed settings still in the file), or null
-    ///     when this BepInEx build does not have them.
-    /// </summary>
-    private static IDictionary Orphans(ConfigFile c)
-    {
-        // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same
-        // way)
-        PropertyInfo orphans = AccessTools.Property(typeof(ConfigFile), "OrphanedEntries");
-        IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModSettings.Orphans: returns {(dict != null ? dict.Count + " entries" : "<none>")}");
-        }
-
-        return dict;
-    }
-
-    /// <summary>Expected outcome: true when the orphan <paramref name="def" /> holds a bool, given in value.</summary>
-    private static bool OrphanBool(IDictionary dict, ConfigDefinition def, out bool value)
-    {
-        value = false;
-        bool found = dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out value);
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModSettings.OrphanBool: returns {found} - [{def.Section}] {def.Key} = {value}");
-        }
-
-        return found;
-    }
-
     /// Expected outcome: every player entry is bound (returns that check).
     internal static bool Bind(ConfigFile c)
     {
@@ -158,7 +103,8 @@ internal static class ModSettings
             savedLines =
                 ConfigTools.Capture(c); // before the first Bind: every Bind saves the file with what BepInEx parsed
 
-        EnableMod = c.Bind("General", "Enable Mod", Old(c, "General", "Enable mod", "General", "EnableAll"),
+        EnableMod = c.Bind("General", "Enable Mod", KyMovedSettings.Old(c, true, "General", "Enable mod", "General",
+            "EnableAll"),
             ConfigOrder.First(
                 "Switches the whole mod on / off while playing. Off: no effects from this mod; things already built " +
                 "stay in the world."));

@@ -1,7 +1,6 @@
 // ClimberState.cs - the local player's state at a jump press, as pure data for the ledge rules.
 
 using System;
-using GrabAndClimbIt.Core;
 
 namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
 

@@ -2,7 +2,6 @@
 
 using GrabAndClimbIt.Bootstrap;
 using GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
-using GrabAndClimbIt.Presentation.Hub.Registration;
 using HarmonyLib;
 using KydlCore.Common;
 using KydlCore.Core;
@@ -271,6 +270,6 @@ internal static class ModTestHooks
     [TestHook("GrabAndClimbIt.settingsTab")]
     private static bool SettingsTab()
     {
-        return KyHub.HasTab(Plugin.ModGuid, HubTabs.SettingsId);
+        return KyHub.HasTab(Plugin.ModGuid, KyModInstaller.SettingsId);
     }
 }

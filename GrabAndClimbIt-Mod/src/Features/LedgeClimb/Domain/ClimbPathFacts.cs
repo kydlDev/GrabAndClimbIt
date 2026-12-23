@@ -2,7 +2,6 @@
 
 using System;
 using System.Globalization;
-using GrabAndClimbIt.Core;
 
 namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
 

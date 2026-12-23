@@ -1,7 +1,6 @@
 // LedgeReach.cs - how high above the feet the hands reach, from the ground and in the air (D-018).
 
 using System;
-using GrabAndClimbIt.Core;
 
 namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
 

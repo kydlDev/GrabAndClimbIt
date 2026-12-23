@@ -3,7 +3,6 @@
 using System;
 using GrabAndClimbIt.Bootstrap;
 using GrabAndClimbIt.Configuration;
-using GrabAndClimbIt.Core;
 using GrabAndClimbIt.Features.LedgeClimb.Domain;
 using KydlCore.Common;
 using KydlCore.Core;

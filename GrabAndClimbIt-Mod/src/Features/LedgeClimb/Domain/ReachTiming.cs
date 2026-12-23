@@ -1,7 +1,6 @@
 // ReachTiming.cs - how long the reach before the grip may last (D-018).
 
 using System;
-using GrabAndClimbIt.Core;
 
 namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
 
