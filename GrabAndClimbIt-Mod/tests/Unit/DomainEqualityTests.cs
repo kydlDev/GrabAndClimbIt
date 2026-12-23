@@ -177,6 +177,7 @@ public class DomainEqualityTests
         Assert.That(a.Equals(same), Is.True, $"{typeof(T).Name}.Equals(same)");
         Assert.That(a.Equals((object)same), Is.True, $"{typeof(T).Name}.Equals((object)same)");
         Assert.That(a.GetHashCode(), Is.EqualTo(same.GetHashCode()), $"{typeof(T).Name} hash of equal values");
+        Assert.That(a.GetHashCode(), Is.Not.EqualTo(other.GetHashCode()), $"{typeof(T).Name} hash of a changed value");
         Assert.That(a.Equals(other), Is.False, $"{typeof(T).Name}.Equals(other)");
         Assert.That(a.Equals((object)other), Is.False, $"{typeof(T).Name}.Equals((object)other)");
         Assert.That(a.Equals(null), Is.False, $"{typeof(T).Name}.Equals(null)");
