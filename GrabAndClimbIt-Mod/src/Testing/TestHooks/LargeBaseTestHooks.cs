@@ -47,7 +47,7 @@ internal static class LargeBaseTestHooks
         double mean = watch.Elapsed.TotalMilliseconds / times;
         ModLog.Info(string.Format(CultureInfo.InvariantCulture,
             "LargeBase result: {0} ledge checks among {1} built piece(s): mean {2:0.000} ms - {3}", times,
-            Crowd.Built.Count, mean, facts));
+            Crowd.Built().Count, mean, facts));
         return Math.Round(mean, Decimals);
     }
 }
