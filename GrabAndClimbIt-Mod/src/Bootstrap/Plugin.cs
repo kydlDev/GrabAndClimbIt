@@ -105,9 +105,9 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
 
         Dispose();
         ModLog.Verbose(
-            $"Plugin: destroyed - config listener removed, " +
-            $"installer {(hadInstaller ? "uninstalled" : "was never installed")}, config " +
-            $"watcher {(hadWatcher ? "disposed" : "was never created")}");
+            $"Plugin: destroyed - config listener removed, installer " +
+            $"{(hadInstaller ? "uninstalled" : "was never installed")}, config watcher " +
+            $"{(hadWatcher ? "disposed" : "was never created")}");
     }
 
     /// <summary>Stops the config file watcher (called from OnDestroy; safe to call twice).</summary>

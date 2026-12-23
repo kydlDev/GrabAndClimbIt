@@ -77,9 +77,8 @@ internal static class HillHooks
     ///     Finds the hills (and pits) around the player as connected areas of ground more than
     ///     <paramref name="minRise" /> m above (below) the flat ground (the median height of the scan) - kydlFlat's
     ///     hills are long plateaus and ramps, a local-maximum search listed one plateau three times and missed another
-    ///     (reach3). Expected outcome: "N hills: #0 (x, z) top Y, rise R m, steepest S deg, A
-    ///     cells;
-    ///     ..." (biggest rise first, at most 8; a pit shows a negative rise), remembered for hillSpot.
+    ///     (reach3). Expected outcome: "N hills: #0 (x, z) top Y, rise R m, steepest S deg, A cells; ..." (biggest rise
+    ///     first, at most 8; a pit shows a negative rise), remembered for hillSpot.
     /// </summary>
     [TestHook("GrabAndClimbIt.findHills")]
     private static string FindHills(double radius = 200, double step = 4, double minRise = 2)

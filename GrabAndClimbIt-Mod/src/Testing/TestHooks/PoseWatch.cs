@@ -17,14 +17,13 @@ namespace GrabAndClimbIt.Testing.TestHooks;
 ///     <list type="bullet">
 ///         <item>
 ///             knee / foot / hand gap: left minus right along the body's left (below 0 = the limbs crossed to the other
-///             side; closer than
-///             3 cm is reported as touching, not failed: in the game's own run pose the feet pass close);
+///             side; closer than 3 cm is reported as touching, not failed: in the game's own run pose the feet pass
+///             close);
 ///         </item>
 ///         <item>
 ///             knee hinge: the angle of the shin against the thigh around the body's side axis, negative = the knee
 ///             bent backward (a human knee only bends one way; views1: a hip-ankle-line test was undefined when the leg
-///             pointed straight ahead with
-///             the foot on the ledge);
+///             pointed straight ahead with the foot on the ledge);
 ///         </item>
 ///         <item>
 ///             bone stretch: how much a thigh, shin, upper arm or forearm length changes from the first frame (more

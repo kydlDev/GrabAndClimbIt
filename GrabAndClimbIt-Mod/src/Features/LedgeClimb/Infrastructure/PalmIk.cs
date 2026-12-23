@@ -105,8 +105,8 @@ internal sealed class PalmIk
         if (RuleLog.IsOn())
         {
             ModLog.Every($"PalmIk.Solve.{arm.Hand.name}", RuleLog.FrameSeconds,
-                $"PalmIk.Solve: {arm.Hand.name} " +
-                $"moved {Vector3.Distance(wrist, target) * RuleLog.CentimetresPerMetre:0.0}cm, " +
+                $"PalmIk.Solve: {arm.Hand.name} moved " +
+                $"{Vector3.Distance(wrist, target) * RuleLog.CentimetresPerMetre:0.0}cm, " +
                 $"residual={residual * RuleLog.CentimetresPerMetre:0.0}cm");
         }
 

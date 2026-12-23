@@ -14,8 +14,7 @@ namespace GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
 
 /// <summary>
 ///     The ledge climb feature (D-004..D-010), the adapter: on Start it loads the clip and its path from the mod
-///     bundle;
-///     at a jump press (<see cref="TryStartClimb" />, called by the Jump patch) it reads the game into
+///     bundle; at a jump press (<see cref="TryStartClimb" />, called by the Jump patch) it reads the game into
 ///     <see cref="LedgeShape" /> + <see cref="ClimberState" />, asks <see cref="LedgeRules" />, and hands an accepted
 ///     ledge to the player's <see cref="ClimbController" />. Gate: Enable Mod.
 /// </summary>
@@ -71,8 +70,8 @@ internal sealed class LedgeClimbFeature : IFeature
         Running = LoadAssets(out string problem);
         ModLog.State("ledge climb feature", "stopped", Running ? "started" : "failed",
             Running
-                ? $"clip {_clip.name} {_clip.length:0.00}s, path {_path.SampleCount} samples, " +
-                  $"rise {_path.ClipRise:0.00}m"
+                ? $"clip {_clip.name} {_clip.length:0.00}s, path {_path.SampleCount} samples, rise " +
+                  $"{_path.ClipRise:0.00}m"
                 : problem);
         {
             bool start = Running;

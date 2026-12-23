@@ -14,8 +14,8 @@ namespace GrabAndClimbIt.Presentation.Hub.Registration;
 ///     Mod is off, so the player can switch the mod back on from F6. A feature's own tab (none yet: the ledge climb has
 ///     no page) would be added by its Start and removed by its Stop (FeatureRegistry), so a switched-off feature leaves
 ///     no stale tab behind. What a tab DRAWS is a view in the Unity project
-///     (GrabAndClimbIt-Unity/Assets/GrabAndClimbIt_UI/Runtime);
-///     what it SHOWS (values, callbacks) comes from src/Presentation/Hub/ViewModels.
+///     (GrabAndClimbIt-Unity/Assets/GrabAndClimbIt_UI/Runtime); what it SHOWS (values, callbacks) comes from
+///     src/Presentation/Hub/ViewModels.
 /// </summary>
 internal static class HubTabs
 {

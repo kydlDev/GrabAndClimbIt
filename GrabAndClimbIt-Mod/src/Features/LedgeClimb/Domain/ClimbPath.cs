@@ -9,22 +9,19 @@ namespace GrabAndClimbIt.Features.LedgeClimb.Domain;
 
 /// <summary>
 ///     The root travel of the GrabClimb clip plus the clip facts measured on it played in place (GrabClimbPath.json,
-///     written by the Unity editor;
-///     D-013, D-015). The clip body plays in place, so the mod moves the player root along this path, offset to fit the
-///     real ledge:
+///     written by the Unity editor; D-013, D-015). The clip body plays in place, so the mod moves the player root along
+///     this path, offset to fit the real ledge:
 ///     <list type="bullet">
 ///         <item>
 ///             start: the in-place pose holds the feet <see cref="ClimbPathFacts.FootLiftStart" /> above the root (the
-///             clip starts mid-jump), so the
-///             root starts that much lower and the feet stand on the ground;
+///             clip starts mid-jump), so the root starts that much lower and the feet stand on the ground;
 ///         </item>
 ///         <item>
 ///             grip: the body keeps the clip's height and distance to the ledge, so the palms meet the real edge on
 ///             every ledge height;
 ///         </item>
 ///         <item>
-///             end: the feet land exactly on the top (the pose lifts them
-///             <see cref="ClimbPathFacts.FootLiftEnd" />);
+///             end: the feet land exactly on the top (the pose lifts them <see cref="ClimbPathFacts.FootLiftEnd" />);
 ///         </item>
 ///         <item>
 ///             while the clip fades in / out, the game's own pose (feet at the root) is mixed in: the root is raised by

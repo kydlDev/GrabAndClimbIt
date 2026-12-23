@@ -46,9 +46,7 @@ internal static class ClimbInputHooks
     /// <summary>
     ///     Arms a Jump press <paramref name="seconds" /> s from now and, when <paramref name="again" /> &gt; 0, a
     ///     second one that many s later (the wall-contact double jump). Seconds, not frames: the lab runs at ~150 fps.
-    ///     Expected outcome: "jump armed at +S s
-    ///     (and +T s)";
-    ///     "no input injector" without DrakesTestLab.
+    ///     Expected outcome: "jump armed at +S s (and +T s)"; "no input injector" without DrakesTestLab.
     /// </summary>
     [TestHook("GrabAndClimbIt.jumpAfter")]
     private static string JumpAfter(double seconds, double again = 0)

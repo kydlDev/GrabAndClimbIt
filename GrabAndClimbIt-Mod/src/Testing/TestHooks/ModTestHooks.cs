@@ -13,10 +13,8 @@ namespace GrabAndClimbIt.Testing.TestHooks;
 
 /// <summary>
 ///     DrakesTestLab hooks (spec 8.7) for the suite in tests/TestLab/suites/GrabAndClimbIt. A hook is a static method
-///     with
-///     [TestHook("name")];
-///     DrakesTestLab finds it by the attribute's NAME (the mod has no reference to DrakesTestLab; TestHookAttribute
-///     comes from KydlCore.dll: KydlCore.Common.TestHookAttribute,
+///     with [TestHook("name")]; DrakesTestLab finds it by the attribute's NAME (the mod has no reference to
+///     DrakesTestLab; TestHookAttribute comes from KydlCore.dll: KydlCore.Common.TestHookAttribute,
 ///     KydlCore\KydlCore-Mod\src\Shared\Common\TestLabSupport.cs). Names start with "GrabAndClimbIt." so two mods never
 ///     clash. Hooks call the REAL code paths (the command dispatcher, the feature registry), never a copy of a rule.
 ///     Only add a hook where a normal player action or a built-in check cannot reach the behaviour. Reads return short
@@ -61,9 +59,7 @@ internal static class ModTestHooks
 
     /// What a jump press would decide right now, with every input (the same builder as the Jump patch): "climb: ..." or
     /// "vanilla jump (reason): ...". walking = true evaluates with the forward movement walkJump sets (a standing
-    /// player is "not moving forward" by
-    /// design);
-    /// the input is restored.
+    /// player is "not moving forward" by design); the input is restored.
     [TestHook("GrabAndClimbIt.probe")]
     private static string Probe(bool walking = true)
     {

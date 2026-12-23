@@ -51,8 +51,8 @@ internal sealed class HillGrid
         Hits = all.Count;
         all.Sort();
         Flat = all.Count > 0 ? all[all.Count / Halves] : 0f; // the median
-        ModLog.Verbose($"HillGrid: {_size}x{_size} cells of {step:0.0}m around {centre:F0}, {Hits} hits, " +
-                       $"flat ground {Flat:0.0}m");
+        ModLog.Verbose($"HillGrid: {_size}x{_size} cells of {step:0.0}m around {centre:F0}, {Hits} hits, flat ground " +
+                       $"{Flat:0.0}m");
     }
 
     /// <summary>Grid cells whose ray hit the ground.</summary>
@@ -161,8 +161,8 @@ internal sealed class HillGrid
                 Take(a, b);
             }
 
-            ModLog.Verbose($"HillGrid.Flood.Run: from ({i}, {j}) {Cells} cells, extreme {Extreme:0.0}m, " +
-                           $"steepest {Steep:0}deg");
+            ModLog.Verbose($"HillGrid.Flood.Run: from ({i}, {j}) {Cells} cells, extreme {Extreme:0.0}m, steepest " +
+                           $"{Steep:0}deg");
         }
 
         private void Take(int a, int b)

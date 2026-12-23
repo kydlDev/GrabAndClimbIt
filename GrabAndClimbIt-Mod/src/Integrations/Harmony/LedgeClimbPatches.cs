@@ -61,8 +61,8 @@ internal static class SkipMotionWhileClimbingPatch
         if (!runGameMotion && ModLog.IsDue("SkipMotionWhileClimbingPatch.Prefix", RuleLog.StatusSeconds))
         {
             ModLog.Every("SkipMotionWhileClimbingPatch.Prefix", RuleLog.StatusSeconds,
-                $"SkipMotionWhileClimbingPatch.Prefix: returns {runGameMotion} - the game's motion " +
-                $"of {__instance.name} is skipped while it climbs");
+                $"SkipMotionWhileClimbingPatch.Prefix: returns {runGameMotion} - the game's motion of " +
+                $"{__instance.name} is skipped while it climbs");
         }
 
         return runGameMotion;

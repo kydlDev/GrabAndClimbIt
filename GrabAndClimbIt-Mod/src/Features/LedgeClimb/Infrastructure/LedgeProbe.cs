@@ -178,8 +178,8 @@ internal static class LedgeProbe
         if (RuleLog.IsOn())
         {
             ModLog.Every("LedgeProbe.Read:found", RuleLog.StatusSeconds,
-                $"LedgeProbe.Read: returns {found} - top at depth {depth:0.00}m, lip {lipPoint:F2}, knee " +
-                $"wall {wallDistance:0.00}m, headroom {headroom}");
+                $"LedgeProbe.Read: returns {found} - top at depth {depth:0.00}m, lip {lipPoint:F2}, knee wall " +
+                $"{wallDistance:0.00}m, headroom {headroom}");
         }
 
         return found;

@@ -10,12 +10,10 @@ namespace GrabAndClimbIt.Configuration;
 /// <summary>
 ///     Network compatibility and the server's say over its settings, through KydlCore 1.2.3's KyNetwork (ServerSync
 ///     inside KydlCore, MIGRATION_PLAN part 0). EveryoneMustHave: every player on a server needs this mod in exactly
-///     this version (the old
-///     EveryoneMustHaveMod + Patch);
-///     a client-only mod uses KyNetworkLevel.ClientOnly (a player with it still joins servers without it; equal
-///     versions when both have it). A shared setting is locked for players who are not server admins; the server's
-///     value is used. GrabAndClimbIt is ClientOnly (D-010): the climb runs on the climber's PC only, so a player with
-///     the mod joins any server.
+///     this version (the old EveryoneMustHaveMod + Patch); a client-only mod uses KyNetworkLevel.ClientOnly (a player
+///     with it still joins servers without it; equal versions when both have it). A shared setting is locked for
+///     players who are not server admins; the server's value is used. GrabAndClimbIt is ClientOnly (D-010): the climb
+///     runs on the climber's PC only, so a player with the mod joins any server.
 /// </summary>
 internal static class ModSync
 {
@@ -29,8 +27,8 @@ internal static class ModSync
     internal static void Start()
     {
         ModLog.Verbose(
-            $"ModSync.Start: network check active for {Sync.Name} {Sync.CurrentVersion} (required on every " +
-            $"player: {Sync.ModRequired})");
+            $"ModSync.Start: network check active for {Sync.Name} {Sync.CurrentVersion} (required on every player: " +
+            $"{Sync.ModRequired})");
     }
 
     /// <summary>Expected outcome: the entry is decided by the server (returns that entry).</summary>

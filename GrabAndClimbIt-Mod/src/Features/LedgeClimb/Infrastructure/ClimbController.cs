@@ -75,7 +75,7 @@ internal sealed class ClimbController : MonoBehaviour
 
     /// <summary>
     ///     The outcome of the last climb, for TestLab: "done ontop=True palmsOk=True rise=2.00m climbed=2.00m
-    ///     palm=1.2cm" or "aborted ..."; "<none>" before the first.
+    ///     palm=1.2cm" or "aborted ..."; "&lt;none&gt;" before the first.
     /// </summary>
     internal static string LastResult { get; private set; } = "<none>";
 
@@ -436,8 +436,7 @@ internal sealed class ClimbController : MonoBehaviour
         {
             ModLog.Every("ClimbController.CheckPalmsOnce", RuleLog.StatusSeconds,
                 $"ClimbController.CheckPalmsOnce: t={t:0.00}s, " +
-                $"residual={residual * RuleLog.CentimetresPerMetre:0.0}cm, " +
-                $"checked={_palmsChecked}, due now={due}");
+                $"residual={residual * RuleLog.CentimetresPerMetre:0.0}cm, checked={_palmsChecked}, due now={due}");
         }
     }
 
@@ -446,8 +445,7 @@ internal sealed class ClimbController : MonoBehaviour
         float clipTime = _anim != null ? _anim.Time : 0f;
         string facts = ReferenceEquals(Active, _player)
             ? $"climbing t={clipTime:0.00}s, rise={_rise:0.00}m, wall={_wallDistance:0.00}m, " +
-              $"weight={_clipWeight:0.00}, " +
-              $"kinematic={_body != null && _body.isKinematic}"
+              $"weight={_clipWeight:0.00}, kinematic={_body != null && _body.isKinematic}"
             : "not climbing";
         if (ModLog.IsDue("ClimbController.ClimbFacts", RuleLog.DetailSeconds))
         {
