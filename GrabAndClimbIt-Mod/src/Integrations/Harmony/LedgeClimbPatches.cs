@@ -35,16 +35,14 @@ internal static class JumpToClimbPatch
             return true;
         }
 
+        bool prefix = !feature.TryStartClimb((Player)__instance);
+        if (RuleLog.IsOn())
         {
-            bool prefix = !feature.TryStartClimb((Player)__instance);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("JumpToClimbPatch.Prefix:20", RuleLog.StatusSeconds,
-                    $"JumpToClimbPatch.Prefix: returns {prefix} (line 20)");
-            }
-
-            return prefix;
+            ModLog.Every("JumpToClimbPatch.Prefix:20", RuleLog.StatusSeconds,
+                $"JumpToClimbPatch.Prefix: returns {prefix} (line 20)");
         }
+
+        return prefix;
     }
 }
 
@@ -58,7 +56,8 @@ internal static class SkipMotionWhileClimbingPatch
     internal static bool Prefix(Character __instance)
     {
         bool runGameMotion = !ReferenceEquals(__instance, ClimbController.Active);
-        if (!runGameMotion && ModLog.IsDue("SkipMotionWhileClimbingPatch.Prefix", RuleLog.StatusSeconds))
+        if (RuleLog.IsOn() && !runGameMotion && ModLog.IsDue("SkipMotionWhileClimbingPatch.Prefix",
+            RuleLog.StatusSeconds))
         {
             ModLog.Every("SkipMotionWhileClimbingPatch.Prefix", RuleLog.StatusSeconds,
                 $"SkipMotionWhileClimbingPatch.Prefix: returns {runGameMotion} - the game's motion of " +

@@ -60,22 +60,20 @@ internal static class TwoBoneIk
             : Quaternion.identity;
         upper.localRotation *= r0 * r2;
         lower.localRotation *= r1;
+        float solve = Vector3.Distance(end.position, target);
+        if (RuleLog.IsOn())
         {
-            float solve = Vector3.Distance(end.position, target);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("TwoBoneIk.Solve:46", RuleLog.StatusSeconds,
-                    $"TwoBoneIk.Solve: returns {solve} (line 46)");
-            }
-
-            return solve;
+            ModLog.Every("TwoBoneIk.Solve:46", RuleLog.StatusSeconds,
+                $"TwoBoneIk.Solve: returns {solve} (line 46)");
         }
+
+        return solve;
     }
 
     private static float Angle(Vector3 from, Vector3 to)
     {
         float angle = Mathf.Acos(Mathf.Clamp(Vector3.Dot(from.normalized, to.normalized), -1f, 1f));
-        if (ModLog.IsDue("TwoBoneIk.Angle", RuleLog.DetailSeconds))
+        if (RuleLog.IsOn() && ModLog.IsDue("TwoBoneIk.Angle", RuleLog.DetailSeconds))
         {
             ModLog.Every("TwoBoneIk.Angle", RuleLog.DetailSeconds,
                 $"TwoBoneIk.Angle: returns {angle * Mathf.Rad2Deg:0.0}deg - from={from:F3}, to={to:F3}");

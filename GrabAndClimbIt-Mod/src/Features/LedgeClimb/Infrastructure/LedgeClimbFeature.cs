@@ -56,7 +56,7 @@ internal sealed class LedgeClimbFeature : IFeature
     public bool IsEnabled()
     {
         bool enabled = ModSettings.FeatureOn(null);
-        if (ModLog.IsDue("LedgeClimbFeature.IsEnabled", RuleLog.DetailSeconds))
+        if (RuleLog.IsOn() && ModLog.IsDue("LedgeClimbFeature.IsEnabled", RuleLog.DetailSeconds))
         {
             ModLog.Every("LedgeClimbFeature.IsEnabled", RuleLog.DetailSeconds,
                 $"LedgeClimbFeature.IsEnabled: returns {enabled} - running={Running}");
@@ -73,15 +73,13 @@ internal sealed class LedgeClimbFeature : IFeature
                 ? $"clip {_clip.name} {_clip.length:0.00}s, path {_path.SampleCount} samples, rise " +
                   $"{_path.ClipRise:0.00}m"
                 : problem);
+        bool start = Running;
+        if (RuleLog.IsOn())
         {
-            bool start = Running;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"LedgeClimbFeature.Start: returns {start} (line 42)");
-            }
-
-            return start;
+            ModLog.Verbose($"LedgeClimbFeature.Start: returns {start} (line 42)");
         }
+
+        return start;
     }
 
     public bool Stop()
@@ -144,18 +142,16 @@ internal sealed class LedgeClimbFeature : IFeature
             controller = player.gameObject.AddComponent<ClimbController>(); // Unity's == null, not ??
         }
 
+        var timing = new ReachTiming(ModSettings.ReachSecondsPerMetre.Value, ModSettings.MaxReachSeconds.Value);
+        bool begin = controller.Begin(player, _path, _clip, ledge, ModSettings.StandBeyondEdge.Value,
+            ModSettings.BlendSeconds.Value, timing);
+        if (RuleLog.IsOn())
         {
-            var timing = new ReachTiming(ModSettings.ReachSecondsPerMetre.Value, ModSettings.MaxReachSeconds.Value);
-            bool begin = controller.Begin(player, _path, _clip, ledge, ModSettings.StandBeyondEdge.Value,
-                ModSettings.BlendSeconds.Value, timing);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("LedgeClimbFeature.TryStartClimb:71", RuleLog.StatusSeconds,
-                    $"LedgeClimbFeature.TryStartClimb: returns {begin} (line 71)");
-            }
-
-            return begin;
+            ModLog.Every("LedgeClimbFeature.TryStartClimb:71", RuleLog.StatusSeconds,
+                $"LedgeClimbFeature.TryStartClimb: returns {begin} (line 71)");
         }
+
+        return begin;
     }
 
     /// <summary>
@@ -205,17 +201,15 @@ internal sealed class LedgeClimbFeature : IFeature
         };
         bool busy = Array.IndexOf(states, true) >= 0;
         float forward = move.sqrMagnitude > 0.01f ? Mathf.Clamp01(Vector3.Dot(move.normalized, facing)) : 0f;
+        var readClimber = new ClimberState(player.IsOnGround(), player.IsEncumbered(), busy, forward,
+            LedgeProbe.HeightAboveGround(player.transform.position));
+        if (RuleLog.IsOn())
         {
-            var readClimber = new ClimberState(player.IsOnGround(), player.IsEncumbered(), busy, forward,
-                LedgeProbe.HeightAboveGround(player.transform.position));
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("LedgeClimbFeature.ReadClimber:80", RuleLog.StatusSeconds,
-                    $"LedgeClimbFeature.ReadClimber: returns {readClimber} (line 80)");
-            }
-
-            return readClimber;
+            ModLog.Every("LedgeClimbFeature.ReadClimber:80", RuleLog.StatusSeconds,
+                $"LedgeClimbFeature.ReadClimber: returns {readClimber} (line 80)");
         }
+
+        return readClimber;
     }
 
     private bool LoadAssets(out string problem)

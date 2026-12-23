@@ -43,7 +43,7 @@ internal readonly struct LedgeGeometry : IEquatable<LedgeGeometry>
     public override string ToString()
     {
         string text = $"wall={WallPoint:F2}, normal={WallNormal:F2}, top={TopPoint:F2}";
-        if (ModLog.IsDue("LedgeGeometry.ToString", RuleLog.DetailSeconds))
+        if (RuleLog.IsOn() && ModLog.IsDue("LedgeGeometry.ToString", RuleLog.DetailSeconds))
         {
             ModLog.Every("LedgeGeometry.ToString", RuleLog.DetailSeconds, $"LedgeGeometry.ToString: returns {text}");
         }

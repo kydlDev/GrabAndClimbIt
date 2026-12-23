@@ -291,16 +291,14 @@ internal sealed class ClimbController : MonoBehaviour
             $"IK={(_palms != null ? "on" : "<off>")}, clip={clip.name} {clip.length:0.00}s, " +
             $"reach={_reachSeconds:0.00}s (clip speed {_reachSpeed:0.00} until the grip), start above " +
             $"ground={LedgeProbe.HeightAboveGround(_start):0.00}m, items hidden={_hidItems}");
+        bool resultResult = Active == player && _anim.IsValid;
+        if (RuleLog.IsOn())
         {
-            bool resultResult = Active == player && _anim.IsValid;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClimbController.Begin:69", RuleLog.StatusSeconds,
-                    $"ClimbController.Begin: returns {resultResult} (line 69)");
-            }
-
-            return resultResult;
+            ModLog.Every("ClimbController.Begin:69", RuleLog.StatusSeconds,
+                $"ClimbController.Begin: returns {resultResult} (line 69)");
         }
+
+        return resultResult;
     }
 
     /// <summary>
@@ -360,16 +358,14 @@ internal sealed class ClimbController : MonoBehaviour
         ModLog.State("ledge climb", "climbing", completed ? "done" : "aborted",
             $"{why}, at {(_player != null ? _player.transform.position.ToString("F2") : "<no player>")}, items drawn " +
             $"again={_hidItems}, {LastResult}");
+        bool finishResult = Active == null;
+        if (RuleLog.IsOn())
         {
-            bool finishResult = Active == null;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ClimbController.Finish:88", RuleLog.StatusSeconds,
-                    $"ClimbController.Finish: returns {finishResult} (line 88)");
-            }
-
-            return finishResult;
+            ModLog.Every("ClimbController.Finish:88", RuleLog.StatusSeconds,
+                $"ClimbController.Finish: returns {finishResult} (line 88)");
         }
+
+        return finishResult;
     }
 
     /// <summary>
@@ -448,7 +444,7 @@ internal sealed class ClimbController : MonoBehaviour
             ? $"climbing t={clipTime:0.00}s, rise={_rise:0.00}m, wall={_wallDistance:0.00}m, " +
               $"weight={_clipWeight:0.00}, kinematic={_body != null && _body.isKinematic}"
             : "not climbing";
-        if (ModLog.IsDue("ClimbController.ClimbFacts", RuleLog.DetailSeconds))
+        if (RuleLog.IsOn() && ModLog.IsDue("ClimbController.ClimbFacts", RuleLog.DetailSeconds))
         {
             ModLog.Every("ClimbController.ClimbFacts", RuleLog.DetailSeconds,
                 $"ClimbController.ClimbFacts: returns {facts}");

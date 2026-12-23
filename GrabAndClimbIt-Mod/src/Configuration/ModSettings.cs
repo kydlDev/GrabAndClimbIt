@@ -87,7 +87,7 @@ internal static class ModSettings
     internal static bool FeatureOn(ConfigEntry<bool> ownEnable)
     {
         bool on = On && (ownEnable == null || ownEnable.Value);
-        if (ModLog.IsDue("ModSettings.FeatureOn", RuleLog.DetailSeconds))
+        if (RuleLog.IsOn() && ModLog.IsDue("ModSettings.FeatureOn", RuleLog.DetailSeconds))
         {
             ModLog.Every("ModSettings.FeatureOn", RuleLog.DetailSeconds,
                 $"ModSettings.FeatureOn: returns {on} - enableMod={On}, " +

@@ -81,15 +81,13 @@ internal sealed class ModInstaller
             Current = null;
         }
 
+        bool uninstall = r.IsSuccess && gone;
+        if (RuleLog.IsOn())
         {
-            bool uninstall = r.IsSuccess && gone;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ModInstaller.Uninstall: returns {RuleLog.Shown(uninstall)} (line 59)");
-            }
-
-            return uninstall;
+            ModLog.Verbose($"ModInstaller.Uninstall: returns {RuleLog.Shown(uninstall)} (line 59)");
         }
+
+        return uninstall;
     }
 
     private void Add(IFeature feature)

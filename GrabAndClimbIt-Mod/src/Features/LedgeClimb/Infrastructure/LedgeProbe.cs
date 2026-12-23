@@ -237,15 +237,13 @@ internal static class LedgeProbe
         }
 
         v.y = 0f;
+        Vector3 flatResult = v.sqrMagnitude > 1e-4f ? v.normalized : fallback;
+        if (RuleLog.IsOn())
         {
-            Vector3 flatResult = v.sqrMagnitude > 1e-4f ? v.normalized : fallback;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("LedgeProbe.Flat:67", RuleLog.StatusSeconds,
-                    $"LedgeProbe.Flat: returns {flatResult} (line 67)");
-            }
-
-            return flatResult;
+            ModLog.Every("LedgeProbe.Flat:67", RuleLog.StatusSeconds,
+                $"LedgeProbe.Flat: returns {flatResult} (line 67)");
         }
+
+        return flatResult;
     }
 }
