@@ -20,11 +20,17 @@ internal static class LargeBaseTestHooks
 
     /// Puts `count` pieces of the prefab on the ground in front of the player. Expected outcome: "built N".
     [TestHook("GrabAndClimbIt.largeBuild")]
-    private static string Build(string prefab, int count) => Crowd.Build(prefab, count);
+    private static string Build(string prefab, int count)
+    {
+        return Crowd.Build(prefab, count);
+    }
 
     /// Takes every built piece away again. Expected outcome: "cleared N".
     [TestHook("GrabAndClimbIt.largeClear")]
-    private static string Clear() => Crowd.Clear();
+    private static string Clear()
+    {
+        return Crowd.Clear();
+    }
 
     /// The mean of `times` ledge checks in milliseconds. Expected outcome: a small part of a frame.
     [TestHook("GrabAndClimbIt.largeCheckMs")]

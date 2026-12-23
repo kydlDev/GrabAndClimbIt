@@ -1,7 +1,5 @@
 // InGameTests.cs - the in-game tests Kydl.GameProbe runs at the main menu and in a world.
 
-using System.Linq;
-using BepInEx.Bootstrap;
 using GrabAndClimbIt.Bootstrap;
 using GrabAndClimbIt.Configuration;
 using GrabAndClimbIt.Features.LedgeClimb.Infrastructure;
@@ -20,14 +18,23 @@ namespace GrabAndClimbIt.Testing;
 internal static class InGameTests
 {
     /// The player config is bound and the mod is switched on.
-    internal static string Startup_ConfigBound() => TestLabSupport.ConfigBound(ModSettings.EnableMod,
-        ModSettings.DebugLog);
+    internal static string Startup_ConfigBound()
+    {
+        return TestLabSupport.ConfigBound(ModSettings.EnableMod,
+            ModSettings.DebugLog);
+    }
 
     /// The installer ran and the feature registry holds the mod's features (each started per its Enable switch).
-    internal static string Startup_FeaturesInstalled() => TestLabSupport.FeaturesInstalled(ModInstaller.Current);
+    internal static string Startup_FeaturesInstalled()
+    {
+        return TestLabSupport.FeaturesInstalled(ModInstaller.Current);
+    }
 
     /// KydlCore (hard dependency, T-070) is loaded: it owns the KY hub (F6) with this mod's tabs.
-    internal static string Startup_CoreLoaded() => TestLabSupport.PluginLoaded("com.kydldev.KydlCore");
+    internal static string Startup_CoreLoaded()
+    {
+        return TestLabSupport.PluginLoaded("com.kydldev.KydlCore");
+    }
 
     /// The ledge climb feature started and found its clip + path in the bundle (D-004, D-013). Detail names what is
     /// missing.
@@ -51,5 +58,8 @@ internal static class InGameTests
     }
 
     /// The local player exists once a world is loaded (example of a World_ test; replace with the mod's own checks).
-    internal static string World_PlayerPresent() => TestLabSupport.PlayerPresent();
+    internal static string World_PlayerPresent()
+    {
+        return TestLabSupport.PlayerPresent();
+    }
 }

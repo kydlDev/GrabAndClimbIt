@@ -56,7 +56,7 @@ internal static class SkipMotionWhileClimbingPatch
     {
         bool runGameMotion = !ReferenceEquals(__instance, ClimbController.Active);
         if (RuleLog.IsOn() && !runGameMotion && ModLog.IsDue("SkipMotionWhileClimbingPatch.Prefix",
-            RuleLog.StatusSeconds))
+                RuleLog.StatusSeconds))
         {
             ModLog.Every("SkipMotionWhileClimbingPatch.Prefix", RuleLog.StatusSeconds,
                 $"SkipMotionWhileClimbingPatch.Prefix: returns {runGameMotion} - the game's motion of " +

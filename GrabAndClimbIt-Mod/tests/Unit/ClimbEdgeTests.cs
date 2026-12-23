@@ -165,7 +165,7 @@ public class ClimbEdgeTests
     [Test]
     public void Facts_LastNumberWithoutAnEnd_IsRead()
     {
-        ClimbPathFacts facts = ClimbPathFacts.Read("\"footLiftStart\":0.25", out string missing);
+        var facts = ClimbPathFacts.Read("\"footLiftStart\":0.25", out string missing);
 
         using (Assert.EnterMultipleScope())
         {
