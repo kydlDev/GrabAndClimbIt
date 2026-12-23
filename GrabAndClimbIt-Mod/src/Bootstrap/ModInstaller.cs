@@ -15,6 +15,8 @@ namespace GrabAndClimbIt.Bootstrap;
 /// </summary>
 internal sealed class ModInstaller : KyModInstaller
 {
+    private const int SettingsPlace = 100;
+
     internal ModInstaller(ConfigFile config) : base(Plugin.ModGuid, Plugin.ModName, config)
     {
         ModLog.Verbose($"ModInstaller: made for {Title}");
@@ -23,7 +25,7 @@ internal sealed class ModInstaller : KyModInstaller
     internal static ModInstaller Current => Find<ModInstaller>();
 
     /// <inheritdoc />
-    protected override int SettingsOrder => 100;
+    protected override int SettingsOrder => SettingsPlace;
 
     /// <inheritdoc />
     protected override IEnumerable<IFeature> CreateFeatures()
