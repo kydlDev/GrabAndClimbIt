@@ -18,9 +18,6 @@ namespace GrabAndClimbIt.Configuration;
 /// </summary>
 internal static class ModSettings
 {
-    // Old(...) takes its arguments as (section, key) pairs.
-    private const int SectionKeyPair = 2;
-
     // --- dev-only fixed values (Tunables): not in the config file, KydlTools changes them for testing
     // ----------------------------------- [LedgeClimb] limits of a climbable ledge (D-006, D-018) and the climb motion;
     // read at every jump press, so a change applies at once
