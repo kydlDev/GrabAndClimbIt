@@ -1,0 +1,78 @@
+{
+  "name": "large-base",
+  "description": "A base of 2000 walls and a wall in front of the player: how long does the ledge check of one jump press take?",
+  "timeout": 240,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.arena",
+      "contains": "arena at"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.largeBuild",
+      "args": {
+        "prefab": "woodwall",
+        "count": 2000
+      },
+      "expect": "built 2000"
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.wallAhead",
+      "args": {
+        "distance": 0.6,
+        "height": 2.0
+      },
+      "contains": "wall at"
+    },
+    {
+      "do": "wait",
+      "seconds": 5
+    },
+    {
+      "do": "check",
+      "check": "hook",
+      "name": "GrabAndClimbIt.largeCheckMs",
+      "args": {
+        "times": 200
+      },
+      "min": 0,
+      "max": 2,
+      "label": "one ledge check takes a small part of a frame"
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.removeWall"
+    },
+    {
+      "do": "hook",
+      "name": "GrabAndClimbIt.largeClear",
+      "contains": "cleared",
+      "label": "the base is gone again"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "GrabAndClimbIt"
+    }
+  ]
+}

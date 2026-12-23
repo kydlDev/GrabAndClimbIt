@@ -96,6 +96,7 @@ internal sealed class ClimbController : MonoBehaviour
         {
             if (RuleLog.IsOn())
             {
+                // not every frame
                 ModLog.Verbose($"ClimbController.Update: returns after the climb finished - result={LastResult}");
             }
 
