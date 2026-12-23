@@ -15,6 +15,7 @@ namespace GrabAndClimbIt.Benchmarks;
 ///     shipped clip's shape (60 samples at 30 fps, the 59-frame clip since 2026-12-06); inputs are fields set in
 ///     GlobalSetup.
 /// </summary>
+// Runs: every frame
 [MemoryDiagnoser]
 public class LedgeClimbBenchmarks
 {
