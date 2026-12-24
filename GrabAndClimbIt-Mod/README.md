@@ -17,6 +17,8 @@ Press **F6** and pick GrabAndClimbIt, or edit `BepInEx/config/com.kydldev.GrabAn
 | Enable Mod | true | Switches the mod on and off while playing |
 | DebugLog / Enable | false | Detailed log lines for bug reports |
 
+The FAQ on the mod page explains every setting and answers the how-to and troubleshooting questions.
+
 ## Multiplayer
 Only the player who climbs needs it, together with KydlCore, on any server. Others see you move up onto the ledge, without the climbing animation. If several players have it, keep the same version.
 
