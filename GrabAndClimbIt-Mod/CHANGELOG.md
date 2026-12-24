@@ -2,18 +2,20 @@
 
 ## 1.0.1
 
+### New
+- **Play it in your language:** every text, the settings page included, can be translated. Copy `config/GrabAndClimbIt/translation/English.json` to `German.json`, `French.json` and so on and translate the right-hand side of each line.
+
 ### Changed
-- The code that starts the mod, adds its F6 page and reads the settings of older versions comes from KydlCore 1.3.0 instead of an own copy. Nothing changes while you play.
-- Needs KydlCore 1.3.0 or newer. KydlCore writes `config/GrabAndClimbIt/translation/English.json` when the game starts; copy it to `German.json`, `French.json` and so on to translate the mod.
-- The settings page (F6) shows every section name, setting name, description and the tab title in your language too.
-- Internal clean-up: no code-analysis suppressions are left.
+- Needs KydlCore 1.3.0 or newer. It now does the start-up, the F6 page and the settings for every KydlDev mod; nothing changes while you play.
+- README: shorter.
 
 ### Testing
-- Unit tests: 95
+- Unit tests: 109 (3 of them check a rule with random values, FsCheck)
 - Integration tests: 84
-- Mutation score: 83.9%
-- TestLab: the whole suite passed in each of 3 runs on the release DLL
-- Visual tests: 1 (F6 pictures, reviewed)
+- Coverage of the testable code: 100%. Mutation testing (Stryker): 90.3% of the changes to the code are noticed by the tests, in every file at least 85%
+- Benchmarks: 4, all inside their time limits
+- TestLab tests: 44 in the suite; the runs in the game on this build are still to come
+- Visual tests: 1 (the F6 pages)
 
 ## 1.0.0
 - First version (project created 2026-12-06).
